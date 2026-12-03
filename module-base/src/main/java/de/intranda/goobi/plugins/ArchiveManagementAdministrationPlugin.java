@@ -8,9 +8,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -39,26 +37,21 @@ import org.goobi.interfaces.IRecordGroup;
 import org.goobi.interfaces.IValue;
 import org.goobi.model.CorporateValue;
 import org.goobi.model.ExtendendValue;
-import org.goobi.model.GroupValue;
 import org.goobi.model.PersonValue;
 import org.goobi.production.cli.helper.StringPair;
 import org.goobi.production.enums.PluginType;
 import org.jdom2.Attribute;
 import org.jdom2.Document;
 import org.jdom2.Element;
-import org.jdom2.Namespace;
-import org.jdom2.Text;
-import org.jdom2.filter.Filters;
 import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
-import org.jdom2.xpath.XPathExpression;
-import org.jdom2.xpath.XPathFactory;
 
+import de.intranda.goobi.plugins.ead.EadImporter;
+import de.intranda.goobi.plugins.ead.EadNamespaces;
 import de.intranda.goobi.plugins.model.ArchiveManagementConfiguration;
 import de.intranda.goobi.plugins.model.DuplicationConfiguration;
 import de.intranda.goobi.plugins.model.DuplicationParameter;
 import de.intranda.goobi.plugins.model.EadEntry;
-import de.intranda.goobi.plugins.model.FieldValue;
 import de.intranda.goobi.plugins.model.ProcessTemplate;
 import de.intranda.goobi.plugins.model.RecordGroup;
 import de.intranda.goobi.plugins.model.TitleComponent;
@@ -157,15 +150,9 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     @Setter
     private transient IEadEntry destinationEntry;
 
-    private static XPathFactory xFactory = XPathFactory.instance();
+    private transient EadNamespaces eadNamespaces;
 
-    /* namespaces used to compile the configured xpaths, collected from the root element of the parsed ead file */
-    private transient Namespace[] xPathNamespaces;
-
-    /* namespaces ead uses next to its own, needed to write prefixed attributes when no ead file was parsed before */
-    private static final Map<String, Namespace> EAD_COMPANION_NAMESPACES = Map.of(
-            "xlink", Namespace.getNamespace("xlink", "http://www.w3.org/1999/xlink"),
-            "xsi", Namespace.getNamespace("xsi", "http://www.w3.org/2001/XMLSchema-instance"));
+    private transient EadImporter eadImporter;
 
     @Getter
     @Setter
@@ -546,26 +533,25 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         }
     }
 
+    private EadNamespaces namespaces() {
+        if (eadNamespaces == null) {
+            eadNamespaces = new EadNamespaces(() -> config.getNameSpaceRead());
+        }
+        return eadNamespaces;
+    }
+
+    private EadImporter eadImporter() {
+        if (eadImporter == null) {
+            eadImporter = new EadImporter(() -> config, nodeSaveService, namespaces());
+        }
+        return eadImporter;
+    }
+
     /*
      * get root node from ead document
      */
     public void parseEadFile(Document document, Integer recordGroupId) {
-        Element eadElement = null;
-        Element collection = document.getRootElement();
-        if ("collection".equals(collection.getName())) {
-            eadElement = collection.getChild("ead", config.getNameSpaceRead());
-        } else {
-            eadElement = collection;
-        }
-        xPathNamespaces = collectNamespaces(eadElement);
-        rootElement = parseElement(0, 0, eadElement, recordGroupId, null);
-        for (INodeType type : config.getConfiguredNodes()) {
-            if (type.isRootNode()) {
-                rootElement.setNodeType(type);
-                break;
-            }
-        }
-        rootElement.setDisplayChildren(true);
+        rootElement = eadImporter().parse(document, recordGroupId);
 
         getDuplicationConfiguration();
     }
@@ -575,422 +561,6 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
      */
     public void parseEadFile(Document document) {
         parseEadFile(document, null);
-    }
-
-    /**
-     * Collect all namespaces that can be used within the configured xpaths: the namespace configured in eadNamespaceRead plus every prefixed
-     * namespace that is declared on the root element of the ead file. This way xpaths can address namespaces like xlink without configuring them
-     * separately.
-     *
-     * The configured namespace always wins, as its prefix is the one used in the configured xpaths. Namespaces without a prefix are skipped, xpath
-     * always resolves an unprefixed name against the empty namespace and jdom rejects any attempt to redefine it.
-     */
-    private Namespace[] collectNamespaces(Element eadElement) {
-        Map<String, Namespace> namespaces = new LinkedHashMap<>();
-        Namespace configured = config.getNameSpaceRead();
-        namespaces.put(configured.getPrefix(), configured);
-        if (eadElement != null) {
-            for (Namespace ns : eadElement.getNamespacesInScope()) {
-                if (StringUtils.isBlank(ns.getPrefix())) {
-                    continue;
-                }
-                namespaces.putIfAbsent(ns.getPrefix(), ns);
-            }
-        }
-        if (log.isDebugEnabled()) {
-            log.debug("using namespaces {} for xpath evaluation", namespaces.keySet());
-        }
-        return namespaces.values().toArray(new Namespace[0]);
-    }
-
-    /**
-     * namespaces to use when compiling the configured xpaths, initialized from the ead file in {@link #parseEadFile(Document, Integer)}
-     */
-    private Namespace[] getXPathNamespaces() {
-        if (xPathNamespaces == null) {
-            return new Namespace[] { config.getNameSpaceRead() };
-        }
-        return xPathNamespaces;
-    }
-
-    /**
-     * Resolve the prefix of an attribute name taken from a configured xpath, for instance the xlink of xlink:href.
-     *
-     * A prefix that is already declared within the document being written wins, afterwards the namespaces of the last parsed ead file are used. The
-     * standard companion namespaces of ead are the last resort, as an export does not necessarily parse a file beforehand: it usually builds the
-     * document from the database.
-     */
-    private Namespace resolveNamespace(Element element, String prefix) {
-        Namespace ns = element.getNamespace(prefix);
-        if (ns != null) {
-            return ns;
-        }
-        for (Namespace known : getXPathNamespaces()) {
-            if (prefix.equals(known.getPrefix())) {
-                return known;
-            }
-        }
-        return EAD_COMPANION_NAMESPACES.get(prefix);
-    }
-
-    /**
-     * Set an attribute that may be given as a prefixed name like xlink:href. Jdom does not allow a colon within an attribute name, so the prefix has
-     * to be turned into a namespace.
-     */
-    private void setXmlAttribute(Element element, String name, String value) {
-        int colon = name.indexOf(':');
-        if (colon < 0) {
-            element.setAttribute(name, value);
-            return;
-        }
-        String prefix = name.substring(0, colon);
-        String localName = name.substring(colon + 1);
-        Namespace ns = resolveNamespace(element, prefix);
-        if (ns == null) {
-            log.error("Cannot write attribute {}, the namespace prefix {} is unknown. Declare it in the ead file or use an unprefixed name.", name,
-                    prefix);
-            return;
-        }
-        element.setAttribute(localName, value, ns);
-    }
-
-    /**
-     * Read an attribute that may be given as a prefixed name like xlink:href, used to check xpath conditions.
-     */
-    private String getXmlAttributeValue(Element element, String name) {
-        int colon = name.indexOf(':');
-        if (colon < 0) {
-            return element.getAttributeValue(name);
-        }
-        Namespace ns = resolveNamespace(element, name.substring(0, colon));
-        if (ns == null) {
-            return null;
-        }
-        return element.getAttributeValue(name.substring(colon + 1), ns);
-    }
-
-    /**
-     * read the metadata for the current xml node. - create an {@link EadEntry} - execute the configured xpaths on the current node - add the metadata
-     * to one of the 7 levels - check if the node has sub nodes - call the method recursively for all sub nodes
-     */
-    private IEadEntry parseElement(int order, int hierarchy, Element element, Integer recordGroupId, IEadEntry parent) {
-        IEadEntry entry = new EadEntry(order, hierarchy);
-
-        for (IMetadataField emf : config.getConfiguredFields()) {
-            if (emf.isGroup()) {
-                // find group root element
-                XPathExpression<Element> engine = xFactory.compile(emf.getXpath(), Filters.element(), null, getXPathNamespaces());
-                List<IValue> groups = new ArrayList<>();
-                List<Element> values = engine.evaluate(element);
-                for (Element groupElement : values) {
-
-                    GroupValue gv = new GroupValue();
-                    groups.add(gv);
-                    gv.setGroupName(emf.getName());
-                    // for each sub element
-                    for (IMetadataField sub : emf.getSubfields()) {
-                        List<IValue> valueList = getValuesFromXml(groupElement, sub);
-                        gv.getSubfields().put(sub.getName(), valueList);
-                    }
-                }
-                NodeInitializer.loadGroupMetadata(entry, emf, groups);
-            } else {
-                List<IValue> valueList = getValuesFromXml(element, emf);
-                IMetadataField toAdd = NodeInitializer.addFieldToEntry(entry, emf, valueList);
-                NodeInitializer.addFieldToNode(entry, toAdd);
-            }
-        }
-
-        Element eadheader = element.getChild("eadheader", config.getNameSpaceRead());
-
-        entry.setId(element.getAttributeValue("id"));
-        if (eadheader != null) {
-            try {
-                Element filedesc = eadheader.getChild("filedesc", config.getNameSpaceRead());
-                if (filedesc != null) {
-                    Element titlestmt = filedesc.getChild("titlestmt", config.getNameSpaceRead());
-                    if (titlestmt != null) {
-                        String titleproper = titlestmt.getChildText("titleproper", config.getNameSpaceRead());
-                        entry.setLabel(titleproper);
-                    }
-                }
-            } catch (Exception e) {
-                log.error("Error while setting the label", e);
-            }
-        }
-
-        // nodeType
-        // get child elements
-        List<Element> clist = null;
-        Element archdesc = element.getChild("archdesc", config.getNameSpaceRead());
-        if (archdesc != null) {
-            String nodeTypeName = archdesc.getAttributeValue("localtype");
-            for (INodeType nt : config.getConfiguredNodes()) {
-                if (nt.getNodeName().equals(nodeTypeName)) {
-                    entry.setNodeType(nt);
-                }
-            }
-            Element dsc = archdesc.getChild("dsc", config.getNameSpaceRead());
-            if (dsc != null) {
-                // read process title
-                List<Element> altformavailList = dsc.getChildren("altformavail", config.getNameSpaceRead());
-                for (Element altformavail : altformavailList) {
-                    if ("goobi_process".equals(altformavail.getAttributeValue("localtype"))) {
-                        entry.setGoobiProcessTitle(altformavail.getText());
-                    }
-                }
-                clist = dsc.getChildren("c", config.getNameSpaceRead());
-            }
-
-        } else {
-            String nodeTypeName = element.getAttributeValue("otherlevel");
-            if (StringUtils.isBlank(nodeTypeName)) {
-                nodeTypeName = element.getAttributeValue("level");
-            }
-            for (INodeType nt : config.getConfiguredNodes()) {
-                if (nt.getNodeName().equals(nodeTypeName)) {
-                    entry.setNodeType(nt);
-                }
-            }
-            List<Element> altformavailList = element.getChildren("altformavail", config.getNameSpaceRead());
-            for (Element altformavail : altformavailList) {
-                if ("goobi_process".equals(altformavail.getAttributeValue("localtype"))) {
-                    entry.setGoobiProcessTitle(altformavail.getText());
-                }
-            }
-        }
-        if (entry.getNodeType() == null) {
-            entry.setNodeType(config.getConfiguredNodes().get(0));
-        }
-        // generate new id, if id is null
-        if (entry.getId() == null) {
-            entry.setId("id_" + UUID.randomUUID());
-        }
-
-        entry.calculateFingerprint();
-
-        if (parent != null) {
-            entry.setParentNode(parent);
-        }
-
-        if (recordGroupId != null) {
-            // save current node
-            nodeSaveService.save(recordGroupId, entry);
-            // clear saved metadata to reduce memory usage
-            entry.getIdentityStatementAreaList().clear();
-            entry.getContextAreaList().clear();
-            entry.getContentAndStructureAreaAreaList().clear();
-            entry.getAccessAndUseAreaList().clear();
-            entry.getAlliedMaterialsAreaList().clear();
-            entry.getNotesAreaList().clear();
-            entry.getDescriptionControlAreaList().clear();
-        }
-
-        if (clist == null) {
-            clist = element.getChildren("c", config.getNameSpaceRead());
-        }
-        if (clist != null) {
-            int subOrder = 0;
-            int subHierarchy = hierarchy + 1;
-            for (Element c : clist) {
-
-                IEadEntry child = parseElement(subOrder, subHierarchy, c, recordGroupId, entry);
-                entry.addSubEntry(child);
-                subOrder++;
-            }
-        }
-
-        return entry;
-    }
-
-    private List<IValue> getValuesFromXml(Element element, IMetadataField emf) {
-        List<IValue> valueList = new ArrayList<>();
-        if ("text".equalsIgnoreCase(emf.getXpathType())) {
-            XPathExpression<Text> engine = xFactory.compile(emf.getXpath(), Filters.text(), null, getXPathNamespaces());
-            List<Text> values = engine.evaluate(element);
-            if (emf.isRepeatable()) {
-                for (Text value : values) {
-                    String stringValue = value.getValue();
-                    valueList.add(new ExtendendValue(emf.getName(), stringValue, null, null));
-                }
-            } else if (!values.isEmpty()) {
-                Text value = values.get(0);
-                String stringValue = value.getValue();
-                valueList.add(new ExtendendValue(emf.getName(), stringValue, null, null));
-            }
-        } else if ("attribute".equalsIgnoreCase(emf.getXpathType())) {
-            XPathExpression<Attribute> engine = xFactory.compile(emf.getXpath(), Filters.attribute(), null, getXPathNamespaces());
-            List<Attribute> values = engine.evaluate(element);
-
-            if (emf.isRepeatable()) {
-                for (Attribute value : values) {
-                    String stringValue = value.getValue();
-                    valueList.add(new ExtendendValue(emf.getName(), stringValue, null, null));
-                }
-            } else if (!values.isEmpty()) {
-                Attribute value = values.get(0);
-                String stringValue = value.getValue();
-                valueList.add(new ExtendendValue(emf.getName(), stringValue, null, null));
-            }
-        } else if ("person".equals(emf.getFieldType())) {
-            XPathExpression<Element> engine = xFactory.compile(emf.getXpath(), Filters.element(), null, getXPathNamespaces());
-            List<Element> values = engine.evaluate(element);
-            if (emf.isRepeatable()) {
-                for (Element value : values) {
-                    PersonValue pv = getPersonFromElement(emf, value);
-                    if (pv != null) {
-                        valueList.add(pv);
-                    }
-                }
-            } else {
-                Element value = values.get(0);
-                PersonValue pv = getPersonFromElement(emf, value);
-                if (pv != null) {
-                    valueList.add(pv);
-                }
-            }
-        } else if ("corporate".equals(emf.getFieldType())) {
-            XPathExpression<Element> engine = xFactory.compile(emf.getXpath(), Filters.element(), null, getXPathNamespaces());
-            List<Element> values = engine.evaluate(element);
-            if (emf.isRepeatable()) {
-                for (Element value : values) {
-                    CorporateValue pv = getCorporateFromElement(emf, value);
-                    if (pv != null) {
-                        valueList.add(pv);
-                    }
-                }
-            } else {
-                Element value = values.get(0);
-                CorporateValue pv = getCorporateFromElement(emf, value);
-                if (pv != null) {
-                    valueList.add(pv);
-                }
-            }
-        } else {
-            XPathExpression<Element> engine = xFactory.compile(emf.getXpath(), Filters.element(), null, getXPathNamespaces());
-            List<Element> values = engine.evaluate(element);
-            if (emf.isRepeatable()) {
-                for (Element value : values) {
-                    String authorityType = value.getAttributeValue("SOURCE");
-                    String authorityValue = value.getAttributeValue("AUTHFILENUMBER");
-                    String stringValue = value.getValue();
-                    valueList.add(new ExtendendValue(emf.getName(), stringValue, authorityType, authorityValue));
-                }
-            } else if (!values.isEmpty()) {
-                Element value = values.get(0);
-                String authorityType = value.getAttributeValue("SOURCE");
-                String authorityValue = value.getAttributeValue("AUTHFILENUMBER");
-                String stringValue = value.getValue();
-                valueList.add(new ExtendendValue(emf.getName(), stringValue, authorityType, authorityValue));
-            }
-        }
-        return valueList;
-    }
-
-    private PersonValue getPersonFromElement(IMetadataField field, Element element) {
-        List<String> lastnameValues =
-                getValuesFromElement(field.getSubfieldMap().get("lastnameXpathType"), field.getSubfieldMap().get("lastnameXpath"), element);
-        List<String> firstnameValues =
-                getValuesFromElement(field.getSubfieldMap().get("firstnameXpathType"), field.getSubfieldMap().get("firstnameXpath"), element);
-        List<String> idValues = getValuesFromElement(field.getSubfieldMap().get("authorityValueXpathType"),
-                field.getSubfieldMap().get("authorityValueXpath"), element);
-        String lastname = null;
-        String firstname = null;
-        String id = null;
-        if (!lastnameValues.isEmpty()) {
-            lastname = lastnameValues.get(0);
-        }
-        if (!firstnameValues.isEmpty()) {
-            firstname = firstnameValues.get(0);
-        }
-        String idType = "";
-        if (!idValues.isEmpty()) {
-            id = idValues.get(0);
-            if (id.contains("gnd")) {
-                idType = "gnd";
-            } else if (id.contains("viaf")) {
-                idType = "viaf";
-            } else {
-                idType = "-";
-            }
-        }
-        if (StringUtils.isNotBlank(firstname) || StringUtils.isNotBlank(lastname)) {
-            return new PersonValue(field.getName(), firstname, lastname, idType, id);
-        }
-        return null;
-    }
-
-    private CorporateValue getCorporateFromElement(IMetadataField field, Element element) {
-
-        List<String> mainValues =
-                getValuesFromElement(field.getSubfieldMap().get("mainValueXpathType"), field.getSubfieldMap().get("mainValueXpath"), element);
-        List<String> subnameValues =
-                getValuesFromElement(field.getSubfieldMap().get("subValueXpathType"), field.getSubfieldMap().get("subValueXpath"), element);
-        List<String> partnameValues =
-                getValuesFromElement(field.getSubfieldMap().get("partValueXpathType"), field.getSubfieldMap().get("partValueXpath"), element);
-
-        List<String> idValues = getValuesFromElement(field.getSubfieldMap().get("authorityValueXpathType"),
-                field.getSubfieldMap().get("authorityValueXpath"), element);
-
-        String mainName = null;
-        String subName = null;
-        String partName = null;
-        String id = null;
-        if (!mainValues.isEmpty()) {
-            mainName = mainValues.get(0);
-        }
-        if (!subnameValues.isEmpty()) {
-            subName = subnameValues.get(0);
-        }
-        if (!partnameValues.isEmpty()) {
-            partName = partnameValues.get(0);
-        }
-
-        String idType = "";
-        if (!idValues.isEmpty()) {
-            id = idValues.get(0);
-            if (id.contains("gnd")) {
-                idType = "gnd";
-            } else if (id.contains("viaf")) {
-                idType = "viaf";
-            } else {
-                idType = "-";
-            }
-        }
-        if (StringUtils.isNotBlank(mainName)) {
-            return new CorporateValue(field.getName(), mainName, subName, partName, idType, id);
-        }
-        return null;
-    }
-
-    private List<String> getValuesFromElement(String xpathType, String xpath, Element element) {
-        List<String> answer = new ArrayList<>();
-
-        if ("text".equalsIgnoreCase(xpathType)) {
-            XPathExpression<Text> engine =
-                    xFactory.compile(xpath, Filters.text(), null, getXPathNamespaces());
-            List<Text> values = engine.evaluate(element);
-            for (Text value : values) {
-                String stringValue = value.getValue();
-                answer.add(stringValue);
-            }
-        } else if ("attribute".equalsIgnoreCase(xpathType)) {
-            XPathExpression<Attribute> engine =
-                    xFactory.compile(xpath, Filters.attribute(), null, getXPathNamespaces());
-            List<Attribute> values = engine.evaluate(element);
-            for (Attribute val : values) {
-                String stringValue = val.getValue();
-                answer.add(stringValue);
-            }
-        } else {
-            XPathExpression<Element> engine = xFactory.compile(xpath, Filters.element(), null, getXPathNamespaces());
-            List<Element> values = engine.evaluate(element);
-            for (Element val : values) {
-                String stringValue = val.getValue();
-                answer.add(stringValue);
-            }
-        }
-        return answer;
     }
 
     public void resetFlatList() {
@@ -1478,7 +1048,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 field = field.substring(1);
                 // create attribute on current element
                 // duplicate current element if attribute is not empty
-                if (getXmlAttributeValue(currentElement, field) != null) {
+                if (namespaces().getXmlAttributeValue(currentElement, field) != null) {
                     Element duplicate = new Element(currentElement.getName(), config.getNameSpaceWrite());
                     for (Attribute attr : currentElement.getAttributes()) {
                         // field may be a prefixed name like xlink:href, compare against both spellings
@@ -1550,7 +1120,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 field = field.substring(1);
                 // create attribute on current element
                 // duplicate current element if attribute is not empty
-                if (getXmlAttributeValue(currentElement, field) != null) {
+                if (namespaces().getXmlAttributeValue(currentElement, field) != null) {
                     Element duplicate = new Element(currentElement.getName(), config.getNameSpaceWrite());
                     for (Attribute attr : currentElement.getAttributes()) {
                         // field may be a prefixed name like xlink:href, compare against both spellings
@@ -1631,7 +1201,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 field = field.substring(1);
                 // create attribute on current element
                 // duplicate current element if attribute is not empty
-                if (getXmlAttributeValue(currentElement, field) != null) {
+                if (namespaces().getXmlAttributeValue(currentElement, field) != null) {
                     Element duplicate = new Element(currentElement.getName(), config.getNameSpaceWrite());
                     for (Attribute attr : currentElement.getAttributes()) {
                         // field may be a prefixed name like xlink:href, compare against both spellings
@@ -1643,7 +1213,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                     currentElement = duplicate;
                 }
 
-                setXmlAttribute(currentElement, field, value);
+                namespaces().setXmlAttribute(currentElement, field, value);
                 written = true;
             } else {
                 currentElement = findElement(field, currentElement);
@@ -1704,13 +1274,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                     condition = condition.substring(start + 2, end);
                     if (condition.contains("=")) {
                         // [not(@type='abc')]
-                        String value = getXmlAttributeValue(element, condition.substring(0, condition.indexOf("=")));
+                        String value = namespaces().getXmlAttributeValue(element, condition.substring(0, condition.indexOf("=")));
                         if (StringUtils.isNotBlank(value) && value.equals(condition.substring(condition.indexOf("=") + 1).replace("'", ""))) {
                             conditionsMatch = false;
                         }
                     } else {
                         // [not(@type)]
-                        String value = getXmlAttributeValue(element, condition);
+                        String value = namespaces().getXmlAttributeValue(element, condition);
                         if (StringUtils.isNotBlank(value)) {
                             conditionsMatch = false;
                         }
@@ -1723,12 +1293,12 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 }
                 condition = condition.trim();
                 if (condition.contains("=")) {
-                    String value = getXmlAttributeValue(element, condition.substring(0, condition.indexOf("=")));
+                    String value = namespaces().getXmlAttributeValue(element, condition.substring(0, condition.indexOf("=")));
                     if (StringUtils.isBlank(value) || !value.equals(condition.substring(condition.indexOf("=") + 1).replace("'", ""))) {
                         conditionsMatch = false;
                     }
                 } else {
-                    String value = getXmlAttributeValue(element, condition);
+                    String value = namespaces().getXmlAttributeValue(element, condition);
                     if (StringUtils.isBlank(value)) {
                         conditionsMatch = false;
                     }
@@ -1788,7 +1358,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
                     String[] attr = condition.split("=");
                     if (attr.length > 1) {
-                        setXmlAttribute(element, attr[0], attr[1].replace("'", ""));
+                        namespaces().setXmlAttribute(element, attr[0], attr[1].replace("'", ""));
                     }
 
                 } else {
