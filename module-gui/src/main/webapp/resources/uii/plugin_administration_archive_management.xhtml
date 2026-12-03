@@ -9,7 +9,7 @@
     xmlns:p="http://primefaces.org/ui"
     xmlns:c="http://java.sun.com/jsp/jstl/core"
     xmlns:jsf="http://xmlns.jcp.org/jsf"
-    xmlns:goobiio="http://goobi.io/facelets"
+    xmlns:archive="http://goobi.io/archive-management"
     xmlns:form="http://xmlns.jcp.org/jsf/composite/forms"
     xmlns:util="http://goobi.io/util"
 >
@@ -902,7 +902,7 @@
                                                     <f:ajax
                                                         render="identity-statement-area" />
                                                 </h:commandLink>
-                                                <goobiio:area
+                                                <archive:area
                                                     itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.identityStatementAreaList}"
                                                     area="identicationArea"
                                                     ajaxid="identity-statement-area"
@@ -929,7 +929,7 @@
                                                     <f:ajax
                                                         render="context-area" />
                                                 </h:commandLink>
-                                                <goobiio:area
+                                                <archive:area
                                                     itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.contextAreaList}"
                                                     area="contextArea"
                                                     ajaxid="context-area"
@@ -956,7 +956,7 @@
                                                     <f:ajax
                                                         render="content-area" />
                                                 </h:commandLink>
-                                                <goobiio:area
+                                                <archive:area
                                                     itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.contentAndStructureAreaAreaList}"
                                                     area="contentStructureArea"
                                                     ajaxid="content-area"
@@ -983,7 +983,7 @@
                                                     <f:ajax
                                                         render="access-area" />
                                                 </h:commandLink>
-                                                <goobiio:area
+                                                <archive:area
                                                     itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.accessAndUseAreaList}"
                                                     area="accessArea"
                                                     ajaxid="access-area"
@@ -1010,7 +1010,7 @@
                                                     <f:ajax
                                                         render="materials-area" />
                                                 </h:commandLink>
-                                                <goobiio:area
+                                                <archive:area
                                                     itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.alliedMaterialsAreaList}"
                                                     area="materialsArea"
                                                     ajaxid="materials-area"
@@ -1037,7 +1037,7 @@
                                                     <f:ajax
                                                         render="notes-area" />
                                                 </h:commandLink>
-                                                <goobiio:area
+                                                <archive:area
                                                     itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.notesAreaList}"
                                                     area="notesArea"
                                                     ajaxid="notes-area"
@@ -1064,7 +1064,7 @@
                                                     <f:ajax
                                                         render="control-area" />
                                                 </h:commandLink>
-                                                <goobiio:area
+                                                <archive:area
                                                     itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.descriptionControlAreaList}"
                                                     area="descriptionArea"
                                                     ajaxid="control-area"

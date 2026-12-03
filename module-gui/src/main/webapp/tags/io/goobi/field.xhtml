@@ -6,7 +6,7 @@
     xmlns:h="http://java.sun.com/jsf/html"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
-    xmlns:goobiio="http://goobi.io/facelets"
+    xmlns:archive="http://goobi.io/archive-management"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:util="http://goobi.io/util">
 <h:body>
@@ -22,21 +22,21 @@
     -->
     <ui:composition>
         <ui:fragment rendered="#{definition.fieldType=='input' or definition.fieldType=='date'}">
-            <goobiio:input
+            <archive:input
                 fieldid="input"
                 fieldname="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
                 fieldvalue="#{field.value}"
                 deletable="#{!inGroup}" />
         </ui:fragment>
         <ui:fragment rendered="#{definition.fieldType=='textarea'}">
-            <goobiio:textarea
+            <archive:textarea
                 fieldid="textarea"
                 fieldname="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
                 fieldvalue="#{field.value}"
                 deletable="#{!inGroup}" />
         </ui:fragment>
         <ui:fragment rendered="#{definition.fieldType=='dropdown' or definition.fieldType=='vocabulary'}">
-            <goobiio:dropdown
+            <archive:dropdown
                 fieldtype="#{definition}"
                 vocabularyname="#{definition.vocabularyName}"
                 fieldid="dropdown"
@@ -46,7 +46,7 @@
                 deletable="#{!inGroup}" />
         </ui:fragment>
         <ui:fragment rendered="#{definition.fieldType=='multiselect'}">
-            <goobiio:multiselect
+            <archive:multiselect
                 fieldtype="#{definition}"
                 vocabularyname="#{definition.vocabularyName}"
                 fieldid="multiselect"
@@ -57,19 +57,19 @@
                 deletable="#{!inGroup}" />
         </ui:fragment>
         <ui:fragment rendered="#{definition.fieldType=='readonly'}">
-            <goobiio:readonly
+            <archive:readonly
                 fieldid="readonly"
                 fieldname="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
                 fieldvalue="#{field.value}" />
         </ui:fragment>
         <ui:fragment rendered="#{definition.fieldType=='nodelink'}">
-            <goobiio:nodelink
+            <archive:nodelink
                 fieldid="nodelink"
                 fieldname="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
                 fieldvalue="#{field.value}" />
         </ui:fragment>
         <ui:fragment rendered="#{definition.fieldType=='checkbox'}">
-            <goobiio:checkbox
+            <archive:checkbox
                 fieldid="#{definition.name}checkbox"
                 fieldname="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
                 fieldvalue="#{field.booleanValue}"
@@ -90,7 +90,7 @@
                     required="false"
                     label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}">
                 </intranda:formInputGndAjax>
-                <goobiio:deleteValue
+                <archive:deleteValue
                     metadataField="#{definition}"
                     entry="#{field}" />
             </div>
@@ -109,7 +109,7 @@
                     submitDataAction="#{field.importGeonamesData()}"
                     label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}">
                 </intranda:formInputGeonamesAjax>
-                <goobiio:deleteValue
+                <archive:deleteValue
                     metadataField="#{definition}"
                     entry="#{field}" />
             </div>
@@ -127,7 +127,7 @@
                     required="false"
                     label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}">
                 </intranda:formInputViafAjax>
-                <goobiio:deleteValue
+                <archive:deleteValue
                     metadataField="#{definition}"
                     entry="#{field}" />
             </div>
@@ -146,7 +146,7 @@
                 required="false"
                 label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
                 displayLabel="false">
-                <goobiio:deleteValue
+                <archive:deleteValue
                     metadataField="#{definition}"
                     entry="#{field}"
                     styleClass="btn ms-auto" />
@@ -165,7 +165,7 @@
                 submitDataAction="#{field.importGeonamesData()}"
                 label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
                 displayLabel="false">
-                <goobiio:deleteValue
+                <archive:deleteValue
                     metadataField="#{definition}"
                     entry="#{field}"
                     styleClass="btn ms-auto" />
@@ -183,7 +183,7 @@
                 required="false"
                 label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
                 displayLabel="false">
-                <goobiio:deleteValue
+                <archive:deleteValue
                     metadataField="#{definition}"
                     entry="#{field}"
                     styleClass="btn ms-auto" />
@@ -192,7 +192,7 @@
 
         <!-- persons and corporations: only available outside of groups -->
         <ui:fragment rendered="#{definition.fieldType=='person' and !inGroup}">
-            <goobiio:person
+            <archive:person
                 area="#{area}"
                 fieldid="#{definition.name}person"
                 person="#{field}"
@@ -200,7 +200,7 @@
                 deletable="true" />
         </ui:fragment>
         <ui:fragment rendered="#{definition.fieldType=='corporate' and !inGroup}">
-            <goobiio:corporate
+            <archive:corporate
                 area="#{area}"
                 fieldid="#{definition.name}corporate"
                 corporate="#{field}"

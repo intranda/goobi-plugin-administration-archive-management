@@ -7,7 +7,7 @@
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
     xmlns:jsf="http://xmlns.jcp.org/jsf"
-    xmlns:goobiio="http://goobi.io/facelets"
+    xmlns:archive="http://goobi.io/archive-management"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:util="http://goobi.io/util">
 <h:body>
@@ -26,7 +26,7 @@
                     <ui:repeat
                         var="field"
                         value="#{subfield.values}">
-                        <goobiio:field
+                        <archive:field
                             definition="#{subfield}"
                             inGroup="true" />
                     </ui:repeat>

@@ -6,7 +6,7 @@
     xmlns:h="http://java.sun.com/jsf/html"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
-    xmlns:goobiio="http://goobi.io/facelets"
+    xmlns:archive="http://goobi.io/archive-management"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:util="http://goobi.io/util">
 <h:body>
@@ -18,7 +18,7 @@
                     value="#{itemlist}">
                     <!--  and (!item.showField or !showDetails) -->
                     <ui:fragment rendered="#{item.visible}">
-                        <goobiio:badge
+                        <archive:badge
                             styleclassname="#{!item.filled ? 'badge-light-grey' : 'badge-inverse-light-grey'}"
                             fieldname="#{msgs['plugin_administration_archive_'.concat(item.name)]}"
                             showfield="#{item.showField}" />
@@ -35,12 +35,12 @@
                         <ui:repeat
                             value="#{item.values}"
                             var="field">
-                            <goobiio:field
+                            <archive:field
                                 definition="#{item}"
                                 inGroup="false" />
                         </ui:repeat>
                         <ui:fragment rendered="#{item.fieldType=='group'}">
-                            <goobiio:group fieldname="#{msgs['plugin_administration_archive_'.concat(item.name)]}" />
+                            <archive:group fieldname="#{msgs['plugin_administration_archive_'.concat(item.name)]}" />
                         </ui:fragment>
                     </ui:fragment>
                 </ui:repeat>
