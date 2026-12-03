@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -44,6 +45,7 @@ import de.intranda.goobi.plugins.model.DuplicationParameter;
 import de.intranda.goobi.plugins.model.EadEntry;
 import de.intranda.goobi.plugins.model.RecordGroup;
 import de.intranda.goobi.plugins.persistence.ArchiveRepository;
+import de.intranda.goobi.plugins.persistence.ArchiveStorageException;
 import de.intranda.goobi.plugins.persistence.DbArchiveRepository;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
 import de.intranda.goobi.plugins.persistence.NodeMetadataLoader;
@@ -340,9 +342,18 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         return databases;
     }
 
+    /**
+     * Get all record groups. If they cannot be read, the user gets a message and an empty list, so that the pages that show the list stay usable.
+     */
     @Override
     public List<IRecordGroup> getRecordGroups() {
-        return repository.findAllContainers();
+        try {
+            return repository.findAllContainers();
+        } catch (ArchiveStorageException e) {
+            log.error(e);
+            Helper.setFehlerMeldung("plugin_administration_archive_storageReadError");
+            return Collections.emptyList();
+        }
     }
 
     /**

@@ -90,7 +90,7 @@ public class DbArchiveRepository implements ArchiveRepository {
             }
 
         } catch (SQLException e) {
-            log.error(e);
+            throw new ArchiveStorageException("Failed to save container", e);
         }
     }
 
@@ -100,9 +100,8 @@ public class DbArchiveRepository implements ArchiveRepository {
             QueryRunner run = new QueryRunner();
             return run.query(connection, "SELECT * FROM archive_record_group ORDER BY title", new BeanListHandler<>(RecordGroup.class));
         } catch (SQLException e) {
-            log.error(e);
+            throw new ArchiveStorageException("Failed to find all containers", e);
         }
-        return Collections.emptyList();
     }
 
     @Override
@@ -111,9 +110,8 @@ public class DbArchiveRepository implements ArchiveRepository {
             QueryRunner run = new QueryRunner();
             return run.query(connection, "SELECT * FROM archive_record_group WHERE title = ?", new BeanHandler<>(RecordGroup.class), title);
         } catch (SQLException e) {
-            log.error(e);
+            throw new ArchiveStorageException("Failed to find container by title", e);
         }
-        return null;
     }
 
     @Override
@@ -130,7 +128,7 @@ public class DbArchiveRepository implements ArchiveRepository {
             QueryRunner run = new QueryRunner();
             run.update(connection, sql, node.getGoobiProcessTitle(), node.getDatabaseId());
         } catch (SQLException e) {
-            log.error(e);
+            throw new ArchiveStorageException("Failed to update process link", e);
         }
     }
 
@@ -151,7 +149,7 @@ public class DbArchiveRepository implements ArchiveRepository {
                 }
             }
         } catch (SQLException e) {
-            log.error(e);
+            throw new ArchiveStorageException("Failed to assign ids to new nodes", e);
         }
 
         log.debug("Save {} records", nodes.size());
@@ -170,7 +168,7 @@ public class DbArchiveRepository implements ArchiveRepository {
                 QueryRunner run = new QueryRunner();
                 run.update(connection, sql, parameters.toArray());
             } catch (SQLException e) {
-                log.error(e);
+                throw new ArchiveStorageException("Failed to write nodes", e);
             }
         }
     }
@@ -258,7 +256,7 @@ public class DbArchiveRepository implements ArchiveRepository {
                     QueryRunner run = new QueryRunner();
                     run.update(connection, sql.toString());
                 } catch (SQLException e) {
-                    log.error(e);
+                    throw new ArchiveStorageException("Failed to update structure", e);
                 }
                 // reset values
                 values = new StringBuilder();
@@ -276,10 +274,8 @@ public class DbArchiveRepository implements ArchiveRepository {
                     "SELECT * FROM archive_record_node WHERE archive_record_group_id = ? ORDER BY hierarchy, sequence, order_number",
                     nodeHandler(nodeTypes), recordGroupId);
         } catch (SQLException e) {
-            log.error(e);
+            throw new ArchiveStorageException("Failed to load the tree", e);
         }
-
-        return null;
     }
 
     @Override
@@ -291,9 +287,8 @@ public class DbArchiveRepository implements ArchiveRepository {
                     resultSetMetadataHandler, id);
 
         } catch (SQLException e) {
-            log.error(e);
+            throw new ArchiveStorageException("Failed to load metadata", e);
         }
-        return Collections.emptyMap();
     }
 
     private static final ResultSetHandler<Map<String, List<IValue>>> resultSetMetadataHandler = new ResultSetHandler<>() {
@@ -402,7 +397,7 @@ public class DbArchiveRepository implements ArchiveRepository {
                 QueryRunner run = new QueryRunner();
                 run.execute(connection, sql);
             } catch (SQLException e1) {
-                log.error(e1);
+                throw new ArchiveStorageException("Failed to delete nodes", e1);
             }
 
         }
@@ -453,9 +448,8 @@ public class DbArchiveRepository implements ArchiveRepository {
             QueryRunner run = new QueryRunner();
             return run.query(connection, sql.toString(), MySQLHelper.resultSetToIntegerListHandler, recordGroupId);
         } catch (SQLException e) {
-            log.error(e);
+            throw new ArchiveStorageException("Failed to search", e);
         }
-        return Collections.emptyList();
     }
 
     @Override
@@ -465,7 +459,7 @@ public class DbArchiveRepository implements ArchiveRepository {
             QueryRunner run = new QueryRunner();
             run.execute(connection, sql, id);
         } catch (SQLException e1) {
-            log.error(e1);
+            throw new ArchiveStorageException("Failed to delete all nodes", e1);
         }
     }
 
@@ -479,7 +473,7 @@ public class DbArchiveRepository implements ArchiveRepository {
                     recordGroupName);
             run.execute(connection, "delete from archive_record_group where title = ?", recordGroupName);
         } catch (SQLException e1) {
-            log.error(e1);
+            throw new ArchiveStorageException("Failed to delete container", e1);
         }
 
     }
@@ -496,9 +490,8 @@ public class DbArchiveRepository implements ArchiveRepository {
             return run.query(connection, sql.toString(), MySQLHelper.resultSetToStringHandler, recordGroupId, nodeId);
 
         } catch (SQLException e) {
-            log.error(e);
+            throw new ArchiveStorageException("Failed to find metadata value", e);
         }
-        return null;
     }
 
 }

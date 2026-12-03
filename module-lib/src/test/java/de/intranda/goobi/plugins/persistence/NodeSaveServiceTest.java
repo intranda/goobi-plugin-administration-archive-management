@@ -2,6 +2,7 @@ package de.intranda.goobi.plugins.persistence;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.lang.reflect.Proxy;
 import java.time.Clock;
@@ -167,5 +168,21 @@ public class NodeSaveServiceTest {
         service.saveProcessLink(node);
 
         assertEquals(List.of("saveNodes", "updateProcessLink"), calls);
+    }
+
+    @Test
+    public void testStorageErrorIsReportedToTheCaller() {
+        ArchiveRepository failing = (ArchiveRepository) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { ArchiveRepository.class },
+                (proxy, method, args) -> {
+                    throw new ArchiveStorageException("database is gone", new RuntimeException());
+                });
+        NodeSaveService failingService = new NodeSaveService(failing);
+
+        try {
+            failingService.saveEdited(CONTAINER, node, "Jane Doe");
+            fail("the error of the storage has to reach the caller");
+        } catch (ArchiveStorageException expected) {
+            assertEquals("database is gone", expected.getMessage());
+        }
     }
 }

@@ -146,6 +146,22 @@ public class ArchiveManagementAdministrationPluginInMemoryTest {
         assertTrue(restored instanceof ArchiveManagementAdministrationPlugin);
     }
 
+    @Test
+    public void testListOfArchivesStaysUsableIfTheStorageFails() {
+        InMemoryArchiveRepository failing = new InMemoryArchiveRepository() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public java.util.List<org.goobi.interfaces.IRecordGroup> findAllContainers() {
+                throw new de.intranda.goobi.plugins.persistence.ArchiveStorageException("database is gone", new RuntimeException());
+            }
+        };
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(failing);
+
+        assertTrue(plugin.getRecordGroups().isEmpty());
+        assertTrue(plugin.getPossibleDatabases().isEmpty());
+    }
+
     /** create the plugin and import the sample EAD file, the tree is stored in the repository */
     private ArchiveManagementAdministrationPlugin pluginWithImportedSample() {
         LockingBean.resetAllLocks();

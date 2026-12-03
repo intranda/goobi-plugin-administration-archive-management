@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import org.junit.Test;
 
 import de.intranda.goobi.plugins.model.EadEntry;
 import de.intranda.goobi.plugins.persistence.ArchiveRepository;
+import de.intranda.goobi.plugins.persistence.ArchiveStorageException;
 
 public class StructureServiceTest {
 
@@ -259,6 +261,22 @@ public class StructureServiceTest {
     public void testAddNodesWithoutNodesWritesNothing() {
         service.addNodes(CONTAINER, Collections.emptyList());
         assertTrue(calls.isEmpty());
+    }
+
+    @Test
+    public void testStorageErrorIsReportedToTheCaller() {
+        ArchiveRepository failing = (ArchiveRepository) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { ArchiveRepository.class },
+                (proxy, method, args) -> {
+                    throw new ArchiveStorageException("database is gone", new RuntimeException());
+                });
+        StructureService failingService = new StructureService(failing);
+
+        try {
+            failingService.moveUp(CONTAINER, c);
+            fail("the error of the storage has to reach the caller");
+        } catch (ArchiveStorageException expected) {
+            assertEquals("database is gone", expected.getMessage());
+        }
     }
 
     private List<IEadEntry> deletedNodes() {

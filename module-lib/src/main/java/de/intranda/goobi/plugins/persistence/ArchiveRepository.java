@@ -16,11 +16,14 @@ import de.intranda.goobi.plugins.model.RecordGroup;
  * can be replaced without touching them.
  *
  * A container is a record group (an archive), a node is one entry within it.
+ *
+ * If the storage cannot be read or written, the methods throw an {@link ArchiveStorageException}. The only exception is {@link #initialize()}, which
+ * is called whenever the plugin is created and must not keep the plugin from loading.
  */
 public interface ArchiveRepository extends Serializable {
 
     /**
-     * Prepare the storage, e.g. create missing tables. Can be called repeatedly.
+     * Prepare the storage, e.g. create missing tables. Can be called repeatedly. Problems are logged, not thrown.
      */
     void initialize();
 
