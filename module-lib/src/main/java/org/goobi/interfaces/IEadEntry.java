@@ -2,9 +2,11 @@ package org.goobi.interfaces;
 
 import java.util.List;
 
-import org.goobi.beans.Process;
-
+import ugh.dl.DigitalDocument;
+import ugh.dl.DocStruct;
 import ugh.dl.Fileformat;
+import ugh.dl.Prefs;
+import ugh.exceptions.UGHException;
 
 public interface IEadEntry extends Comparable<IEadEntry> {
 
@@ -158,11 +160,30 @@ public interface IEadEntry extends Comparable<IEadEntry> {
 
     public boolean isMetadataLoaded();
 
-    public void updateNodeWithProcessMetadata();
+    /**
+     * Write the metadata of this node, and of the child nodes stored in the same process, into the document of its process. The process itself is
+     * not read or written here, see {@code ProcessMetadataSync}.
+     *
+     * @param prefs the ruleset of the process
+     * @param digDoc the document of the process
+     */
+    public void writeMetadata(Prefs prefs, DigitalDocument digDoc) throws UGHException;
 
-    public void updateProcessWithNodeMetadata();
+    /**
+     * Replace the metadata of this node, and of the child nodes stored in the same process, with the values found in the document of its process.
+     *
+     * @param prefs the ruleset of the process
+     * @param logical the top element of the process
+     */
+    public void readMetadata(Prefs prefs, DocStruct logical) throws UGHException;
 
-    public Fileformat createFileformat(Process processTemplate);
+    /**
+     * Fill a new file format with the structure and the configured metadata of this node, used to create a process for the node.
+     *
+     * @param fileformat the empty file format of the new process
+     * @param prefs the ruleset of the new process
+     */
+    public void fillFileformat(Fileformat fileformat, Prefs prefs);
 
     /**
      * Check if this node is imported as sub element into the process of its parent node. This is the case if the node type is configured with

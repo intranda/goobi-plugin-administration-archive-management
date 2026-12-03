@@ -1089,4 +1089,50 @@ public class EadEntryTest {
         assertEquals("value of sub element", child.getFieldByName("origination").getValues().get(0).getValue());
         assertEquals("parent value", parent.getFieldByName("origination").getValues().get(0).getValue());
     }
+
+    private EadEntry createParentAndChildLinkedToTheSameProcess() {
+        EadEntry parent = createParentWithImportedChild();
+        parent.setGoobiProcessTitle("process");
+        parent.getSubEntryList().get(0).setGoobiProcessTitle("process");
+        return parent;
+    }
+
+    @Test
+    public void testWriteMetadataWritesNodeAndSubElementsIntoTheDocument() throws UGHException {
+        Prefs prefs = loadPrefs();
+        EadEntry parent = createParentAndChildLinkedToTheSameProcess();
+        DigitalDocument digDoc = new DigitalDocument();
+        DocStruct logical = createLogicalElement(prefs, digDoc);
+
+        parent.writeMetadata(prefs, digDoc);
+
+        assertEquals("parent value", getMetadataValue(logical, "Origination"));
+        assertEquals(1, logical.getAllChildren().size());
+        assertEquals("child value", getMetadataValue(logical.getAllChildren().get(0), "Origination"));
+    }
+
+    @Test
+    public void testReadMetadataReplacesNodeAndSubElementValuesWithTheOnesOfTheDocument() throws UGHException {
+        Prefs prefs = loadPrefs();
+        EadEntry parent = createParentAndChildLinkedToTheSameProcess();
+        IEadEntry child = parent.getSubEntryList().get(0);
+        DigitalDocument digDoc = new DigitalDocument();
+        DocStruct logical = createLogicalElement(prefs, digDoc);
+        parent.writeMetadata(prefs, digDoc);
+        setMetadataValue(logical, "Origination", "parent changed in process");
+        setMetadataValue(logical.getAllChildren().get(0), "Origination", "child changed in process");
+
+        parent.readMetadata(prefs, logical);
+
+        assertEquals("parent changed in process", parent.getFieldByName("origination").getValues().get(0).getValue());
+        assertEquals("child changed in process", child.getFieldByName("origination").getValues().get(0).getValue());
+    }
+
+    private void setMetadataValue(DocStruct ds, String metadataName, String value) {
+        for (Metadata md : ds.getAllMetadata()) {
+            if (md.getType().getName().equals(metadataName)) {
+                md.setValue(value);
+            }
+        }
+    }
 }

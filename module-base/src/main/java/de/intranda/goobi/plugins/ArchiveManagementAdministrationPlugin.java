@@ -67,7 +67,9 @@ import de.intranda.goobi.plugins.persistence.DbArchiveRepository;
 import de.intranda.goobi.plugins.persistence.NodeDataParser;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
 import de.intranda.goobi.plugins.persistence.NodeSaveService;
+import de.intranda.goobi.plugins.process.ProcessMetadataSync;
 import de.intranda.goobi.plugins.structure.StructureService;
+import de.intranda.goobi.plugins.vocabulary.ApiVocabularyFieldLoader;
 import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.helper.BeanHelper;
 import de.sub.goobi.helper.FacesContextHelper;
@@ -85,6 +87,7 @@ import de.sub.goobi.persistence.managers.ProjectManager;
 import de.sub.goobi.validator.ExtendedDateTimeFormatLexer;
 import de.sub.goobi.validator.ExtendedDateTimeFormatParser;
 import io.goobi.workflow.api.vocabulary.APIException;
+import io.goobi.workflow.api.vocabulary.VocabularyAPIManager;
 import io.goobi.workflow.api.vocabulary.helper.ExtendedVocabulary;
 import io.goobi.workflow.api.vocabulary.helper.ExtendedVocabularyRecord;
 import io.goobi.workflow.locking.LockingBean;
@@ -300,6 +303,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     private final NodeSaveService nodeSaveService;
 
+    private final ProcessMetadataSync processMetadataSync = new ProcessMetadataSync();
+
     /**
      * Constructor, stores the data in the database
      */
@@ -329,7 +334,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         advancedSearch.add(new StringPair());
         advancedSearch.add(new StringPair());
         try {
-            config = new ArchiveManagementConfiguration();
+            config = new ArchiveManagementConfiguration(ConfigurationHelper.getInstance().getConfigurationFolder(),
+                    new ApiVocabularyFieldLoader());
 
             User user = Helper.getCurrentUser();
             if (user != null) {
@@ -2041,7 +2047,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
         Prefs prefs = processTemplate.getRegelsatz().getPreferences();
 
-        Fileformat fileformat = processEntry.createFileformat(processTemplate);
+        Fileformat fileformat = processMetadataSync.createFileformat(processEntry, processTemplate);
         DigitalDocument digDoc = null;
         try {
             digDoc = fileformat.getDigitalDocument();
@@ -2906,7 +2912,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             return;
         }
         loadMetadataForChildrenInProcess(selectedEntry);
-        selectedEntry.updateProcessWithNodeMetadata();
+        processMetadataSync.updateProcessWithNodeMetadata(selectedEntry);
     }
 
     /**
@@ -2925,7 +2931,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             fingerprints.put(child, child.getFingerprint());
         }
 
-        selectedEntry.updateNodeWithProcessMetadata();
+        processMetadataSync.updateNodeWithProcessMetadata(selectedEntry);
 
         // the selected node is saved when it gets deselected, the child nodes must be saved here
         for (IEadEntry child : children) {
@@ -3289,8 +3295,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     public void initializeRecord() {
         try {
-            ExtendedVocabulary vocabulary = config.getVocabularyAPI().vocabularies().findByName(vocabularyField.getVocabularyName());
-            newRecord = config.getVocabularyAPI().vocabularyRecords().createEmptyRecord(vocabulary.getId(), null, false);
+            ExtendedVocabulary vocabulary = VocabularyAPIManager.getInstance().vocabularies().findByName(vocabularyField.getVocabularyName());
+            newRecord = VocabularyAPIManager.getInstance().vocabularyRecords().createEmptyRecord(vocabulary.getId(), null, false);
         } catch (Exception e) {
             // configured vocabulary does not exist or vocabulary server is down
             newRecord = null;
@@ -3300,7 +3306,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     public void addEntry() {
         // save new record
-        config.getVocabularyAPI().vocabularyRecords().save(newRecord);
+        VocabularyAPIManager.getInstance().vocabularyRecords().save(newRecord);
 
         // populate new item list
         config.loadVocabulary(vocabularyField);
