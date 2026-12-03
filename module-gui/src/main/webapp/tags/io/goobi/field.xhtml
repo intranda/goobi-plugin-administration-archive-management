@@ -6,6 +6,7 @@
     xmlns:h="http://java.sun.com/jsf/html"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
     xmlns:archive="http://goobi.io/archive-management"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:util="http://goobi.io/util">
@@ -77,8 +78,67 @@
         </ui:fragment>
 
         <!-- normdata inputs of a field outside of a group: the delete button follows the input -->
-        <ui:fragment rendered="#{definition.fieldType=='gnd' and !inGroup}">
-            <div class="form-legacy-wrapper">
+        <c:if test="#{!inGroup}">
+            <ui:fragment rendered="#{definition.fieldType=='gnd'}">
+                <div class="form-legacy-wrapper">
+                    <intranda:formInputGndAjax
+                        id="gnd"
+                        name="gnd"
+                        render="@form"
+                        field="#{field}"
+                        help=""
+                        fieldStyle=""
+                        displayAsRequired="false"
+                        required="false"
+                        label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}">
+                    </intranda:formInputGndAjax>
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}" />
+                </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{definition.fieldType=='geonames'}">
+                <div class="form-legacy-wrapper">
+                    <intranda:formInputGeonamesAjax
+                        id="geonames"
+                        name="geonames"
+                        field="#{field}"
+                        help="#{msgs.help}"
+                        render="@form"
+                        fieldStyle="form-control"
+                        displayAsRequired="false"
+                        required="false"
+                        submitDataAction="#{field.importGeonamesData()}"
+                        label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}">
+                    </intranda:formInputGeonamesAjax>
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}" />
+                </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{definition.fieldType=='viaf'}">
+                <div class="form-legacy-wrapper">
+                    <intranda:formInputViafAjax
+                        id="viaf"
+                        name="viaf"
+                        field="#{field}"
+                        help="#{msgs.help}"
+                        render="@form"
+                        fieldStyle="form-control"
+                        displayAsRequired="false"
+                        required="false"
+                        label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}">
+                    </intranda:formInputViafAjax>
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}" />
+                </div>
+            </ui:fragment>
+        </c:if>
+
+        <!-- normdata inputs of a field in a group: compact layout, the delete button is part of the input -->
+        <c:if test="#{inGroup}">
+            <ui:fragment rendered="#{definition.fieldType=='gnd'}">
                 <intranda:formInputGndAjax
                     id="gnd"
                     name="gnd"
@@ -88,15 +148,15 @@
                     fieldStyle=""
                     displayAsRequired="false"
                     required="false"
-                    label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}">
+                    label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
+                    displayLabel="false">
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}"
+                        styleClass="btn ms-auto" />
                 </intranda:formInputGndAjax>
-                <archive:deleteValue
-                    metadataField="#{definition}"
-                    entry="#{field}" />
-            </div>
-        </ui:fragment>
-        <ui:fragment rendered="#{definition.fieldType=='geonames' and !inGroup}">
-            <div class="form-legacy-wrapper">
+            </ui:fragment>
+            <ui:fragment rendered="#{definition.fieldType=='geonames'}">
                 <intranda:formInputGeonamesAjax
                     id="geonames"
                     name="geonames"
@@ -107,15 +167,15 @@
                     displayAsRequired="false"
                     required="false"
                     submitDataAction="#{field.importGeonamesData()}"
-                    label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}">
+                    label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
+                    displayLabel="false">
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}"
+                        styleClass="btn ms-auto" />
                 </intranda:formInputGeonamesAjax>
-                <archive:deleteValue
-                    metadataField="#{definition}"
-                    entry="#{field}" />
-            </div>
-        </ui:fragment>
-        <ui:fragment rendered="#{definition.fieldType=='viaf' and !inGroup}">
-            <div class="form-legacy-wrapper">
+            </ui:fragment>
+            <ui:fragment rendered="#{definition.fieldType=='viaf'}">
                 <intranda:formInputViafAjax
                     id="viaf"
                     name="viaf"
@@ -125,70 +185,15 @@
                     fieldStyle="form-control"
                     displayAsRequired="false"
                     required="false"
-                    label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}">
+                    label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
+                    displayLabel="false">
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}"
+                        styleClass="btn ms-auto" />
                 </intranda:formInputViafAjax>
-                <archive:deleteValue
-                    metadataField="#{definition}"
-                    entry="#{field}" />
-            </div>
-        </ui:fragment>
-
-        <!-- normdata inputs of a field in a group: compact layout, the delete button is part of the input -->
-        <ui:fragment rendered="#{definition.fieldType=='gnd' and inGroup}">
-            <intranda:formInputGndAjax
-                id="gnd"
-                name="gnd"
-                render="@form"
-                field="#{field}"
-                help=""
-                fieldStyle=""
-                displayAsRequired="false"
-                required="false"
-                label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
-                displayLabel="false">
-                <archive:deleteValue
-                    metadataField="#{definition}"
-                    entry="#{field}"
-                    styleClass="btn ms-auto" />
-            </intranda:formInputGndAjax>
-        </ui:fragment>
-        <ui:fragment rendered="#{definition.fieldType=='geonames' and inGroup}">
-            <intranda:formInputGeonamesAjax
-                id="geonames"
-                name="geonames"
-                field="#{field}"
-                help="#{msgs.help}"
-                render="@form"
-                fieldStyle="form-control"
-                displayAsRequired="false"
-                required="false"
-                submitDataAction="#{field.importGeonamesData()}"
-                label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
-                displayLabel="false">
-                <archive:deleteValue
-                    metadataField="#{definition}"
-                    entry="#{field}"
-                    styleClass="btn ms-auto" />
-            </intranda:formInputGeonamesAjax>
-        </ui:fragment>
-        <ui:fragment rendered="#{definition.fieldType=='viaf' and inGroup}">
-            <intranda:formInputViafAjax
-                id="viaf"
-                name="viaf"
-                field="#{field}"
-                help="#{msgs.help}"
-                render="@form"
-                fieldStyle="form-control"
-                displayAsRequired="false"
-                required="false"
-                label="#{msgs['plugin_administration_archive_'.concat(definition.name)]}"
-                displayLabel="false">
-                <archive:deleteValue
-                    metadataField="#{definition}"
-                    entry="#{field}"
-                    styleClass="btn ms-auto" />
-            </intranda:formInputViafAjax>
-        </ui:fragment>
+            </ui:fragment>
+        </c:if>
 
         <!-- persons and corporations: only available outside of groups -->
         <ui:fragment rendered="#{definition.fieldType=='person' and !inGroup}">
