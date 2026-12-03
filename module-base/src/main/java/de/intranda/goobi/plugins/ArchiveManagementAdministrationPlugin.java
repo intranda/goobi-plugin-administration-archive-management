@@ -57,6 +57,7 @@ import de.intranda.goobi.plugins.persistence.NodeDataParser;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
 import de.intranda.goobi.plugins.persistence.NodeSaveService;
 import de.intranda.goobi.plugins.process.ProcessMetadataSync;
+import de.intranda.goobi.plugins.processlink.ProcessLinkService;
 import de.intranda.goobi.plugins.structure.StructureService;
 import de.intranda.goobi.plugins.validation.ArchiveValidator;
 import de.intranda.goobi.plugins.vocabulary.ApiVocabularyFieldLoader;
@@ -71,7 +72,6 @@ import de.sub.goobi.helper.XmlTools;
 import de.sub.goobi.helper.enums.ManipulationType;
 import de.sub.goobi.helper.enums.StepStatus;
 import de.sub.goobi.helper.exceptions.DAOException;
-import de.sub.goobi.persistence.managers.MetadataManager;
 import de.sub.goobi.persistence.managers.ProcessManager;
 import de.sub.goobi.persistence.managers.ProjectManager;
 import io.goobi.workflow.api.vocabulary.APIException;
@@ -150,6 +150,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     private transient EadImporter eadImporter;
 
     private transient EadExporter eadExporter;
+
+    private transient ProcessLinkService processLinkService;
 
     @Getter
     @Setter
@@ -551,6 +553,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             eadExporter = new EadExporter(() -> config, namespaces());
         }
         return eadExporter;
+    }
+
+    private ProcessLinkService processLinkService() {
+        if (processLinkService == null) {
+            processLinkService = new ProcessLinkService(() -> config, repository, nodeSaveService);
+        }
+        return processLinkService;
     }
 
     /**
@@ -1486,7 +1495,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         }
         List<String> lstNodesWithoutIds = removeInvalidProcessIds();
 
-        checkGoobiProcessesForArchiveRefs(lstNodesWithoutIds);
+        processLinkService().assignProcessLinks(lstNodesWithoutIds, rootElement, this::loadMetadataForNode);
 
         setSelectedEntry(selected);
     }
@@ -1509,232 +1518,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             return lstNodesWithoutIds;
         }
 
-        lstNodesWithoutIds = removeInvalidProcessIdsForChildren(selectedEntry);
+        lstNodesWithoutIds = processLinkService().removeInvalidLinks(recordGroup.getId(), selectedEntry);
 
         return lstNodesWithoutIds;
-    }
-
-    private List<String> removeInvalidProcessIdsForChildren(IEadEntry currentEntry) {
-
-        List<String> lstNodesWithoutIds = new ArrayList<>();
-
-        String goobiProcessTitle = currentEntry.getGoobiProcessTitle();
-
-        // check if process exists, otherwise remove link
-        // nodes with children can be linked too, if their children are configured with createProcessForParent
-        if (goobiProcessTitle != null) {
-            try {
-                String strProcessTitle = currentEntry.getGoobiProcessTitle();
-                if (ProcessManager.countProcessTitle(strProcessTitle, null) == 0) {
-                    currentEntry.setGoobiProcessTitle(null);
-                    nodeSaveService.saveProcessLink(currentEntry);
-                    Helper.setMeldung("Removing " + strProcessTitle + " from " + currentEntry.getLabel());
-                }
-            } catch (Exception e) {
-                Helper.setFehlerMeldung(e.getMessage());
-                log.error(e);
-            }
-        }
-
-        if (currentEntry.isHasChildren()) {
-
-            for (IEadEntry childEntry : currentEntry.getSubEntryList()) {
-                lstNodesWithoutIds.addAll(removeInvalidProcessIdsForChildren(childEntry));
-            }
-        } else if (goobiProcessTitle == null) {
-            // default option, use id to match nodes
-            if ("id".equalsIgnoreCase(config.getIdentifierNodeName())) {
-                lstNodesWithoutIds.add(currentEntry.getId());
-            } else {
-                // otherwise find configured metadata
-                String value = repository.findMetadataValue(config.getIdentifierNodeName(), recordGroup.getId(), currentEntry.getId());
-                if (StringUtils.isNotBlank(value)) {
-                    lstNodesWithoutIds.add(value);
-
-                }
-                //                IMetadataField metadataField = null;
-                //                for (IMetadataField field : currentEntry.getIdentityStatementAreaList()) {
-                //                    if (field.getName().equals(identifierNodeName)) {
-                //                        metadataField = field;
-                //                    }
-                //                }
-                //
-                //                for (IMetadataField field : currentEntry.getContextAreaList()) {
-                //                    if (field.getName().equals(identifierNodeName)) {
-                //                        metadataField = field;
-                //                    }
-                //                }
-                //                for (IMetadataField field : currentEntry.getContentAndStructureAreaAreaList()) {
-                //                    if (field.getName().equals(identifierNodeName)) {
-                //                        metadataField = field;
-                //                    }
-                //                }
-                //                for (IMetadataField field : currentEntry.getAccessAndUseAreaList()) {
-                //                    if (field.getName().equals(identifierNodeName)) {
-                //                        metadataField = field;
-                //                    }
-                //                }
-                //                for (IMetadataField field : currentEntry.getAlliedMaterialsAreaList()) {
-                //                    if (field.getName().equals(identifierNodeName)) {
-                //                        metadataField = field;
-                //                    }
-                //                }
-                //                for (IMetadataField field : currentEntry.getNotesAreaList()) {
-                //                    if (field.getName().equals(identifierNodeName)) {
-                //                        metadataField = field;
-                //                    }
-                //                }
-                //                for (IMetadataField field : currentEntry.getDescriptionControlAreaList()) {
-                //                    if (field.getName().equals(identifierNodeName)) {
-                //                        metadataField = field;
-                //                    }
-                //                }
-                //                if (metadataField != null) {
-                //                    lstNodesWithoutIds.add(metadataField.getValues().get(0).getValue());
-                //                }
-            }
-        }
-
-        return lstNodesWithoutIds;
-    }
-
-    /**
-     * For each node id in the list, find if there is a goobi process with that id as metadatum, and if so set the goobi id in the node.
-     *
-     * @param lstNodesWithoutIds
-     * @return A list of labels for any nodes which have been given a new goobi id
-     */
-    private List<String> checkGoobiProcessesForArchiveRefs(List<String> lstNodesWithoutIds) {
-
-        List<String> lstNodesWithNewIds = new ArrayList<>();
-
-        if (lstNodesWithoutIds.isEmpty()) {
-            return lstNodesWithNewIds;
-        }
-
-        List<Integer> lstProcessIds = getProcessWithNodeIds(lstNodesWithoutIds);
-
-        if (lstProcessIds == null || lstProcessIds.isEmpty()) {
-            return lstNodesWithNewIds;
-        }
-
-        //otherwise
-        for (Integer processId : lstProcessIds) {
-
-            String strNodeId = MetadataManager.getMetadataValue(processId, config.getIdentifierMetadataName());
-            IEadEntry node = getNodeWithId(strNodeId, rootElement);
-            if (node != null) {
-                String strProcessTitle = ProcessManager.getProcessById(processId).getTitel();
-                node.setGoobiProcessTitle(strProcessTitle);
-                lstNodesWithNewIds.add(node.getLabel());
-                Helper.setMeldung("Node '" + node.getLabel() + "' has been given Goobi process ID: " + strProcessTitle);
-                nodeSaveService.saveProcessLink(node);
-            }
-        }
-
-        return lstNodesWithNewIds;
-    }
-
-    private IEadEntry getNodeWithId(String strNodeId, IEadEntry node) {
-        loadMetadataForNode(node);
-        if ("id".equalsIgnoreCase(config.getIdentifierNodeName())) {
-            if (node.getId() != null && node.getId().contentEquals(strNodeId)) {
-                return node;
-            }
-        } else {
-            for (IMetadataField field : node.getIdentityStatementAreaList()) {
-
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-
-            for (IMetadataField field : node.getContextAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getContentAndStructureAreaAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getAccessAndUseAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getAlliedMaterialsAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getNotesAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getDescriptionControlAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-        }
-
-        if (node.getSubEntryList() != null) {
-            for (IEadEntry child : node.getSubEntryList()) {
-                IEadEntry found = getNodeWithId(strNodeId, child);
-                if (found != null) {
-                    return found;
-                }
-            }
-        }
-
-        //otherwise
-        return null;
-    }
-
-    private boolean findMatchingNode(String strNodeId, IMetadataField field) {
-        if (strNodeId == null) {
-            return false;
-        }
-        if (config.getIdentifierNodeName().equals(field.getName())) {
-            for (IFieldValue fv : field.getValues()) {
-                //TODO person, corp
-                if (strNodeId.equals(fv.getValue())) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     public List<Integer> getProcessWithNodeIds(List<String> lstNodesWithoutIds) {
-
-        List<Integer> processIds = new ArrayList<>();
-
-        StringBuilder strSQLNodes = new StringBuilder("('").append(lstNodesWithoutIds.get(0).replace("'", "''")).append("'");
-
-        for (int i = 1; i < lstNodesWithoutIds.size(); i++) {
-
-            strSQLNodes.append(", ").append("'").append(lstNodesWithoutIds.get(i).replace("'", "''")).append("'");
-        }
-        strSQLNodes.append(")");
-
-        StringBuilder sql = new StringBuilder();
-
-        sql.append("SELECT processid FROM metadata WHERE name = '" + config.getIdentifierMetadataName().replace("'", "''") + "' and value in ");
-        sql.append(strSQLNodes.toString());
-        sql.append(" order by processid;");
-        @SuppressWarnings("unchecked")
-        List<Object> rawData = ProcessManager.runSQL(sql.toString());
-        for (int i = 0; i < rawData.size(); i++) {
-            Object[] rowData = (Object[]) rawData.get(i);
-            String processid = (String) rowData[0];
-            processIds.add(Integer.parseInt(processid));
-        }
-
-        return processIds;
+        return processLinkService().findProcessIds(lstNodesWithoutIds);
     }
 
     /**
