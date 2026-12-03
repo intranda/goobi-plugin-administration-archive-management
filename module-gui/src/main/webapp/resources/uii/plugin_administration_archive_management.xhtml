@@ -67,13 +67,9 @@
                                                             <h:commandLink
                                                                 styleClass="btn btn-icon btn-blank"
                                                                 id="absenden"
-                                                                action="#{AdministrationForm.administrationPlugin.loadSelectedDatabase}">
-                                                                <f:passThroughAttribute
-                                                                    name="data-bs-toggle"
-                                                                    value="tooltip" />
-                                                                <f:passThroughAttribute
-                                                                    name="title"
-                                                                    value="#{msgs.plugin_administration_archive_loadDatabase}" />
+                                                                action="#{AdministrationForm.administrationPlugin.loadSelectedDatabase}"
+                                                                pt:data-bs-toggle="tooltip"
+                                                                pt:title="#{msgs.plugin_administration_archive_loadDatabase}">
                                                                 <util:icon icon="pencil" />
                                                                 <f:setPropertyActionListener
                                                                     value="#{db}"
@@ -83,13 +79,9 @@
                                                         <h:commandLink
                                                             styleClass="btn btn-icon btn-blank #{AdministrationForm.administrationPlugin.allowCreation ? '' : 'disabled'}"
                                                             action="#{AdministrationForm.administrationPlugin.duplicateEadFileFromOverview}"
-                                                            disabled="#{!AdministrationForm.administrationPlugin.allowCreation}">
-                                                            <f:passThroughAttribute
-                                                                name="data-bs-toggle"
-                                                                value="tooltip" />
-                                                            <f:passThroughAttribute
-                                                                name="data-bs-title"
-                                                                value="#{msgs.duplicate}" />
+                                                            disabled="#{!AdministrationForm.administrationPlugin.allowCreation}"
+                                                            pt:data-bs-toggle="tooltip"
+                                                            pt:data-bs-title="#{msgs.duplicate}">
                                                             <util:icon icon="clipboard" />
                                                             <f:setPropertyActionListener
                                                                 value="#{db}"
@@ -102,13 +94,9 @@
                                                                 rendered="#{!AdministrationForm.administrationPlugin.readOnlyModus}"
                                                                 styleClass="btn btn-icon btn-blank"
                                                                 type="submit"
-                                                                action="#{AdministrationForm.administrationPlugin.eadExportFromOverview}">
-                                                                <f:passThroughAttribute
-                                                                    name="data-bs-toggle"
-                                                                    value="tooltip" />
-                                                                <f:passThroughAttribute
-                                                                    name="data-bs-title"
-                                                                    value="#{msgs.export_verb}" />
+                                                                action="#{AdministrationForm.administrationPlugin.eadExportFromOverview}"
+                                                                pt:data-bs-toggle="tooltip"
+                                                                pt:data-bs-title="#{msgs.export_verb}">
                                                                 <util:icon icon="world" />
                                                                 <f:setPropertyActionListener
                                                                     value="#{db}"
@@ -119,13 +107,9 @@
                                                             styleClass="btn btn-icon btn-blank #{AdministrationForm.administrationPlugin.allowDeletion ? '' : 'disabled'}"
                                                             disabled="#{!AdministrationForm.administrationPlugin.allowDeletion}"
                                                             action="#{AdministrationForm.administrationPlugin.deleteSelectedDatabase}"
-                                                            onclick="if (!confirm('#{msgs.sollDieserEintragWirklichGeloeschtWerden}')) return false">
-                                                            <f:passThroughAttribute
-                                                                name="data-bs-toggle"
-                                                                value="tooltip" />
-                                                            <f:passThroughAttribute
-                                                                name="title"
-                                                                value="#{msgs.loeschen}" />
+                                                            onclick="if (!confirm('#{msgs.sollDieserEintragWirklichGeloeschtWerden}')) return false"
+                                                            pt:data-bs-toggle="tooltip"
+                                                            pt:title="#{msgs.loeschen}">
                                                             <util:icon icon="trash" />
                                                             <f:setPropertyActionListener
                                                                 value="#{db}"
@@ -269,7 +253,6 @@
             <h:panelGroup
                 id="details"
                 layout="block"
-                styleclass="row"
                 rendered="#{AdministrationForm.administrationPlugin.databaseName != NULL and AdministrationForm.administrationPlugin.displayMode == ''}">
                 <h:form
                     styleClass="form-horizontal form-bordered"
@@ -291,11 +274,9 @@
                                             styleClass="btn d-flex align-items-center btn--title-action"
                                             id="expandAll"
                                             action="#{AdministrationForm.administrationPlugin.expandAll}"
-                                            title="#{msgs.plugin_administration_archive_expandAll}">
+                                            title="#{msgs.plugin_administration_archive_expandAll}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="arrows-maximize" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render=":hierarchy:hierarchy" />
@@ -304,11 +285,9 @@
                                             styleClass="btn d-flex align-items-center btn--title-action"
                                             id="collapseAll"
                                             action="#{AdministrationForm.administrationPlugin.collapseAll}"
-                                            title="#{msgs.plugin_administration_archive_collapseAll}">
+                                            title="#{msgs.plugin_administration_archive_collapseAll}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="arrows-minimize" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render=":hierarchy:hierarchy" />
@@ -317,11 +296,9 @@
                                             styleClass="btn d-flex align-items-center btn--title-action search-btn"
                                             id="resetSearch"
                                             action="#{AdministrationForm.administrationPlugin.resetSearch}"
-                                            title="#{msgs.clear}">
+                                            title="#{msgs.clear}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="arrow-back-up" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                         </h:commandLink>
                                         <h:inputText
                                             styleClass="form-control searchfield btn--title-action text-black"
@@ -342,11 +319,9 @@
                                             id="FilterAlle2"
                                             styleClass="btn d-flex align-items-center btn--title-action"
                                             onclick="$('#advancedSearchBox').modal('show');"
-                                            title="#{msgs.plugin_administration_archive_advancedSearch}">
+                                            title="#{msgs.plugin_administration_archive_advancedSearch}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="zoom-in" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax />
                                         </h:commandLink>
                                     </div>
@@ -418,7 +393,7 @@
                                             </ui:repeat>
                                         </div>
                                     </div>
-                                    <fieldSet
+                                    <fieldset
                                         jsf:id="buttons"
                                         class="p-2 flex-shrink-0 d-flex flex-column gap-2">
                                         <f:passThroughAttribute
@@ -427,11 +402,9 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
                                             action="#{AdministrationForm.administrationPlugin.addNode}"
-                                            title="#{msgs.plugin_administration_archive_newNode}">
+                                            title="#{msgs.plugin_administration_archive_newNode}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="square-plus" styleClass="icon--lg" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render="hierarchy:hierarchy nodeBox:nodeContentArea"
@@ -441,11 +414,9 @@
                                             styleClass="btn btn-icon btn-neutral-600"
                                             onclick="$('#createNodesModal').modal('show');"
                                             disabled="#{AdministrationForm.administrationPlugin.selectedEntry == null}"
-                                            title="#{msgs.plugin_administration_archive_addMultipleNodes}">
+                                            title="#{msgs.plugin_administration_archive_addMultipleNodes}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="copy-plus" styleClass="icon--lg" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:setPropertyActionListener
                                                 target="#{AdministrationForm.administrationPlugin.displayCreateNodesModal}"
                                                 value="true" />
@@ -457,11 +428,9 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-blank"
                                             action="#{AdministrationForm.administrationPlugin.updateGoobiIds}"
-                                            title="#{msgs.plugin_administration_archive_removeInvalidProcessIds}">
+                                            title="#{msgs.plugin_administration_archive_removeInvalidProcessIds}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="refresh" styleClass="icon--lg" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render="hierarchy:hierarchy"
@@ -506,11 +475,9 @@
                                             styleClass="btn btn-icon btn-danger"
                                             action="#{AdministrationForm.administrationPlugin.deleteNode}"
                                             title="#{msgs.plugin_administration_archive_deleteNode}"
-                                            onclick="if (!confirm('#{msgs.sollDieserEintragWirklichGeloeschtWerden}')) return false">
+                                            onclick="if (!confirm('#{msgs.sollDieserEintragWirklichGeloeschtWerden}')) return false"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="trash" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render="hierarchy:hierarchy ead-details"
@@ -519,23 +486,19 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-success"
                                             action="#{AdministrationForm.administrationPlugin.validateArchive}"
-                                            title="#{msgs.plugin_administration_archive_validate}">
+                                            title="#{msgs.plugin_administration_archive_validate}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="check" styleClass="icon--lg" />
                                             <f:ajax
                                                 render="@form" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                         </h:commandLink>
                                         <div class="my-auto" />
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
                                             action="#{AdministrationForm.administrationPlugin.moveNodeUp}"
-                                            title="#{msgs.plugin_administration_archive_moveNodeUp}">
+                                            title="#{msgs.plugin_administration_archive_moveNodeUp}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="chevron-up" styleClass="icon--lg" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render="hierarchy:hierarchy globalMessage"
@@ -544,11 +507,9 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
                                             action="#{AdministrationForm.administrationPlugin.moveNodeDown}"
-                                            title="#{msgs.plugin_administration_archive_moveNodeDown}">
+                                            title="#{msgs.plugin_administration_archive_moveNodeDown}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="chevron-down" styleClass="icon--lg" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render="hierarchy:hierarchy globalMessage"
@@ -557,11 +518,9 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
                                             action="#{AdministrationForm.administrationPlugin.moveHierarchyDown}"
-                                            title="#{msgs.plugin_administration_archive_moveHierarchyDown}">
+                                            title="#{msgs.plugin_administration_archive_moveHierarchyDown}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="chevron-right" styleClass="icon--lg" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render="hierarchy:hierarchy globalMessage"
@@ -570,11 +529,9 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
                                             action="#{AdministrationForm.administrationPlugin.moveHierarchyUp}"
-                                            title="#{msgs.plugin_administration_archive_moveHierarchyUp}">
+                                            title="#{msgs.plugin_administration_archive_moveHierarchyUp}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="chevron-left" styleClass="icon--lg" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render="hierarchy:hierarchy globalMessage"
@@ -584,11 +541,9 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
                                             action="#{AdministrationForm.administrationPlugin.prepareMoveNode}"
-                                            title="#{msgs.plugin_administration_archive_moveNode}">
+                                            title="#{msgs.plugin_administration_archive_moveNode}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="arrows-move" styleClass="icon--lg" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:setPropertyActionListener
                                                 target="#{AdministrationForm.administrationPlugin.displayMode}"
                                                 value="moveNode" />
@@ -597,17 +552,15 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
                                             onclick="$('#duplicationBox').modal('show');"
-                                            title="#{msgs.plugin_administration_archive_duplicateNode}">
+                                            title="#{msgs.plugin_administration_archive_duplicateNode}"
+                                            pt:data-bs-toggle="tooltip">
                                             <util:icon icon="clipboard" styleClass="icon--lg" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
                                             <f:ajax
                                                 execute="@this"
                                                 render="hierarchy:hierarchy globalMessage"
                                                 onevent="(data) => {scrollToCurrentNode(data);}" />
                                         </h:commandLink>
-                                    </fieldSet>
+                                    </fieldset>
                                 </div>
                                 <div class="box__actions pe-2">
                                     <h:commandLink
@@ -615,45 +568,35 @@
                                         id="delete"
                                         action="#{AdministrationForm.administrationPlugin.deleteSelectedDatabase}"
                                         onclick="if (!confirm('#{msgs.sollDieserEintragWirklichGeloeschtWerden}')) return false"
-                                        rendered="#{!AdministrationForm.administrationPlugin.allowDeletion}">
+                                        rendered="#{!AdministrationForm.administrationPlugin.allowDeletion}"
+                                        pt:data-bs-toggle="tooltip">
                                         <util:icon icon="trash" />
                                         <span>
                                             <h:outputText value="#{msgs.loeschen}" />
                                         </span>
-                                        <f:passThroughAttribute
-                                            name="data-bs-toggle"
-                                            value="tooltip" />
                                     </h:commandLink>
                                     <h:commandLink
                                         styleClass="btn btn-blank #{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' : ''}"
                                         id="saveAndExit"
-                                        action="#{AdministrationForm.administrationPlugin.saveArchiveAndLeave}">
+                                        action="#{AdministrationForm.administrationPlugin.saveArchiveAndLeave}"
+                                        pt:data-bs-toggle="tooltip">
                                         <h:outputText value="#{msgs.plugin_administration_archive_exit}" />
-                                        <f:passThroughAttribute
-                                            name="data-bs-toggle"
-                                            value="tooltip" />
                                     </h:commandLink>
                                     <h:commandLink
                                         rendered="#{AdministrationForm.administrationPlugin.readOnlyModus}"
                                         styleClass="btn btn-blank"
                                         type="submit"
-                                        action="#{AdministrationForm.administrationPlugin.cancelEdition}">
-                                        <f:passThroughAttribute
-                                            name="data-bs-toggle"
-                                            value="tooltip" />
+                                        action="#{AdministrationForm.administrationPlugin.cancelEdition}"
+                                        pt:data-bs-toggle="tooltip">
                                         <h:outputText value="#{msgs.abbrechen}" />
                                     </h:commandLink>
                                     <h:commandLink
                                         styleClass="btn btn-blank #{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' : ''}"
                                         type="submit"
                                         action="#{AdministrationForm.administrationPlugin.downloadArchive}"
-                                        disabled="#{AdministrationForm.administrationPlugin.readOnlyModus}">
-                                        <f:passThroughAttribute
-                                            name="data-bs-toggle"
-                                            value="tooltip" />
-                                        <f:passThroughAttribute
-                                            name="title"
-                                            value="#{msgs.plugin_administration_archive_download_s}" />
+                                        disabled="#{AdministrationForm.administrationPlugin.readOnlyModus}"
+                                        pt:data-bs-toggle="tooltip"
+                                        pt:title="#{msgs.plugin_administration_archive_download_s}">
                                         <util:icon icon="download" />
                                         <span>
                                             <h:outputText value="#{msgs.plugin_administration_archive_download_l}" />
@@ -667,13 +610,9 @@
                                             styleClass="btn btn-blank #{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' : ''}"
                                             type="submit"
                                             action="#{AdministrationForm.administrationPlugin.eadExport}"
-                                            disabled="#{AdministrationForm.administrationPlugin.readOnlyModus}">
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-title"
-                                                value="#{msgs.plugin_administration_archive_eadExport}" />
+                                            disabled="#{AdministrationForm.administrationPlugin.readOnlyModus}"
+                                            pt:data-bs-toggle="tooltip"
+                                            pt:data-bs-title="#{msgs.plugin_administration_archive_eadExport}">
                                             <util:icon icon="world" />
                                             <span>
                                                 <h:outputText value="#{msgs.export_verb}" />
@@ -703,16 +642,12 @@
                                             class="btn d-flex align-items-center btn--title-action"
                                             jsf:id="showAll"
                                             jsf:action="#{AdministrationForm.administrationPlugin.showAllFields}"
-                                            jsf:rendered="#{AdministrationForm.administrationPlugin.selectedEntry != null}">
+                                            jsf:rendered="#{AdministrationForm.administrationPlugin.selectedEntry != null}"
+                                            pt:data-bs-toggle="tooltip"
+                                            pt:data-bs-title="#{msgs.plugin_administration_archive_showAllFields}">
                                             <util:icon icon="#{AdministrationForm.administrationPlugin.displayAllFields ? 'chevron-up' : 'chevron-down'}" styleClass="icon--b4" />
                                             <f:ajax
                                                 render="nodeBox:nodeContentArea @this" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-toggle"
-                                                value="tooltip" />
-                                            <f:passThroughAttribute
-                                                name="data-bs-title"
-                                                value="#{msgs.plugin_administration_archive_showAllFields}" />
                                         </button>
                                     </div>
                                 </intranda:boxTitle>
@@ -734,7 +669,7 @@
                                         styleClass="form-content">
                                         <div class="processcreation">
                                         <!-- TODO: disabled when node type does not allow process creation -->
-                                            <fieldSet jsf:id="creationArea">
+                                            <fieldset jsf:id="creationArea">
                                                 <f:passThroughAttribute
                                                     name="#{AdministrationForm.administrationPlugin.allowProcessCreation ? 'data-enabled': 'disabled'}"
                                                     value="true" />
@@ -875,14 +810,10 @@
                                                                 <h:commandLink
                                                                     styleClass="btn btn-blank"
                                                                     action="#{AdministrationForm.administrationPlugin.downloadDocket}"
-                                                                    onclick="preventDoubleSubmit(this);">
+                                                                    onclick="preventDoubleSubmit(this);"
+                                                                    pt:data-bs-toggle="tooltip"
+                                                                    pt:data-bs-title="#{msgs.process_generateDocket}">
                                                                     <util:icon icon="printer" />
-                                                                    <f:passThroughAttribute
-                                                                        name="data-bs-toggle"
-                                                                        value="tooltip" />
-                                                                    <f:passThroughAttribute
-                                                                        name="data-bs-title"
-                                                                        value="#{msgs.process_generateDocket}" />
                                                                 </h:commandLink>
                                                             </h:panelGroup>
                                                             <!-- // process exists -->
@@ -890,10 +821,10 @@
                                                     </div>
                                                 </h:panelGroup>
 
-                                            </fieldSet>
+                                            </fieldset>
                                             <!-- //process title -->
                                             <!-- node type as icon -->
-                                            <fieldSet jsf:id="nodeTypeArea">
+                                            <fieldset jsf:id="nodeTypeArea">
                                                 <f:passThroughAttribute
                                                     name="#{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' :'data-enabled'}"
                                                     value="true" />
@@ -916,7 +847,8 @@
                                                                 rendered="#{(AdministrationForm.administrationPlugin.selectedEntry.parentNode == null and nodeType.rootNode) || AdministrationForm.administrationPlugin.selectedEntry.parentNode.nodeType.isNodeAllowed(nodeType)}"
                                                                 disabled="#{AdministrationForm.administrationPlugin.readOnlyModus}"
                                                                 styleClass="node fs-600 pe-2 my-auto #{AdministrationForm.administrationPlugin.selectedEntry.nodeType.nodeName == nodeType.nodeName ? 'text-black' : 'text-secondary'}"
-                                                                title="#{msgs['plugin_administration_archive_nodeType_'.concat(nodeType.nodeName)]}">
+                                                                title="#{msgs['plugin_administration_archive_nodeType_'.concat(nodeType.nodeName)]}"
+                                                                pt:data-bs-toggle="tooltip">
                                                                 <util:icon icon="#{nodeType.icon}" />
                                                                 <f:setPropertyActionListener
                                                                     value="#{nodeType}"
@@ -924,9 +856,6 @@
                                                                 <f:ajax
                                                                     render="nodeBox:node-type hierarchy:hierarchy nodeBox:creationArea"
                                                                     onevent="(data) => {scrollToCurrentNode(data);}" />
-                                                                <f:passThroughAttribute
-                                                                    name="data-bs-toggle"
-                                                                    value="tooltip" />
                                                             </h:commandLink>
                                                         </ui:repeat>
                                                     </div>
@@ -945,11 +874,11 @@
                                                         <h:outputText value="#{AdministrationForm.administrationPlugin.selectedEntry.id}" />
                                                     </div>
                                                 </h:panelGroup>
-                                            </fieldSet>
+                                            </fieldset>
                                         </div>
 
 
-                                        <fieldSet jsf:id="inputArea">
+                                        <fieldset jsf:id="inputArea">
                                             <f:passThroughAttribute
                                                 name="#{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' :'data-enabled'}"
                                                 value="true" />
@@ -960,7 +889,8 @@
                                                 styleClass="d-flex flex-wrap justify-content-between bg-neutral-200">
                                                 <h:commandLink
                                                     styleClass="p-2"
-                                                    title="#{msgs.plugin_administration_archive_show_details}">
+                                                    title="#{msgs.plugin_administration_archive_show_details}"
+                                                    pt:data-bs-toggle="tooltip">
                                                     <util:icon-text
                                                         icon="#{AdministrationForm.administrationPlugin.displayIdentityStatementArea ? 'chevron-down' : 'chevron-right'}"
                                                         iconClass="icon--b4"
@@ -971,9 +901,6 @@
                                                         value="#{not AdministrationForm.administrationPlugin.displayIdentityStatementArea}" />
                                                     <f:ajax
                                                         render="identity-statement-area" />
-                                                    <f:passThroughAttribute
-                                                        name="data-bs-toggle"
-                                                        value="tooltip" />
                                                 </h:commandLink>
                                                 <goobiio:area
                                                     itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.identityStatementAreaList}"
@@ -1145,7 +1072,7 @@
                                                     dataVisible="#{AdministrationForm.administrationPlugin.selectedEntry.descriptionControlAreaVisible}" />
                                             </h:panelGroup>
                                             <!-- // Group: Verzeichnungskontrolle / Description Control Area -->
-                                        </fieldSet>
+                                        </fieldset>
                                     </h:panelGroup>
                                 </div>
 
@@ -1186,7 +1113,9 @@
                                         immediate="true"
                                         styleClass="ps-1 #{entry.selected ? 'mark' : 'text-black'}"
                                         action="#{AdministrationForm.administrationPlugin.moveNode}"
-                                        disabled="#{entry.selected}">
+                                        disabled="#{entry.selected}"
+                                        pt:data-bs-toggle="tooltip"
+                                        pt:title="#{entry.selected ? msgs.plugin_administration_archive_moveNodeThis : msgs.plugin_administration_archive_moveNodeHere}">
                                         <util:icon icon="#{entry.nodeType.icon}" />
                                         <span>
                                             <h:outputText
@@ -1199,12 +1128,6 @@
                                         <f:setPropertyActionListener
                                             target="#{AdministrationForm.administrationPlugin.destinationEntry}"
                                             value="#{entry}" />
-                                        <f:passThroughAttribute
-                                            name="data-bs-toggle"
-                                            value="tooltip" />
-                                        <f:passThroughAttribute
-                                            name="title"
-                                            value="#{entry.selected ? msgs.plugin_administration_archive_moveNodeThis : msgs.plugin_administration_archive_moveNodeHere}" />
                                     </h:commandLink>
                                 </div>
                             </div>

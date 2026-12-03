@@ -36,8 +36,7 @@
                                 jsf:id="closeBtnCreateNodes"
                                 type="button"
                                 class="btn text-white"
-                                data-dismiss="modal"
-                                aria-label="Close"
+                                aria-label="#{msgs.close}"
                                 data-bs-dismiss="modal">
                                 <util:icon icon="x" />
 
@@ -75,7 +74,7 @@
                                         <h:outputText
                                             styleClass="help-block font-light"
                                             rendered="#{NavigationForm.showHelp}"
-                                            value="msgs.helpnumberOfNodes" />
+                                            value="#{msgs.plugin_administration_archive_helpNumberOfNodes}" />
                                     </div>
                                 </div>
                                 <div class="form-row">

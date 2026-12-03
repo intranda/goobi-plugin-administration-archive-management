@@ -4,6 +4,7 @@
 <html
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
@@ -20,11 +21,9 @@
                     styleClass="btn"
                     onclick="$('#vocabularyModal').modal('show');"
                     action="#{AdministrationForm.administrationPlugin.initializeRecord}"
-                    title="#{msgs.plugin_administration_archive_addEntry}">
+                    title="#{msgs.plugin_administration_archive_addEntry}"
+                    pt:data-bs-toggle="tooltip">
                     <util:icon icon="circle-plus" styleClass="icon--b4" />
-                    <f:passThroughAttribute
-                        name="data-bs-toggle"
-                        value="tooltip" />
                     <f:setPropertyActionListener
                         value="#{fieldtype}"
                         target="#{AdministrationForm.administrationPlugin.vocabularyField}" />

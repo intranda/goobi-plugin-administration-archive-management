@@ -50,8 +50,7 @@
             <goobiio:readonly
                 fieldid="readonly"
                 fieldname="#{msgs['plugin_administration_archive_'.concat(subfield.name)]}"
-                fieldvalue="#{field.value}"
-                deletable="false" />
+                fieldvalue="#{field.value}" />
         </ui:fragment>
         <ui:fragment rendered="#{subfield.fieldType=='nodelink'}">
             <goobiio:nodelink

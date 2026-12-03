@@ -65,24 +65,18 @@
                         styleClass="d-flex flex-column gap-2">
                         <h:inputText
                             styleClass="form-control"
-                            value="#{entry.prefix}">
-                            <f:passThroughAttribute
-                                name="placeholder"
-                                value="#{msgs.prefix}" />
+                            value="#{entry.prefix}"
+                            pt:placeholder="#{msgs.prefix}">
                         </h:inputText>
                         <h:inputText
                             styleClass="form-control"
-                            value="#{entry.counterFormat}">
-                            <f:passThroughAttribute
-                                name="placeholder"
-                                value="#{msgs.counterFormat}" />
+                            value="#{entry.counterFormat}"
+                            pt:placeholder="#{msgs.counterFormat}">
                         </h:inputText>
                         <h:inputText
                             styleClass="form-control"
-                            value="#{entry.counterStartValue}">
-                            <f:passThroughAttribute
-                                name="placeholder"
-                                value="#{msgs.counterStartValue}" />
+                            value="#{entry.counterStartValue}"
+                            pt:placeholder="#{msgs.counterStartValue}">
                         </h:inputText>
                     </h:panelGroup>
                     <!-- if text: show input field -->
@@ -98,11 +92,9 @@
                         title="#{msgs.conditionAdd}"
                         aria-label="#{msgs.conditionAdd}"
                         jsf:id="addCondition"
-                        class="btn btn-primary">
+                        class="btn btn-primary"
+                        pt:data-toggle="tooltip">
                         <util:icon icon="plus" />
-                        <f:passThroughAttribute
-                            name="data-toggle"
-                            value="tooltip" />
                         <f:ajax
                             execute="@this"
                             render="@form" />
