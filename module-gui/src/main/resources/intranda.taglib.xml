@@ -15,9 +15,13 @@
         <source>tags/io/goobi/group.xhtml</source>
     </tag>    
     <tag>
-        <tag-name>fields</tag-name>
-        <source>tags/io/goobi/fields.xhtml</source>
-    </tag>    
+        <tag-name>field</tag-name>
+        <source>tags/io/goobi/field.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>deleteValue</tag-name>
+        <source>tags/io/goobi/deleteValue.xhtml</source>
+    </tag>
     <tag>
         <tag-name>input</tag-name>
         <source>tags/io/goobi/input.xhtml</source>
