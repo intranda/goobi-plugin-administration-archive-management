@@ -14,9 +14,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-import org.antlr.v4.runtime.CharStream;
-import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.CommonTokenStream;
 import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.lang3.StringUtils;
 import org.goobi.beans.Batch;
@@ -61,6 +58,7 @@ import de.intranda.goobi.plugins.persistence.NodeInitializer;
 import de.intranda.goobi.plugins.persistence.NodeSaveService;
 import de.intranda.goobi.plugins.process.ProcessMetadataSync;
 import de.intranda.goobi.plugins.structure.StructureService;
+import de.intranda.goobi.plugins.validation.ArchiveValidator;
 import de.intranda.goobi.plugins.vocabulary.ApiVocabularyFieldLoader;
 import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.helper.BeanHelper;
@@ -76,8 +74,6 @@ import de.sub.goobi.helper.exceptions.DAOException;
 import de.sub.goobi.persistence.managers.MetadataManager;
 import de.sub.goobi.persistence.managers.ProcessManager;
 import de.sub.goobi.persistence.managers.ProjectManager;
-import de.sub.goobi.validator.ExtendedDateTimeFormatLexer;
-import de.sub.goobi.validator.ExtendedDateTimeFormatParser;
 import io.goobi.workflow.api.vocabulary.APIException;
 import io.goobi.workflow.api.vocabulary.VocabularyAPIManager;
 import io.goobi.workflow.api.vocabulary.helper.ExtendedVocabulary;
@@ -292,6 +288,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     private final NodeSaveService nodeSaveService;
 
     private final ProcessMetadataSync processMetadataSync = new ProcessMetadataSync();
+
+    private final ArchiveValidator archiveValidator = new ArchiveValidator();
 
     /**
      * Constructor, stores the data in the database
@@ -1398,125 +1396,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     }
 
     public void validateArchive() {
-
-        Map<String, List<String>> valueMap = new HashMap<>();
-
-        validateNode(rootElement, valueMap);
-
-    }
-
-    private void validateNode(IEadEntry node, Map<String, List<String>> valueMap) {
-        node.setValid(true);
-        for (IMetadataField emf : node.getIdentityStatementAreaList()) {
-            validateMetadataField(node, valueMap, emf);
-        }
-        for (IMetadataField emf : node.getContextAreaList()) {
-            validateMetadataField(node, valueMap, emf);
-        }
-        for (IMetadataField emf : node.getContentAndStructureAreaAreaList()) {
-            validateMetadataField(node, valueMap, emf);
-        }
-        for (IMetadataField emf : node.getAccessAndUseAreaList()) {
-            validateMetadataField(node, valueMap, emf);
-        }
-        for (IMetadataField emf : node.getAlliedMaterialsAreaList()) {
-            validateMetadataField(node, valueMap, emf);
-        }
-        for (IMetadataField emf : node.getNotesAreaList()) {
-            validateMetadataField(node, valueMap, emf);
-        }
-        for (IMetadataField emf : node.getDescriptionControlAreaList()) {
-            validateMetadataField(node, valueMap, emf);
-        }
-
-        for (IEadEntry child : node.getSubEntryList()) {
-            validateNode(child, valueMap);
-        }
-
-    }
-
-    private void validateMetadataField(IEadEntry node, Map<String, List<String>> valueMap, IMetadataField emf) {
-        emf.setValid(true);
-        if (emf.getValidationType() != null) {
-            if (emf.getValidationType().contains("date")) {
-                for (IFieldValue fv : emf.getValues()) {
-                    if (StringUtils.isNotBlank(fv.getValue())) {
-                        CharStream in = CharStreams.fromString(fv.getValue());
-                        ExtendedDateTimeFormatLexer lexer = new ExtendedDateTimeFormatLexer(in);
-                        lexer.removeErrorListeners();
-                        CommonTokenStream tokens = new CommonTokenStream(lexer);
-                        ExtendedDateTimeFormatParser parser = new ExtendedDateTimeFormatParser(tokens);
-                        parser.removeErrorListeners();
-                        parser.edtf();
-                        if (parser.getNumberOfSyntaxErrors() > 0) {
-                            emf.setValid(false);
-                            node.setValid(false);
-                        }
-                    }
-                }
-            }
-            if (emf.getValidationType().contains("unique")) {
-                for (IFieldValue fv : emf.getValues()) {
-                    if (StringUtils.isNotBlank(fv.getValue())) {
-                        List<String> values = valueMap.get(emf.getName());
-                        if (values == null) {
-                            values = new ArrayList<>();
-                            valueMap.put(emf.getName(), values);
-                        }
-                        if (values.contains(fv.getValue())) {
-                            emf.setValid(false);
-                            node.setValid(false);
-                        } else {
-                            values.add(fv.getValue());
-                        }
-                    }
-                }
-
-            }
-            if (emf.getValidationType().contains("required")) {
-                boolean filled = false;
-                for (IFieldValue fv : emf.getValues()) {
-                    if (StringUtils.isNotBlank(fv.getValue())) {
-                        filled = true;
-                    }
-                }
-                if (!filled) {
-                    emf.setValid(false);
-                    node.setValid(false);
-                }
-            }
-            if (emf.getValidationType().contains("regex")) {
-                String regex = emf.getRegularExpression();
-                for (IFieldValue fv : emf.getValues()) {
-                    if (StringUtils.isNotBlank(fv.getValue()) && !fv.getValue().matches(regex)) {
-                        emf.setValid(false);
-                        node.setValid(false);
-                    }
-                }
-            }
-
-            // list validation
-            if (emf.getValidationType().contains("list")) {
-                List<String> possibleValues = emf.getSelectItemList();
-
-                for (IFieldValue fv : emf.getValues()) {
-
-                    if (!fv.getMultiselectSelectedValues().isEmpty()) {
-                        for (String value : fv.getMultiselectSelectedValues()) {
-                            if (!possibleValues.contains(value)) {
-                                emf.setValid(false);
-                                node.setValid(false);
-                            }
-                        }
-                    } else if (StringUtils.isNotBlank(fv.getValue()) && !possibleValues.contains(fv.getValue())) {
-                        emf.setValid(false);
-                        node.setValid(false);
-                    }
-
-                }
-            }
-        }
-
+        archiveValidator.validate(rootElement);
     }
 
     public void updateAreaDisplay(int level) {
