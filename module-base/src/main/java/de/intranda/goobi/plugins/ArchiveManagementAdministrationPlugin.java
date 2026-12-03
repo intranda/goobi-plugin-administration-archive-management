@@ -49,8 +49,8 @@ import de.intranda.goobi.plugins.model.EadEntry;
 import de.intranda.goobi.plugins.model.RecordGroup;
 import de.intranda.goobi.plugins.persistence.ArchiveRepository;
 import de.intranda.goobi.plugins.persistence.DbArchiveRepository;
-import de.intranda.goobi.plugins.persistence.NodeDataParser;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
+import de.intranda.goobi.plugins.persistence.NodeMetadataLoader;
 import de.intranda.goobi.plugins.persistence.NodeSaveService;
 import de.intranda.goobi.plugins.process.ProcessMetadataSync;
 import de.intranda.goobi.plugins.processcreation.ProcessCreationService;
@@ -139,6 +139,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     private transient ProcessLinkService processLinkService;
 
     private transient ProcessCreationService processCreationService;
+
+    private transient NodeMetadataLoader metadataLoader;
 
     @Getter
     @Setter
@@ -393,7 +395,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 // discard state and caches that belong to a previously loaded archive
                 resetLoadedArchiveState();
                 rootElement = repository.loadTree(recordGroup.getId(), config.getConfiguredNodes());
-                loadMetadataForNode(rootElement);
+                metadataLoader().load(rootElement);
                 rootElement.setDisplayChildren(true);
             } else {
                 Helper.setFehlerMeldung("plugin_administration_archive_creation_noRecordGroupSelected");
@@ -446,7 +448,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             }
 
             nodeSaveService.save(recordGroup.getId(), rootElement);
-            loadMetadataForNode(rootElement);
+            metadataLoader().load(rootElement);
 
             selectedEntry = rootElement;
 
@@ -481,6 +483,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             eadExporter = new EadExporter(() -> config, namespaces());
         }
         return eadExporter;
+    }
+
+    private NodeMetadataLoader metadataLoader() {
+        if (metadataLoader == null) {
+            metadataLoader = new NodeMetadataLoader(repository, () -> config);
+        }
+        return metadataLoader;
     }
 
     private ProcessCreationService processCreationService() {
@@ -614,25 +623,10 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     private IEadEntry updateNode(IEadEntry entry) {
         if (!testMode) {
-            loadMetadataForNode(entry);
-            loadMetadataForAncestors(entry);
+            metadataLoader().load(entry);
+            metadataLoader().loadAncestors(entry);
         }
         return entry;
-    }
-
-    /**
-     * Initialize the metadata of all ancestors of the given node, as fields configured with {@code inheritValueFromParent} take their value from the
-     * closest ancestor holding a value. Nodes are created without their metadata, only the root node and the selected node are initialized when an
-     * archive is opened.
-     */
-    private void loadMetadataForAncestors(IEadEntry entry) {
-        IEadEntry ancestor = entry.getParentNode();
-        while (ancestor != null) {
-            if (!ancestor.isMetadataLoaded()) {
-                loadMetadataForNode(ancestor);
-            }
-            ancestor = ancestor.getParentNode();
-        }
     }
 
     @Override
@@ -985,11 +979,11 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         if (!testMode) {
             // the metadata of the parent node and of the imported child nodes may not be loaded yet
             if (processEntry != selectedEntry) {
-                loadMetadataForNode(processEntry);
+                metadataLoader().load(processEntry);
             }
             for (IEadEntry child : processEntry.getChildrenForProcessCreation()) {
                 if (child != selectedEntry) {
-                    loadMetadataForNode(child);
+                    metadataLoader().load(child);
                 }
             }
         }
@@ -1248,7 +1242,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         }
         List<String> lstNodesWithoutIds = removeInvalidProcessIds();
 
-        processLinkService().assignProcessLinks(lstNodesWithoutIds, rootElement, this::loadMetadataForNode);
+        processLinkService().assignProcessLinks(lstNodesWithoutIds, rootElement, metadataLoader()::load);
 
         setSelectedEntry(selected);
     }
@@ -1319,7 +1313,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         clonedRecordGroup.setTitle(recordGroup.getTitle() + " - copy");
 
         // load all metadata and all nodes for current record group
-        loadMetadataForAllNodes();
+        metadataLoader().loadFromNodeData(rootElement);
 
         // duplicate rootElement and its children
         IEadEntry newRootElement = rootElement.deepCopy(getDuplicationConfiguration());
@@ -1410,96 +1404,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         if (testMode) {
             return;
         }
-        for (IEadEntry child : entry.getChildrenForProcessCreation()) {
-            if (child.isPartOfParentProcess()) {
-                loadMetadataForNode(child);
-            }
-        }
-    }
-
-    private void loadMetadataForNode(IEadEntry entry) {
-        // clear old, outdated metadata
-        if (entry.getDatabaseId() != null) {
-            Map<String, IMetadataField> previousFieldsByName = collectFieldsByName(entry);
-
-            entry.getIdentityStatementAreaList().clear();
-            entry.getContextAreaList().clear();
-            entry.getContentAndStructureAreaAreaList().clear();
-            entry.getAccessAndUseAreaList().clear();
-            entry.getAlliedMaterialsAreaList().clear();
-            entry.getNotesAreaList().clear();
-            entry.getDescriptionControlAreaList().clear();
-
-            Map<String, List<IValue>> metadata = repository.loadMetadata(entry.getDatabaseId());
-
-            for (IMetadataField emf : config.getConfiguredFields()) {
-                if (emf.isGroup()) {
-                    List<IValue> groups = metadata.get(emf.getName());
-                    NodeInitializer.loadGroupMetadata(entry, emf, groups);
-                } else {
-                    List<IValue> values = metadata.get(emf.getName());
-                    IMetadataField toAdd = NodeInitializer.addFieldToEntry(entry, emf, values);
-                    IMetadataField previousField = previousFieldsByName.get(emf.getName());
-                    if (previousField != null) {
-                        toAdd.setValid(previousField.isValid());
-                        toAdd.setValidationError(previousField.getValidationError());
-                    }
-                    NodeInitializer.addFieldToNode(entry, toAdd);
-                }
-            }
-            entry.calculateFingerprint();
-        }
-    }
-
-    private Map<String, IMetadataField> collectFieldsByName(IEadEntry entry) {
-        Map<String, IMetadataField> fields = new HashMap<>();
-        for (IMetadataField emf : entry.getIdentityStatementAreaList()) {
-            fields.put(emf.getName(), emf);
-        }
-        for (IMetadataField emf : entry.getContextAreaList()) {
-            fields.put(emf.getName(), emf);
-        }
-        for (IMetadataField emf : entry.getContentAndStructureAreaAreaList()) {
-            fields.put(emf.getName(), emf);
-        }
-        for (IMetadataField emf : entry.getAccessAndUseAreaList()) {
-            fields.put(emf.getName(), emf);
-        }
-        for (IMetadataField emf : entry.getAlliedMaterialsAreaList()) {
-            fields.put(emf.getName(), emf);
-        }
-        for (IMetadataField emf : entry.getNotesAreaList()) {
-            fields.put(emf.getName(), emf);
-        }
-        for (IMetadataField emf : entry.getDescriptionControlAreaList()) {
-            fields.put(emf.getName(), emf);
-        }
-        return fields;
-    }
-
-    private void loadMetadataForAllNodes() {
-
-        List<IEadEntry> allNodes = rootElement.getAllNodes();
-
-        for (IEadEntry entry : allNodes) {
-            Map<String, List<IValue>> metadata = NodeDataParser.parse(entry.getData());
-            entry.getIdentityStatementAreaList().clear();
-            entry.getContextAreaList().clear();
-            entry.getContentAndStructureAreaAreaList().clear();
-            entry.getAccessAndUseAreaList().clear();
-            entry.getAlliedMaterialsAreaList().clear();
-            entry.getNotesAreaList().clear();
-            entry.getDescriptionControlAreaList().clear();
-            for (IMetadataField emf : config.getConfiguredFields()) {
-                List<IValue> values = metadata.get(emf.getName());
-                if (emf.isGroup()) {
-                    NodeInitializer.loadGroupMetadata(entry, emf, values);
-                } else {
-                    IMetadataField toAdd = NodeInitializer.addFieldToEntry(entry, emf, values);
-                    NodeInitializer.addFieldToNode(entry, toAdd);
-                }
-            }
-        }
+        metadataLoader().loadImportedChildren(entry);
     }
 
     // link nodes to other nodes
