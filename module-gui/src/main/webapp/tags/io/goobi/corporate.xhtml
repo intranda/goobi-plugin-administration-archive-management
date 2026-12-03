@@ -4,8 +4,11 @@
 <html
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:jsf="http://xmlns.jcp.org/jsf"
+    xmlns:archive="http://goobi.io/archive-management"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:util="http://goobi.io/util">
 <h:body>
@@ -15,106 +18,70 @@
                 <h:outputText value="#{fieldname}" />
             </legend>
             <div class="field-set-content">
-
-
-                <div class="form-row">
-                    <div class="form-label d-flex justify-content-between">
-                        <intranda:formLabel
-                            labelFor="mainName"
-                            label="#{msgs.mets_corporate_mainName}" />
-                    </div>
-                    <div class="form-input">
-                        <h:inputText
-                            id="mainName"
-                            styleClass="form-control #{item.valid ? '' : 'invalid'}"
-                            value="#{corporate.mainName}"
-                            required="false"
-                            readonly="false">
-                            <f:ajax
-                                execute="@this"
-                                render=":nodeBox:#{ajaxid}"
-                                onevent="(data) => {scrollToCurrentNode(data);}"
-                                event="blur" />
-                        </h:inputText>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-label d-flex justify-content-between">
-                        <intranda:formLabel
-                            labelFor="subname"
-                            label="#{msgs.mets_corporate_subName}" />
-                    </div>
-                    <div class="form-input">
-                        <h:inputText
-                            id="subname"
-                            styleClass="form-control #{item.valid ? '' : 'invalid'}"
-                            value="#{corporate.subName}"
-                            required="false"
-                            readonly="false">
-                            <f:ajax
-                                execute="@this"
-                                render=":nodeBox:#{ajaxid}"
-                                onevent="(data) => {scrollToCurrentNode(data);}"
-                                event="blur" />
-                        </h:inputText>
-                    </div>
-                </div>
-                         <div class="form-row">
-                    <div class="form-label d-flex justify-content-between">
-                        <intranda:formLabel
-                            labelFor="partName"
-                            label="#{msgs.mets_corporate_partName}" />
-                    </div>
-                    <div class="form-input">
-                        <h:inputText
-                            id="partName"
-                            styleClass="form-control #{item.valid ? '' : 'invalid'}"
-                            value="#{corporate.partName}"
-                            required="false"
-                            readonly="false">
-                            <f:ajax
-                                execute="@this"
-                                render=":nodeBox:#{ajaxid}"
-                                onevent="(data) => {scrollToCurrentNode(data);}"
-                                event="blur" />
-                        </h:inputText>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-label d-flex justify-content-between">
-                        <intranda:formLabel
-                            labelFor="corporateid"
-                            label="#{msgs.mets_authority_data}" />
-                    </div>
-                    <div class="form-input">
-                        <h:inputText
-                            id="corporateid"
-                            styleClass="form-control #{item.valid ? '' : 'invalid'}"
-                            value="#{corporate.authorityValue}"
-                            required="false"
-                            readonly="false">
-                            <f:ajax
-                                execute="@this"
-                                render=":nodeBox:#{ajaxid}"
-                                onevent="(data) => {scrollToCurrentNode(data);}"
-                                event="blur" />
-                        </h:inputText>
-                        <h:outputText
-                            styleClass="help-inline color-F"
-                            rendered="#{!item.valid}"
-                            value="#{msgs[item.validationError]}" />
-                    </div>
-                </div>
-                <h:commandLink
-                    styleClass="btn btn-blank font-light fs-500"
-                    action="#{item.deleteValue(field)}"
-                    rendered="#{deletable}">
-                    <util:icon icon="trash" />
-                    <f:ajax
-                        execute="@this"
-                        render=":nodeBox:#{ajaxid}"
-                        onevent="(data) => {scrollToCurrentNode(data);}" />
-                </h:commandLink>
+                <archive:fieldRow
+                    inputId="mainName"
+                    label="#{msgs.mets_corporate_mainName}"
+                    hideError="true">
+                    <h:inputText
+                        id="mainName"
+                        styleClass="form-control #{item.valid ? '' : 'invalid'}"
+                        value="#{corporate.mainName}"
+                        required="false"
+                        readonly="false">
+                        <archive:ajaxUpdate
+                            event="blur"
+                            targets=":nodeBox:#{ajaxid}" />
+                    </h:inputText>
+                </archive:fieldRow>
+                <archive:fieldRow
+                    inputId="subname"
+                    label="#{msgs.mets_corporate_subName}"
+                    hideError="true">
+                    <h:inputText
+                        id="subname"
+                        styleClass="form-control #{item.valid ? '' : 'invalid'}"
+                        value="#{corporate.subName}"
+                        required="false"
+                        readonly="false">
+                        <archive:ajaxUpdate
+                            event="blur"
+                            targets=":nodeBox:#{ajaxid}" />
+                    </h:inputText>
+                </archive:fieldRow>
+                <archive:fieldRow
+                    inputId="partName"
+                    label="#{msgs.mets_corporate_partName}"
+                    hideError="true">
+                    <h:inputText
+                        id="partName"
+                        styleClass="form-control #{item.valid ? '' : 'invalid'}"
+                        value="#{corporate.partName}"
+                        required="false"
+                        readonly="false">
+                        <archive:ajaxUpdate
+                            event="blur"
+                            targets=":nodeBox:#{ajaxid}" />
+                    </h:inputText>
+                </archive:fieldRow>
+                <archive:fieldRow
+                    inputId="corporateid"
+                    label="#{msgs.mets_authority_data}">
+                    <h:inputText
+                        id="corporateid"
+                        styleClass="form-control #{item.valid ? '' : 'invalid'}"
+                        value="#{corporate.authorityValue}"
+                        required="false"
+                        readonly="false">
+                        <archive:ajaxUpdate
+                            event="blur"
+                            targets=":nodeBox:#{ajaxid}" />
+                    </h:inputText>
+                </archive:fieldRow>
+                <ui:fragment rendered="#{deletable}">
+                    <archive:deleteValue
+                        metadataField="#{item}"
+                        entry="#{field}" />
+                </ui:fragment>
             </div>
         </fieldset>
     </ui:composition>

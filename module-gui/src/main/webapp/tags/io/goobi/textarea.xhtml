@@ -4,47 +4,29 @@
 <html
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:jsf="http://xmlns.jcp.org/jsf"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:util="http://goobi.io/util">
 <h:body>
     <ui:composition>
-        <div class="form-row">
-            <div class="form-label d-flex justify-content-between">
-                <h:outputLabel
-                    for="#{fieldid}"
-                    value="#{fieldname}" />
-            </div>
-            <div class="form-input">
-                <h:inputTextarea
-                    id="#{fieldid}"
-                    styleClass="form-control #{item.valid ? '' : 'invalid'}"
-                    value="#{fieldvalue}"
-                    required="false"
-                    readonly="false">
-                    <f:ajax
-                        execute="@this"
-                        render=":nodeBox:#{ajaxid} :hierarchy:hierarchy"
-                        onevent="(data) => {scrollToCurrentNode(data);}"
-                        event="blur" />
-                </h:inputTextarea>
-                <h:message
-                    for="#{fieldid}"
-                    showDetail="true"
-                    styleClass="help-inline color-F" />
-                <h:outputText styleClass="help-inline color-F" rendered="#{!item.valid}" value="#{msgs[item.validationError]}"/>
-            </div>
-            <h:commandLink
-                styleClass="btn btn-blank font-light fs-500"
-                action="#{item.deleteValue(field)}"
-                rendered="#{deletable}">
-                <util:icon icon="trash" />
-                <f:ajax
-                    execute="#{fieldid}"
-                    render=":nodeBox:#{ajaxid} :hierarchy:hierarchy"
-                    onevent="(data) => {scrollToCurrentNode(data);}" />
-            </h:commandLink>
-        </div>
+        <archive:fieldRow
+            inputId="#{fieldid}"
+            label="#{fieldname}"
+            showDelete="#{deletable}"
+            showMessage="true">
+            <h:inputTextarea
+                id="#{fieldid}"
+                styleClass="form-control #{item.valid ? '' : 'invalid'}"
+                value="#{fieldvalue}"
+                required="false"
+                readonly="false">
+                <archive:ajaxUpdate event="blur" />
+            </h:inputTextarea>
+        </archive:fieldRow>
     </ui:composition>
 </h:body>
 </html>

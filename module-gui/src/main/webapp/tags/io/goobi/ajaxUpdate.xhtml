@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:jsf="http://xmlns.jcp.org/jsf"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
+    xmlns:util="http://goobi.io/util">
+<h:body>
+    <!--
+        Sends the value of the surrounding component to the server and renders the area of the field and the hierarchy again.
+
+        Attributes:
+          event   - the event that triggers the request, e.g. blur, change or action
+          targets - optional, the ids to render instead of the area and the hierarchy
+
+        Expects the variable "ajaxid" (the area to render again) of the caller.
+    -->
+    <ui:composition>
+        <f:ajax
+            event="#{event}"
+            execute="@this"
+            render="#{empty targets ? ':nodeBox:'.concat(ajaxid).concat(' :hierarchy:hierarchy') : targets}"
+            onevent="(data) => {scrollToCurrentNode(data);}" />
+    </ui:composition>
+</h:body>
+</html>

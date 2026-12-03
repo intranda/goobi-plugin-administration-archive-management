@@ -6,6 +6,7 @@
     xmlns:h="http://java.sun.com/jsf/html"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:archive="http://goobi.io/archive-management"
     xmlns:util="http://goobi.io/util">
 <h:body>
     <!--
@@ -23,10 +24,7 @@
             action="#{metadataField.deleteValue(entry)}"
             styleClass="#{empty styleClass ? 'btn btn-blank font-light fs-500' : styleClass}">
             <util:icon icon="trash" />
-            <f:ajax
-                execute="@this"
-                render=":nodeBox:#{ajaxid} :hierarchy:hierarchy"
-                onevent="(data) => {scrollToCurrentNode(data);}" />
+            <archive:ajaxUpdate event="action" />
         </h:commandLink>
     </ui:composition>
 </h:body>

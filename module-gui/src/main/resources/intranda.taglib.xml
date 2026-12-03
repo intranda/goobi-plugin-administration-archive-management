@@ -19,6 +19,14 @@
         <source>tags/io/goobi/field.xhtml</source>
     </tag>
     <tag>
+        <tag-name>fieldRow</tag-name>
+        <source>tags/io/goobi/fieldRow.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>ajaxUpdate</tag-name>
+        <source>tags/io/goobi/ajaxUpdate.xhtml</source>
+    </tag>
+    <tag>
         <tag-name>deleteValue</tag-name>
         <source>tags/io/goobi/deleteValue.xhtml</source>
     </tag>

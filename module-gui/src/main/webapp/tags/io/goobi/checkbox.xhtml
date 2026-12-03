@@ -4,41 +4,31 @@
 <html
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:jsf="http://xmlns.jcp.org/jsf"
+    xmlns:archive="http://goobi.io/archive-management"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:util="http://goobi.io/util">
 <h:body>
     <ui:composition>
-        <div class="form-row">
-            <div class="form-label d-flex justify-content-between">
-                <intranda:formLabel
-                    labelFor="#{fieldid}"
-                    label="#{fieldname}" />
-            </div>
-            <div class="form-input">
-                <h:selectBooleanCheckbox
-                    id="#{fieldid}"
-                    styleClass="form-check-input"
-                    value="#{fieldvalue}"
-                    required="false"
-                    readonly="false">
-                    <f:ajax
-                        execute="@this"
-                        render=":nodeBox:#{ajaxid}" />
-                </h:selectBooleanCheckbox>
-            </div>
-            <h:commandLink
-                styleClass="btn btn-blank font-light fs-500"
-                action="#{item.deleteValue(field)}"
-                rendered="#{deletable}">
-                <util:icon icon="trash" />
+        <archive:fieldRow
+            inputId="#{fieldid}"
+            label="#{fieldname}"
+            showDelete="#{deletable}"
+            hideError="true">
+            <h:selectBooleanCheckbox
+                id="#{fieldid}"
+                styleClass="form-check-input"
+                value="#{fieldvalue}"
+                required="false"
+                readonly="false">
                 <f:ajax
                     execute="@this"
-                    render=":nodeBox:#{ajaxid} :hierarchy:hierarchy"
-                    onevent="(data) => {scrollToCurrentNode(data);}" />
-            </h:commandLink>
-        </div>
+                    render=":nodeBox:#{ajaxid}" />
+            </h:selectBooleanCheckbox>
+        </archive:fieldRow>
     </ui:composition>
 </h:body>
 </html>

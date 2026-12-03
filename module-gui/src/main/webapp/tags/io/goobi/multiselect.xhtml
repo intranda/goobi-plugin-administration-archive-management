@@ -7,84 +7,50 @@
     xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:jsf="http://xmlns.jcp.org/jsf"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:util="http://goobi.io/util">
 <h:body>
     <ui:composition>
-        <div class="form-row">
-            <div class="form-label d-flex justify-content-between">
-                <h:outputLabel
-                    for="#{fieldid}"
-                    value="#{fieldname}" />
-
-                <h:commandLink
-                    rendered="#{vocabularyname != null and AdministrationForm.administrationPlugin.allowVocabularyEdition}"
-                    styleClass="btn"
-                    onclick="$('#vocabularyModal').modal('show');"
-                    action="#{AdministrationForm.administrationPlugin.initializeRecord}"
-                    title="#{msgs.plugin_administration_archive_addEntry}"
-                    pt:data-bs-toggle="tooltip">
-                    <util:icon icon="circle-plus" styleClass="icon--b4" />
-                    <f:setPropertyActionListener
-                        value="#{fieldtype}"
-                        target="#{AdministrationForm.administrationPlugin.vocabularyField}" />
-                    <f:setPropertyActionListener
-                        value="true"
-                        target="#{AdministrationForm.administrationPlugin.displayVocabularyModal}" />
-                    <f:ajax
-                        execute="@this"
-                        render="vocabularyModalContent" />
-                </h:commandLink>
-            </div>
-            <div class="form-input">
-                <div class="w-100 d-flex flex-wrap">
-                    <h:selectOneMenu
-                        id="#{fieldid}"
-                        styleClass="form-select #{item.valid ? '' : 'invalid'} w-100"
-                        value="#{fieldvalue}"
-                        required="false"
-                        readonly="false">
-                        <f:selectItem
-                            itemValue=""
-                            itemLabel="#{msgs.bitteAuswaehlen}" />
-                        <f:selectItems value="#{selectItems}" />
-                        <f:ajax
-                            event="change"
-                            execute="@this"
-                            render=":nodeBox:#{ajaxid} :hierarchy:hierarchy"
-                            onevent="(data) => {scrollToCurrentNode(data);}" />
-                    </h:selectOneMenu>
-                    <div class="pt-1 w-100">
-                        <ui:repeat
-                            value="#{selectedItems}"
-                            var="selection">
-                            <h:commandLink action="#{field.removeSelectedValue(selection)}">
-                                <span class="badge badge-light-grey">
-                                    <h:outputText value="#{msgs[selection]}" />
-                                </span>
-                                <f:ajax
-                                    execute="@this"
-                                    render=":nodeBox:#{ajaxid} :hierarchy:hierarchy"
-                                    onevent="(data) => {scrollToCurrentNode(data);}" />
-                            </h:commandLink>
-                        </ui:repeat>
-                    </div>
-                    <h:outputText
-                        styleClass="help-inline color-F"
-                        rendered="#{!item.valid}"
-                        value="#{msgs[item.validationError]}" />
+        <archive:fieldRow
+            inputId="#{fieldid}"
+            label="#{fieldname}"
+            showDelete="#{deletable}"
+            hideError="true"
+            vocabulary="#{vocabularyname}"
+            vocabularyField="#{fieldtype}">
+            <div class="w-100 d-flex flex-wrap">
+                <h:selectOneMenu
+                    id="#{fieldid}"
+                    styleClass="form-select #{item.valid ? '' : 'invalid'} w-100"
+                    value="#{fieldvalue}"
+                    required="false"
+                    readonly="false">
+                    <f:selectItem
+                        itemValue=""
+                        itemLabel="#{msgs.bitteAuswaehlen}" />
+                    <f:selectItems value="#{selectItems}" />
+                    <archive:ajaxUpdate event="change" />
+                </h:selectOneMenu>
+                <div class="pt-1 w-100">
+                    <ui:repeat
+                        value="#{selectedItems}"
+                        var="selection">
+                        <h:commandLink action="#{field.removeSelectedValue(selection)}">
+                            <span class="badge badge-light-grey">
+                                <h:outputText value="#{msgs[selection]}" />
+                            </span>
+                            <archive:ajaxUpdate event="action" />
+                        </h:commandLink>
+                    </ui:repeat>
                 </div>
+                <h:outputText
+                    styleClass="help-inline color-F"
+                    rendered="#{!item.valid}"
+                    value="#{msgs[item.validationError]}" />
             </div>
-            <h:commandLink
-                class="btn btn-blank font-light fs-500"
-                action="#{item.deleteValue(field)}"
-                rendered="#{deletable}">
-                <util:icon icon="trash" />
-                <f:ajax
-                    execute="@this"
-                    render=":nodeBox:#{ajaxid} :hierarchy:hierarchy"
-                    onevent="(data) => {scrollToCurrentNode(data);}" />
-            </h:commandLink>
-        </div>
+        </archive:fieldRow>
     </ui:composition>
 </h:body>
 </html>
