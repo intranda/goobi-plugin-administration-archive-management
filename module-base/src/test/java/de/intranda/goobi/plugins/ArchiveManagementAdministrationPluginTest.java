@@ -1183,13 +1183,13 @@ public class ArchiveManagementAdministrationPluginTest {
         plugin.setDisplayMode("something");
         plugin.setSearchValue("something");
 
-        plugin.setDisplayIdentityStatementArea(true);
-        plugin.setDisplayContextArea(true);
-        plugin.setDisplayContentArea(true);
-        plugin.setDisplayAccessArea(true);
-        plugin.setDisplayMaterialsArea(true);
-        plugin.setDisplayNotesArea(true);
-        plugin.setDisplayControlArea(true);
+        plugin.setAreaDisplayed(1, true);
+        plugin.setAreaDisplayed(2, true);
+        plugin.setAreaDisplayed(3, true);
+        plugin.setAreaDisplayed(4, true);
+        plugin.setAreaDisplayed(5, true);
+        plugin.setAreaDisplayed(6, true);
+        plugin.setAreaDisplayed(7, true);
 
         assertEquals("fixture - ead.xml", plugin.getDatabaseName());
         assertEquals(entry, plugin.getRootElement());
@@ -1197,13 +1197,13 @@ public class ArchiveManagementAdministrationPluginTest {
         assertNotNull(plugin.getFlatEntryList());
         assertEquals("something", plugin.getSearchValue());
 
-        assertTrue(plugin.isDisplayIdentityStatementArea());
-        assertTrue(plugin.isDisplayContextArea());
-        assertTrue(plugin.isDisplayContentArea());
-        assertTrue(plugin.isDisplayAccessArea());
-        assertTrue(plugin.isDisplayMaterialsArea());
-        assertTrue(plugin.isDisplayNotesArea());
-        assertTrue(plugin.isDisplayControlArea());
+        assertTrue(plugin.isAreaDisplayed(1));
+        assertTrue(plugin.isAreaDisplayed(2));
+        assertTrue(plugin.isAreaDisplayed(3));
+        assertTrue(plugin.isAreaDisplayed(4));
+        assertTrue(plugin.isAreaDisplayed(5));
+        assertTrue(plugin.isAreaDisplayed(6));
+        assertTrue(plugin.isAreaDisplayed(7));
 
         plugin.cancelEdition();
         assertNull(plugin.getDatabaseName());
@@ -1213,13 +1213,13 @@ public class ArchiveManagementAdministrationPluginTest {
         assertNull(plugin.getFlatEntryList());
 
         assertNull(plugin.getSearchValue());
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
     }
 
@@ -1367,110 +1367,110 @@ public class ArchiveManagementAdministrationPluginTest {
         ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
 
         // Initial checks to ensure all display flags are false
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Test level 1
         plugin.updateAreaDisplay(1);
-        assertTrue(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertTrue(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 2
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(2);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertTrue(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertTrue(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 3
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(3);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertTrue(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertTrue(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 4
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(4);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertTrue(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertTrue(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 5
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(5);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertTrue(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertTrue(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 6
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(6);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertTrue(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertTrue(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 7
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(7);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertTrue(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertTrue(plugin.isAreaDisplayed(7));
 
         // Reset and test default case (invalid level)
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(0);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
     }
 
     private void resetDisplayFlags(ArchiveManagementAdministrationPlugin plugin) {
-        plugin.setDisplayIdentityStatementArea(false);
-        plugin.setDisplayContextArea(false);
-        plugin.setDisplayContentArea(false);
-        plugin.setDisplayAccessArea(false);
-        plugin.setDisplayMaterialsArea(false);
-        plugin.setDisplayNotesArea(false);
-        plugin.setDisplayControlArea(false);
+        plugin.setAreaDisplayed(1, false);
+        plugin.setAreaDisplayed(2, false);
+        plugin.setAreaDisplayed(3, false);
+        plugin.setAreaDisplayed(4, false);
+        plugin.setAreaDisplayed(5, false);
+        plugin.setAreaDisplayed(6, false);
+        plugin.setAreaDisplayed(7, false);
     }
 
     private IEadEntry getSampleData() {
@@ -1680,17 +1680,17 @@ public class ArchiveManagementAdministrationPluginTest {
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
 
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // no node selected
         plugin.showAllFields();
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // select a node
         plugin.setDisplayAllFields(false);
         plugin.setSelectedEntry(plugin.getRootElement());
         plugin.showAllFields();
-        assertTrue(plugin.isDisplayControlArea());
+        assertTrue(plugin.isAreaDisplayed(7));
     }
 
     @Test

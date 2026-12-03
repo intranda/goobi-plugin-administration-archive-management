@@ -147,33 +147,15 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     @Setter
     private String searchValue;
 
-    @Getter
-    @Setter
-    private boolean displayIdentityStatementArea;
+    /** Number of areas of the node editor (identity statement, context, content, access, materials, notes, description control) */
+    private static final int AREA_COUNT = 7;
 
+    /**
+     * Whether the areas of the node editor are open, by area level (1 to 7). The levels are text keys so that the page can address and toggle an
+     * entry with <code>displayedAreas['1']</code>. A missing entry means closed.
+     */
     @Getter
-    @Setter
-    private boolean displayContextArea;
-
-    @Getter
-    @Setter
-    private boolean displayContentArea;
-
-    @Getter
-    @Setter
-    private boolean displayAccessArea;
-
-    @Getter
-    @Setter
-    private boolean displayMaterialsArea;
-
-    @Getter
-    @Setter
-    private boolean displayNotesArea;
-
-    @Getter
-    @Setter
-    private boolean displayControlArea;
+    private final Map<String, Boolean> displayedAreas = new HashMap<>();
 
     @Setter
     private Process processTemplate;
@@ -304,13 +286,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 rights = ArchiveRights.of(user);
             }
             config.readExportConfiguration();
-            displayIdentityStatementArea = config.isDisplayIdentityStatementArea();
-            displayContextArea = config.isDisplayContextArea();
-            displayContentArea = config.isDisplayContentArea();
-            displayAccessArea = config.isDisplayAccessArea();
-            displayMaterialsArea = config.isDisplayMaterialsArea();
-            displayNotesArea = config.isDisplayNotesArea();
-            displayControlArea = config.isDisplayControlArea();
+            setAreaDisplayed(1, config.isDisplayIdentityStatementArea());
+            setAreaDisplayed(2, config.isDisplayContextArea());
+            setAreaDisplayed(3, config.isDisplayContentArea());
+            setAreaDisplayed(4, config.isDisplayAccessArea());
+            setAreaDisplayed(5, config.isDisplayMaterialsArea());
+            setAreaDisplayed(6, config.isDisplayNotesArea());
+            setAreaDisplayed(7, config.isDisplayControlArea());
 
         } catch (ConfigurationException e2) {
             log.error(e2);
@@ -1122,13 +1104,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         displayMode = "";
         resetLoadedArchiveState();
         config.setConfiguredFields(null);
-        displayIdentityStatementArea = false;
-        displayContextArea = false;
-        displayContentArea = false;
-        displayAccessArea = false;
-        displayMaterialsArea = false;
-        displayNotesArea = false;
-        displayControlArea = false;
+        setAllAreasDisplayed(false);
         processTemplate = null;
 
         // return to start screen
@@ -1140,29 +1116,22 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     }
 
     public void updateAreaDisplay(int level) {
-        switch (level) {
-            case 1:
-                displayIdentityStatementArea = true;
-                break;
-            case 2:
-                displayContextArea = true;
-                break;
-            case 3:
-                displayContentArea = true;
-                break;
-            case 4:
-                displayAccessArea = true;
-                break;
-            case 5:
-                displayMaterialsArea = true;
-                break;
-            case 6:
-                displayNotesArea = true;
-                break;
-            case 7:
-                displayControlArea = true;
-                break;
-            default:
+        if (level >= 1 && level <= AREA_COUNT) {
+            setAreaDisplayed(level, true);
+        }
+    }
+
+    public boolean isAreaDisplayed(int level) {
+        return Boolean.TRUE.equals(displayedAreas.get(String.valueOf(level)));
+    }
+
+    public void setAreaDisplayed(int level, boolean displayed) {
+        displayedAreas.put(String.valueOf(level), displayed);
+    }
+
+    private void setAllAreasDisplayed(boolean displayed) {
+        for (int level = 1; level <= AREA_COUNT; level++) {
+            setAreaDisplayed(level, displayed);
         }
     }
 
@@ -1418,13 +1387,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 hideAllFields();
             } else {
 
-                displayIdentityStatementArea = true;
-                displayContextArea = true;
-                displayContentArea = true;
-                displayAccessArea = true;
-                displayMaterialsArea = true;
-                displayNotesArea = true;
-                displayControlArea = true;
+                setAllAreasDisplayed(true);
 
                 for (IMetadataField field : selectedEntry.getIdentityStatementAreaList()) {
                     field.setShowField(true);
@@ -1454,13 +1417,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     public void hideAllFields() {
         if (selectedEntry != null) {
-            displayIdentityStatementArea = false;
-            displayContextArea = false;
-            displayContentArea = false;
-            displayAccessArea = false;
-            displayMaterialsArea = false;
-            displayNotesArea = false;
-            displayControlArea = false;
+            setAllAreasDisplayed(false);
 
             for (IMetadataField field : selectedEntry.getIdentityStatementAreaList()) {
                 if (!field.isFilled()) {

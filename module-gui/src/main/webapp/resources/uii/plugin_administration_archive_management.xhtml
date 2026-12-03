@@ -883,195 +883,54 @@
                                                 name="#{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' :'data-enabled'}"
                                                 value="true" />
                                             <!-- Group: Identifikation / Identity Statement Area -->
-                                            <h:panelGroup
-                                                layout="block"
-                                                id="identity-statement-area"
-                                                styleClass="d-flex flex-wrap justify-content-between bg-neutral-200">
-                                                <h:commandLink
-                                                    styleClass="p-2"
-                                                    title="#{msgs.plugin_administration_archive_show_details}"
-                                                    pt:data-bs-toggle="tooltip">
-                                                    <util:icon-text
-                                                        icon="#{AdministrationForm.administrationPlugin.displayIdentityStatementArea ? 'chevron-down' : 'chevron-right'}"
-                                                        iconClass="icon--b4"
-                                                        text="#{msgs.plugin_administration_archive_area_identity}"
-                                                        textClass="text-black" />
-                                                    <f:setPropertyActionListener
-                                                        target="#{AdministrationForm.administrationPlugin.displayIdentityStatementArea}"
-                                                        value="#{not AdministrationForm.administrationPlugin.displayIdentityStatementArea}" />
-                                                    <f:ajax
-                                                        render="identity-statement-area" />
-                                                </h:commandLink>
-                                                <archive:area
-                                                    itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.identityStatementAreaList}"
-                                                    area="identicationArea"
-                                                    ajaxid="identity-statement-area"
-                                                    showDetails="#{AdministrationForm.administrationPlugin.displayIdentityStatementArea}"
-                                                    dataVisible="#{AdministrationForm.administrationPlugin.selectedEntry.identityStatementAreaVisible}" />
-                                            </h:panelGroup>
-                                            <!-- // Group: Identifikation / Identity Statement Area -->
+                                            <archive:editorArea
+                                                panelId="identity-statement-area"
+                                                level="1"
+                                                title="#{msgs.plugin_administration_archive_area_identity}"
+                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.identityStatementAreaList}"
+                                                area="identicationArea" />
                                             <!-- Group: Kontext / Context Area -->
-                                            <h:panelGroup
-                                                layout="block"
-                                                styleClass="d-flex flex-wrap justify-content-between bg-neutral-200"
-                                                id="context-area">
-                                                <h:commandLink
-                                                    styleClass="p-2"
-                                                    title="#{msgs.plugin_administration_archive_show_details}">
-                                                    <util:icon-text
-                                                        icon="#{AdministrationForm.administrationPlugin.displayContextArea ? 'chevron-down' : 'chevron-right'}"
-                                                        iconClass="icon--b4"
-                                                        text="#{msgs.plugin_administration_archive_area_context}"
-                                                        textClass="text-black" />
-                                                    <f:setPropertyActionListener
-                                                        target="#{AdministrationForm.administrationPlugin.displayContextArea}"
-                                                        value="#{not AdministrationForm.administrationPlugin.displayContextArea}" />
-                                                    <f:ajax
-                                                        render="context-area" />
-                                                </h:commandLink>
-                                                <archive:area
-                                                    itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.contextAreaList}"
-                                                    area="contextArea"
-                                                    ajaxid="context-area"
-                                                    showDetails="#{AdministrationForm.administrationPlugin.displayContextArea}"
-                                                    dataVisible="#{AdministrationForm.administrationPlugin.selectedEntry.contextAreaVisible}" />
-                                            </h:panelGroup>
-                                            <!-- // Group: Kontext / Context Area -->
+                                            <archive:editorArea
+                                                panelId="context-area"
+                                                level="2"
+                                                title="#{msgs.plugin_administration_archive_area_context}"
+                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.contextAreaList}"
+                                                area="contextArea" />
                                             <!-- Group: Inhalt und innere Ordnung / Content and Structure Area -->
-                                            <h:panelGroup
-                                                layout="block"
-                                                styleClass="d-flex flex-wrap justify-content-between bg-neutral-200"
-                                                id="content-area">
-                                                <h:commandLink
-                                                    styleClass="p-2"
-                                                    title="#{msgs.plugin_administration_archive_show_details}">
-                                                    <util:icon-text
-                                                        icon="#{AdministrationForm.administrationPlugin.displayContentArea ? 'chevron-down' : 'chevron-right'}"
-                                                        iconClass="icon--b4"
-                                                        text="#{msgs.plugin_administration_archive_area_content}"
-                                                        textClass="text-black" />
-                                                    <f:setPropertyActionListener
-                                                        target="#{AdministrationForm.administrationPlugin.displayContentArea}"
-                                                        value="#{not AdministrationForm.administrationPlugin.displayContentArea}" />
-                                                    <f:ajax
-                                                        render="content-area" />
-                                                </h:commandLink>
-                                                <archive:area
-                                                    itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.contentAndStructureAreaAreaList}"
-                                                    area="contentStructureArea"
-                                                    ajaxid="content-area"
-                                                    showDetails="#{AdministrationForm.administrationPlugin.displayContentArea}"
-                                                    dataVisible="#{AdministrationForm.administrationPlugin.selectedEntry.contentAndStructureAreaAreaVisible}" />
-                                            </h:panelGroup>
-                                            <!-- // Group: Inhalt und innere Ordnung / Content and Structure Area -->
+                                            <archive:editorArea
+                                                panelId="content-area"
+                                                level="3"
+                                                title="#{msgs.plugin_administration_archive_area_content}"
+                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.contentAndStructureAreaAreaList}"
+                                                area="contentStructureArea" />
                                             <!-- Group: Zugangs- und Benutzungsbedingungen / Conditions of Access and Use Area -->
-                                            <h:panelGroup
-                                                layout="block"
-                                                styleClass="d-flex flex-wrap justify-content-between bg-neutral-200"
-                                                id="access-area">
-                                                <h:commandLink
-                                                    styleClass="p-2"
-                                                    title="#{msgs.plugin_administration_archive_show_details}">
-                                                    <util:icon-text
-                                                        icon="#{AdministrationForm.administrationPlugin.displayAccessArea ? 'chevron-down' : 'chevron-right'}"
-                                                        iconClass="icon--b4"
-                                                        text="#{msgs.plugin_administration_archive_area_access}"
-                                                        textClass="text-black" />
-                                                    <f:setPropertyActionListener
-                                                        target="#{AdministrationForm.administrationPlugin.displayAccessArea}"
-                                                        value="#{not AdministrationForm.administrationPlugin.displayAccessArea}" />
-                                                    <f:ajax
-                                                        render="access-area" />
-                                                </h:commandLink>
-                                                <archive:area
-                                                    itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.accessAndUseAreaList}"
-                                                    area="accessArea"
-                                                    ajaxid="access-area"
-                                                    showDetails="#{AdministrationForm.administrationPlugin.displayAccessArea}"
-                                                    dataVisible="#{AdministrationForm.administrationPlugin.selectedEntry.accessAndUseAreaVisible}" />
-                                            </h:panelGroup>
-                                            <!-- // Group: Zugangs- und Benutzungsbedingungen / Conditions of Access and Use Area -->
+                                            <archive:editorArea
+                                                panelId="access-area"
+                                                level="4"
+                                                title="#{msgs.plugin_administration_archive_area_access}"
+                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.accessAndUseAreaList}"
+                                                area="accessArea" />
                                             <!-- Group: Sachverwandte Unterlagen / Allied Material Area -->
-                                            <h:panelGroup
-                                                layout="block"
-                                                styleClass="d-flex flex-wrap justify-content-between bg-neutral-200"
-                                                id="materials-area">
-                                                <h:commandLink
-                                                    styleClass="p-2"
-                                                    title="#{msgs.plugin_administration_archive_show_details}">
-                                                    <util:icon-text
-                                                        icon="#{AdministrationForm.administrationPlugin.displayMaterialsArea ? 'chevron-down' : 'chevron-right'}"
-                                                        iconClass="icon--b4"
-                                                        text="#{msgs.plugin_administration_archive_area_materials}"
-                                                        textClass="text-black" />
-                                                    <f:setPropertyActionListener
-                                                        target="#{AdministrationForm.administrationPlugin.displayMaterialsArea}"
-                                                        value="#{not AdministrationForm.administrationPlugin.displayMaterialsArea}" />
-                                                    <f:ajax
-                                                        render="materials-area" />
-                                                </h:commandLink>
-                                                <archive:area
-                                                    itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.alliedMaterialsAreaList}"
-                                                    area="materialsArea"
-                                                    ajaxid="materials-area"
-                                                    showDetails="#{AdministrationForm.administrationPlugin.displayMaterialsArea}"
-                                                    dataVisible="#{AdministrationForm.administrationPlugin.selectedEntry.alliedMaterialsAreaVisible}" />
-                                            </h:panelGroup>
-                                            <!-- // Group: Sachverwandte Unterlagen / Allied Material Area -->
+                                            <archive:editorArea
+                                                panelId="materials-area"
+                                                level="5"
+                                                title="#{msgs.plugin_administration_archive_area_materials}"
+                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.alliedMaterialsAreaList}"
+                                                area="materialsArea" />
                                             <!-- Group: Anmerkungen / Note Area -->
-                                            <h:panelGroup
-                                                layout="block"
-                                                styleClass="d-flex flex-wrap justify-content-between bg-neutral-200"
-                                                id="notes-area">
-                                                <h:commandLink
-                                                    styleClass="p-2"
-                                                    title="#{msgs.plugin_administration_archive_show_details}">
-                                                    <util:icon-text
-                                                        icon="#{AdministrationForm.administrationPlugin.displayNotesArea ? 'chevron-down' : 'chevron-right'}"
-                                                        iconClass="icon--b4"
-                                                        text="#{msgs.plugin_administration_archive_area_notes}"
-                                                        textClass="text-black" />
-                                                    <f:setPropertyActionListener
-                                                        target="#{AdministrationForm.administrationPlugin.displayNotesArea}"
-                                                        value="#{not AdministrationForm.administrationPlugin.displayNotesArea}" />
-                                                    <f:ajax
-                                                        render="notes-area" />
-                                                </h:commandLink>
-                                                <archive:area
-                                                    itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.notesAreaList}"
-                                                    area="notesArea"
-                                                    ajaxid="notes-area"
-                                                    showDetails="#{AdministrationForm.administrationPlugin.displayNotesArea}"
-                                                    dataVisible="#{AdministrationForm.administrationPlugin.selectedEntry.notesAreaVisible}" />
-                                            </h:panelGroup>
-                                            <!-- // Group: Anmerkungen / Note Area -->
+                                            <archive:editorArea
+                                                panelId="notes-area"
+                                                level="6"
+                                                title="#{msgs.plugin_administration_archive_area_notes}"
+                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.notesAreaList}"
+                                                area="notesArea" />
                                             <!-- Group: Verzeichnungskontrolle / Description Control Area -->
-                                            <h:panelGroup
-                                                layout="block"
-                                                styleClass="d-flex flex-wrap justify-content-between bg-neutral-200"
-                                                id="control-area">
-                                                <h:commandLink
-                                                    styleClass="p-2"
-                                                    title="#{msgs.plugin_administration_archive_show_details}">
-                                                    <util:icon-text
-                                                        icon="#{AdministrationForm.administrationPlugin.displayControlArea ? 'chevron-down' : 'chevron-right'}"
-                                                        iconClass="icon--b4"
-                                                        text="#{msgs.plugin_administration_archive_area_descriptionControl}"
-                                                        textClass="text-black" />
-                                                    <f:setPropertyActionListener
-                                                        target="#{AdministrationForm.administrationPlugin.displayControlArea}"
-                                                        value="#{not AdministrationForm.administrationPlugin.displayControlArea}" />
-                                                    <f:ajax
-                                                        render="control-area" />
-                                                </h:commandLink>
-                                                <archive:area
-                                                    itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.descriptionControlAreaList}"
-                                                    area="descriptionArea"
-                                                    ajaxid="control-area"
-                                                    showDetails="#{AdministrationForm.administrationPlugin.displayControlArea}"
-                                                    dataVisible="#{AdministrationForm.administrationPlugin.selectedEntry.descriptionControlAreaVisible}" />
-                                            </h:panelGroup>
-                                            <!-- // Group: Verzeichnungskontrolle / Description Control Area -->
+                                            <archive:editorArea
+                                                panelId="control-area"
+                                                level="7"
+                                                title="#{msgs.plugin_administration_archive_area_descriptionControl}"
+                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.descriptionControlAreaList}"
+                                                area="descriptionArea" />
                                         </fieldset>
                                     </h:panelGroup>
                                 </div>

@@ -11,6 +11,14 @@
         <source>tags/io/goobi/area.xhtml</source>
     </tag>
     <tag>
+        <tag-name>editorArea</tag-name>
+        <source>tags/io/goobi/editorArea.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>duplicationArea</tag-name>
+        <source>tags/io/goobi/duplicationArea.xhtml</source>
+    </tag>
+    <tag>
         <tag-name>group</tag-name>
         <source>tags/io/goobi/group.xhtml</source>
     </tag>    
