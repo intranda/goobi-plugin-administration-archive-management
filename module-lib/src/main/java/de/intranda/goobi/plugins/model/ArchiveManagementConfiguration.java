@@ -116,6 +116,14 @@ public class ArchiveManagementConfiguration {
 
         showNodeIdInTree = config.getBoolean("/treeView/showNodeId", false);
 
+        // the areas to open are configured per archive, so levels of a previously read archive must not stay open
+        displayIdentityStatementArea = false;
+        displayContextArea = false;
+        displayContentArea = false;
+        displayAccessArea = false;
+        displayMaterialsArea = false;
+        displayNotesArea = false;
+        displayControlArea = false;
         for (String level : config.getStringArray("/showGroup/@level")) {
             switch (level) {
                 case "1":

@@ -1,6 +1,7 @@
 package de.intranda.goobi.plugins;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -188,6 +189,18 @@ public class ArchiveManagementAdministrationPluginInMemoryTest {
             ids.add(child.getId());
         }
         return ids;
+    }
+
+    @Test
+    public void testAreasConfiguredInShowGroupAreOpenedWhenAnArchiveIsLoaded() {
+        ArchiveManagementAdministrationPlugin plugin = pluginWithImportedSample();
+
+        // the test configuration shows the groups of level 1 and 3
+        assertTrue(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertTrue(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertTrue(plugin.getDisplayedAreas().get("1"));
     }
 
     @Test

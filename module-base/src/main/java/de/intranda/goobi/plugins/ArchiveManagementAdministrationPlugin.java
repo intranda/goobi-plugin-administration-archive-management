@@ -286,13 +286,6 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 rights = ArchiveRights.of(user);
             }
             config.readExportConfiguration();
-            setAreaDisplayed(1, config.isDisplayIdentityStatementArea());
-            setAreaDisplayed(2, config.isDisplayContextArea());
-            setAreaDisplayed(3, config.isDisplayContentArea());
-            setAreaDisplayed(4, config.isDisplayAccessArea());
-            setAreaDisplayed(5, config.isDisplayMaterialsArea());
-            setAreaDisplayed(6, config.isDisplayNotesArea());
-            setAreaDisplayed(7, config.isDisplayControlArea());
 
         } catch (ConfigurationException e2) {
             log.error(e2);
@@ -383,7 +376,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             if (StringUtils.isNotBlank(databaseName)) {
                 recordGroup = repository.findContainerByTitle(databaseName);
                 // get field definitions from config file
-                config.readConfiguration(databaseName);
+                readConfiguration();
                 // discard state and caches that belong to a previously loaded archive
                 resetLoadedArchiveState();
                 rootElement = repository.loadTree(recordGroup.getId(), config.getConfiguredNodes());
@@ -413,7 +406,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     public void createNewDatabase() {
         if (StringUtils.isNotBlank(databaseName)) {
 
-            config.readConfiguration(databaseName);
+            readConfiguration();
             if (repository.findContainerByTitle(databaseName) != null) {
                 Helper.setFehlerMeldung("plugin_administration_archive_recordGroupExists");
                 databaseName = null;
@@ -678,7 +671,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
         String uploadedFileName = processUploadedFileName(uploadFile);
         databaseName = uploadedFileName;
-        config.readConfiguration(databaseName);
+        readConfiguration();
 
         // open document, parse it
         try (InputStream input = uploadFile.getInputStream()) {
@@ -1056,6 +1049,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     @Override
     public Document createEadFile() {
+        // only read the configuration: the areas that the user opened in the editor stay as they are
         config.readConfiguration(databaseName);
         // reload all nodes from db to get every change
         rootElement = repository.loadTree(recordGroup.getId(), config.getConfiguredNodes());
@@ -1119,6 +1113,20 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         if (level >= 1 && level <= AREA_COUNT) {
             setAreaDisplayed(level, true);
         }
+    }
+
+    /**
+     * Reads the configuration of the current archive and opens the areas of the node editor that the configuration asks for (showGroup).
+     */
+    private void readConfiguration() {
+        config.readConfiguration(databaseName);
+        setAreaDisplayed(1, config.isDisplayIdentityStatementArea());
+        setAreaDisplayed(2, config.isDisplayContextArea());
+        setAreaDisplayed(3, config.isDisplayContentArea());
+        setAreaDisplayed(4, config.isDisplayAccessArea());
+        setAreaDisplayed(5, config.isDisplayMaterialsArea());
+        setAreaDisplayed(6, config.isDisplayNotesArea());
+        setAreaDisplayed(7, config.isDisplayControlArea());
     }
 
     public boolean isAreaDisplayed(int level) {
