@@ -20,9 +20,9 @@ import de.intranda.goobi.plugins.model.FieldValue;
 
 public class NodeInitializer {
 
-    public static IEadEntry initEadNodeWithMetadata(IEadEntry entry, List<IMetadataField> configuredFields) {
+    public static IEadEntry initEadNodeWithMetadata(IEadEntry entry, List<IMetadataField> configuredFields, ArchiveRepository repository) {
         if (entry != null) {
-            Map<String, List<IValue>> metadata = ArchiveManagementManager.loadMetadataForNode(entry.getDatabaseId());
+            Map<String, List<IValue>> metadata = repository.loadMetadata(entry.getDatabaseId());
             for (IMetadataField emf : configuredFields) {
                 if (emf.isGroup()) {
                     List<IValue> groups = metadata.get(emf.getName());

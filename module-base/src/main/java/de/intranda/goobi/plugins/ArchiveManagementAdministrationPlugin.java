@@ -64,7 +64,9 @@ import de.intranda.goobi.plugins.model.FieldValue;
 import de.intranda.goobi.plugins.model.ProcessTemplate;
 import de.intranda.goobi.plugins.model.RecordGroup;
 import de.intranda.goobi.plugins.model.TitleComponent;
-import de.intranda.goobi.plugins.persistence.ArchiveManagementManager;
+import de.intranda.goobi.plugins.persistence.ArchiveRepository;
+import de.intranda.goobi.plugins.persistence.DbArchiveRepository;
+import de.intranda.goobi.plugins.persistence.NodeDataParser;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
 import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.helper.BeanHelper;
@@ -294,13 +296,25 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     @Setter
     private transient ArchiveManagementConfiguration config;
 
+    private final ArchiveRepository repository;
+
     /**
-     * Constructor
+     * Constructor, stores the data in the database
      */
     public ArchiveManagementAdministrationPlugin() {
+        this(new DbArchiveRepository());
+    }
+
+    /**
+     * Constructor with the repository to use
+     *
+     * @param repository access to the stored archive data
+     */
+    public ArchiveManagementAdministrationPlugin(ArchiveRepository repository) {
+        this.repository = repository;
         try {
 
-            ArchiveManagementManager.createTables();
+            repository.initialize();
 
         } catch (APIException e) {
             // api is not running
@@ -401,7 +415,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     @Override
     public List<IRecordGroup> getRecordGroups() {
-        return ArchiveManagementManager.getAllRecordGroups();
+        return repository.findAllContainers();
     }
 
     /**
@@ -447,12 +461,12 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         try {
             // open selected database
             if (StringUtils.isNotBlank(databaseName)) {
-                recordGroup = ArchiveManagementManager.getRecordGroupByTitle(databaseName);
+                recordGroup = repository.findContainerByTitle(databaseName);
                 // get field definitions from config file
                 config.readConfiguration(databaseName);
                 // discard state and caches that belong to a previously loaded archive
                 resetLoadedArchiveState();
-                rootElement = ArchiveManagementManager.loadRecordGroup(recordGroup.getId());
+                rootElement = repository.loadTree(recordGroup.getId(), config.getConfiguredNodes());
                 loadMetadataForNode(rootElement);
                 rootElement.setDisplayChildren(true);
             } else {
@@ -480,7 +494,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         if (StringUtils.isNotBlank(databaseName)) {
 
             config.readConfiguration(databaseName);
-            if (ArchiveManagementManager.getRecordGroupByTitle(databaseName) != null) {
+            if (repository.findContainerByTitle(databaseName) != null) {
                 Helper.setFehlerMeldung("plugin_administration_archive_recordGroupExists");
                 databaseName = null;
                 displayMode = "createArchive";
@@ -492,7 +506,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
             recordGroup = new RecordGroup();
             recordGroup.setTitle(databaseName);
-            ArchiveManagementManager.saveRecordGroup(recordGroup);
+            repository.saveContainer(recordGroup);
 
             rootElement = new EadEntry(0, 0);
             rootElement.setId("id_" + UUID.randomUUID());
@@ -505,7 +519,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 }
             }
 
-            ArchiveManagementManager.saveNode(recordGroup.getId(), rootElement);
+            repository.saveNode(recordGroup.getId(), rootElement);
             loadMetadataForNode(rootElement);
 
             selectedEntry = rootElement;
@@ -751,7 +765,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
         if (recordGroupId != null) {
             // save current node
-            ArchiveManagementManager.saveNode(recordGroupId, entry);
+            repository.saveNode(recordGroupId, entry);
             // clear saved metadata to reduce memory usage
             entry.getIdentityStatementAreaList().clear();
             entry.getContextAreaList().clear();
@@ -1080,7 +1094,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     public void addNode() {
         IEadEntry entry = createNode(selectedEntry);
         if (entry != null) {
-            ArchiveManagementManager.saveNode(recordGroup.getId(), entry);
+            repository.saveNode(recordGroup.getId(), entry);
             setSelectedEntry(entry);
 
             resetFlatList();
@@ -1095,7 +1109,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     @Override
     public void saveNodes(List<IEadEntry> nodes) {
         if (recordGroup != null && nodes != null && !nodes.isEmpty()) {
-            ArchiveManagementManager.saveNodes(recordGroup.getId(), nodes);
+            repository.saveNodes(recordGroup.getId(), nodes);
         }
     }
 
@@ -1147,9 +1161,9 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             List<IEadEntry> nodesToDelete = selectedEntry.getAllNodes();
 
             // delete elements in the database
-            ArchiveManagementManager.deleteNodes(nodesToDelete);
+            repository.deleteNodes(nodesToDelete);
 
-            ArchiveManagementManager.updateNodeHierarchy(recordGroup.getId(), parentNode.getAllNodes());
+            repository.updateStructure(recordGroup.getId(), parentNode.getAllNodes());
             selectedEntry = null;
             // select the parent node
             setSelectedEntry(parentNode);
@@ -1188,15 +1202,15 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                     throw new FileNotFoundException(message);
                 }
                 // check, if uploaded file was used before
-                recordGroup = ArchiveManagementManager.getRecordGroupByTitle(uploadedFileName);
+                recordGroup = repository.findContainerByTitle(uploadedFileName);
                 if (recordGroup == null) {
                     recordGroup = new RecordGroup();
                     recordGroup.setTitle(uploadedFileName);
                 } else {
                     // replace existing records
-                    ArchiveManagementManager.deleteAllNodes(recordGroup.getId());
+                    repository.deleteAllNodes(recordGroup.getId());
                 }
-                ArchiveManagementManager.saveRecordGroup(recordGroup);
+                repository.saveContainer(recordGroup);
                 parseEadFile(document, recordGroup.getId());
             }
         } catch (IOException e) {
@@ -1226,7 +1240,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
         String uploadedFileName = processUploadedFileName(file);
 
-        IRecordGroup rg = ArchiveManagementManager.getRecordGroupByTitle(uploadedFileName);
+        IRecordGroup rg = repository.findContainerByTitle(uploadedFileName);
 
         fileToUploadExists = rg != null;
     }
@@ -1258,7 +1272,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     public void addMetadata(Element currentElement, IEadEntry node, Element xmlRootElement, boolean updateHistory) {
         boolean isMainElement = false;
 
-        Map<String, List<IValue>> metadata = ArchiveManagementManager.convertStringToMap(node.getData());
+        Map<String, List<IValue>> metadata = NodeDataParser.parse(node.getData());
         node.getIdentityStatementAreaList().clear();
         node.getContextAreaList().clear();
         node.getContentAndStructureAreaAreaList().clear();
@@ -1435,7 +1449,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             }
         }
         // save updated node
-        ArchiveManagementManager.saveNode(recordGroup.getId(), node);
+        repository.saveNode(recordGroup.getId(), node);
     }
 
     private void createEadGroupField(Element xmlElement, IMetadataField groupField, boolean isMainElement, Element xmlRootElement) {
@@ -1902,7 +1916,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         List<IEadEntry> nodesToUpdate = selectedEntry.getAllNodes();
         nodesToUpdate.addAll(oldParent.getAllNodes());
 
-        ArchiveManagementManager.updateNodeHierarchy(recordGroup.getId(), nodesToUpdate);
+        repository.updateStructure(recordGroup.getId(), nodesToUpdate);
 
         setSelectedEntry(selectedEntry);
         displayMode = "";
@@ -1940,13 +1954,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         List<IEadEntry> nodes = new ArrayList<>();
         nodes.add(previousNode);
         nodes.add(selectedEntry);
-        ArchiveManagementManager.updateNodeHierarchy(recordGroup.getId(), nodes);
+        repository.updateStructure(recordGroup.getId(), nodes);
 
         selectedEntry.getParentNode().sortElements();
         selectedEntry.getParentNode().updateHierarchy();
 
         List<IEadEntry> nodesToUpdate = selectedEntry.getParentNode().getAllNodes();
-        ArchiveManagementManager.updateNodeHierarchy(recordGroup.getId(), nodesToUpdate);
+        repository.updateStructure(recordGroup.getId(), nodesToUpdate);
 
         flatEntryList = null;
 
@@ -1982,13 +1996,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         List<IEadEntry> nodes = new ArrayList<>();
         nodes.add(followingNode);
         nodes.add(selectedEntry);
-        ArchiveManagementManager.updateNodeHierarchy(recordGroup.getId(), nodes);
+        repository.updateStructure(recordGroup.getId(), nodes);
 
         selectedEntry.getParentNode().sortElements();
         selectedEntry.getParentNode().updateHierarchy();
 
         List<IEadEntry> nodesToUpdate = selectedEntry.getParentNode().getAllNodes();
-        ArchiveManagementManager.updateNodeHierarchy(recordGroup.getId(), nodesToUpdate);
+        repository.updateStructure(recordGroup.getId(), nodesToUpdate);
         flatEntryList = null;
 
     }
@@ -2043,7 +2057,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             selectedEntry.getParentNode().reOrderElements();
             selectedEntry.getParentNode().updateHierarchy();
             List<IEadEntry> nodesToUpdate = selectedEntry.getParentNode().getAllNodes();
-            ArchiveManagementManager.updateNodeHierarchy(recordGroup.getId(), nodesToUpdate);
+            repository.updateStructure(recordGroup.getId(), nodesToUpdate);
         }
 
     }
@@ -2054,7 +2068,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         for (StringPair p : advancedSearch) {
             if (StringUtils.isNotBlank(p.getOne()) && StringUtils.isNotBlank(p.getTwo())) {
                 // filter the node list, return only fields containing the data
-                searchResults = ArchiveManagementManager.advancedSearch(recordGroup.getId(), p.getOne(), p.getTwo(), searchResults);
+                searchResults = repository.search(recordGroup.getId(), p.getOne(), p.getTwo(), searchResults);
             }
         }
 
@@ -2074,7 +2088,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             rootElement.resetFoundList();
             // search in all/some metadata fields of all elements?
 
-            List<Integer> searchResults = ArchiveManagementManager.simpleSearch(recordGroup.getId(), null, searchValue);
+            List<Integer> searchResults = repository.search(recordGroup.getId(), null, searchValue, null);
 
             for (IEadEntry entry : rootElement.getAllNodes()) {
                 if (searchResults.contains(entry.getDatabaseId())) {
@@ -2238,11 +2252,11 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
         // save current node
         processEntry.setGoobiProcessTitle(processTitle);
-        ArchiveManagementManager.saveNode(recordGroup.getId(), processEntry);
+        repository.saveNode(recordGroup.getId(), processEntry);
         // link the imported child nodes to the same process
         for (IEadEntry child : processEntry.getChildrenForProcessCreation()) {
             child.setGoobiProcessTitle(processTitle);
-            ArchiveManagementManager.updateProcessLink(child);
+            repository.updateProcessLink(child);
         }
 
         // start any open automatic tasks
@@ -2390,7 +2404,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         validateArchive();
         if (selectedEntry != null) {
             // save current element
-            ArchiveManagementManager.saveNode(recordGroup.getId(), selectedEntry);
+            repository.saveNode(recordGroup.getId(), selectedEntry);
         }
         Document document = createEadFile();
 
@@ -2425,7 +2439,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     public Document createEadFile() {
         config.readConfiguration(databaseName);
         // reload all nodes from db to get every change
-        rootElement = ArchiveManagementManager.loadRecordGroup(recordGroup.getId());
+        rootElement = repository.loadTree(recordGroup.getId(), config.getConfiguredNodes());
 
         Document document = new Document();
         Element eadRoot = new Element("ead", config.getNameSpaceWrite());
@@ -2466,7 +2480,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 updateChangeHistory(selectedEntry);
             }
 
-            ArchiveManagementManager.saveNode(recordGroup.getId(), selectedEntry);
+            repository.saveNode(recordGroup.getId(), selectedEntry);
         }
 
         return cancelEdition();
@@ -2752,7 +2766,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 String strProcessTitle = currentEntry.getGoobiProcessTitle();
                 if (ProcessManager.countProcessTitle(strProcessTitle, null) == 0) {
                     currentEntry.setGoobiProcessTitle(null);
-                    ArchiveManagementManager.updateProcessLink(currentEntry);
+                    repository.updateProcessLink(currentEntry);
                     Helper.setMeldung("Removing " + strProcessTitle + " from " + currentEntry.getLabel());
                 }
             } catch (Exception e) {
@@ -2772,7 +2786,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 lstNodesWithoutIds.add(currentEntry.getId());
             } else {
                 // otherwise find configured metadata
-                String value = ArchiveManagementManager.getMetadataValue(config.getIdentifierNodeName(), recordGroup.getId(), currentEntry.getId());
+                String value = repository.findMetadataValue(config.getIdentifierNodeName(), recordGroup.getId(), currentEntry.getId());
                 if (StringUtils.isNotBlank(value)) {
                     lstNodesWithoutIds.add(value);
 
@@ -2853,7 +2867,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 node.setGoobiProcessTitle(strProcessTitle);
                 lstNodesWithNewIds.add(node.getLabel());
                 Helper.setMeldung("Node '" + node.getLabel() + "' has been given Goobi process ID: " + strProcessTitle);
-                ArchiveManagementManager.updateProcessLink(node);
+                repository.updateProcessLink(node);
             }
         }
 
@@ -2994,7 +3008,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     private void saveNodeAndChildren(IEadEntry copy) {
         copy.calculateFingerprint();
-        ArchiveManagementManager.saveNode(recordGroup.getId(), copy);
+        repository.saveNode(recordGroup.getId(), copy);
         for (IEadEntry child : copy.getSubEntryList()) {
             saveNodeAndChildren(child);
         }
@@ -3013,7 +3027,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             if (StringUtils.isNotBlank(oldFingerPrint) && StringUtils.isNotBlank(newFingerPrint) && !oldFingerPrint.equals(newFingerPrint)) {
                 updateChangeHistory(selectedEntry);
             }
-            ArchiveManagementManager.saveNode(recordGroup.getId(), selectedEntry);
+            repository.saveNode(recordGroup.getId(), selectedEntry);
         }
         // create new recordGroup
         RecordGroup clonedRecordGroup = new RecordGroup();
@@ -3026,8 +3040,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         IEadEntry newRootElement = rootElement.deepCopy(getDuplicationConfiguration());
 
         // save new data
-        ArchiveManagementManager.saveRecordGroup(clonedRecordGroup);
-        ArchiveManagementManager.saveNodes(clonedRecordGroup.getId(), newRootElement.getAllNodes());
+        repository.saveContainer(clonedRecordGroup);
+        repository.saveNodes(clonedRecordGroup.getId(), newRootElement.getAllNodes());
     }
 
     public void duplicateEadFileFromOverview() {
@@ -3068,7 +3082,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             if (StringUtils.isNotBlank(oldFingerPrint) && StringUtils.isNotBlank(newFingerPrint) && !oldFingerPrint.equals(newFingerPrint)) {
                 updateChangeHistory(selectedEntry);
             }
-            ArchiveManagementManager.saveNode(recordGroup.getId(), selectedEntry);
+            repository.saveNode(recordGroup.getId(), selectedEntry);
         }
     }
 
@@ -3107,7 +3121,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             child.calculateFingerprint();
             if (!child.getFingerprint().equals(fingerprints.get(child))) {
                 updateChangeHistory(child);
-                ArchiveManagementManager.saveNode(recordGroup.getId(), child);
+                repository.saveNode(recordGroup.getId(), child);
             }
         }
     }
@@ -3139,7 +3153,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             entry.getNotesAreaList().clear();
             entry.getDescriptionControlAreaList().clear();
 
-            Map<String, List<IValue>> metadata = ArchiveManagementManager.loadMetadataForNode(entry.getDatabaseId());
+            Map<String, List<IValue>> metadata = repository.loadMetadata(entry.getDatabaseId());
 
             for (IMetadataField emf : config.getConfiguredFields()) {
                 if (emf.isGroup()) {
@@ -3191,7 +3205,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         List<IEadEntry> allNodes = rootElement.getAllNodes();
 
         for (IEadEntry entry : allNodes) {
-            Map<String, List<IValue>> metadata = ArchiveManagementManager.convertStringToMap(entry.getData());
+            Map<String, List<IValue>> metadata = NodeDataParser.parse(entry.getData());
             entry.getIdentityStatementAreaList().clear();
             entry.getContextAreaList().clear();
             entry.getContentAndStructureAreaAreaList().clear();
@@ -3456,7 +3470,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     }
 
     public void eadExportFromOverview() {
-        recordGroup = ArchiveManagementManager.getRecordGroupByTitle(databaseName);
+        recordGroup = repository.findContainerByTitle(databaseName);
         eadExport();
         databaseName = null;
     }
@@ -3497,7 +3511,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 return;
             }
             // delete selected data
-            ArchiveManagementManager.deleteRecordGroup(databaseName);
+            repository.deleteContainer(databaseName);
             // clean current selection
             databaseName = null;
         }

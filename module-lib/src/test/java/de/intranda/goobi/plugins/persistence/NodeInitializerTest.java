@@ -55,7 +55,7 @@ public class NodeInitializerTest {
         entry.setIdentityStatementAreaList(list);
 
         // store the node and load it again
-        Map<String, List<IValue>> storedData = ArchiveManagementManager.convertStringToMap(entry.getDataAsXml());
+        Map<String, List<IValue>> storedData = NodeDataParser.parse(entry.getDataAsXml());
         IMetadataField loaded = NodeInitializer.addFieldToEntry(new EadEntry(0, 0), field, storedData.get("field"));
 
         assertEquals(1, loaded.getValues().size());

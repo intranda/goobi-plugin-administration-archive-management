@@ -10,7 +10,7 @@ import org.junit.Test;
 
 import de.intranda.goobi.plugins.model.EadEntry;
 
-public class ArchiveManagementManagerTest {
+public class DbArchiveRepositoryTest {
 
     /**
      * every node contributes two placeholders to the statement, so every node has to contribute two parameters as well. Passing only the values of
@@ -21,7 +21,7 @@ public class ArchiveManagementManagerTest {
         List<IEadEntry> nodes = createNodes(3);
         List<Object> parameters = new ArrayList<>();
 
-        String values = ArchiveManagementManager.createNodeValues(1, nodes, parameters);
+        String values = DbArchiveRepository.createNodeValues(1, nodes, parameters);
 
         assertEquals(6, countPlaceholders(values));
         assertEquals(6, parameters.size());
@@ -35,7 +35,7 @@ public class ArchiveManagementManagerTest {
         List<IEadEntry> nodes = createNodes(3);
         List<Object> parameters = new ArrayList<>();
 
-        ArchiveManagementManager.createNodeValues(1, nodes, parameters);
+        DbArchiveRepository.createNodeValues(1, nodes, parameters);
 
         assertEquals("label 0", parameters.get(0));
         assertEquals("label 1", parameters.get(2));
@@ -47,7 +47,7 @@ public class ArchiveManagementManagerTest {
         List<IEadEntry> nodes = createNodes(1);
         List<Object> parameters = new ArrayList<>();
 
-        String values = ArchiveManagementManager.createNodeValues(42, nodes, parameters);
+        String values = DbArchiveRepository.createNodeValues(42, nodes, parameters);
 
         assertEquals(2, countPlaceholders(values));
         assertEquals(1, values.split("\\), \\(").length);

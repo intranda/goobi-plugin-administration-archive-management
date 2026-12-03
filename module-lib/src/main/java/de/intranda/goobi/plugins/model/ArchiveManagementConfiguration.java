@@ -18,7 +18,6 @@ import org.goobi.interfaces.IMetadataField;
 import org.goobi.interfaces.INodeType;
 import org.jdom2.Namespace;
 
-import de.intranda.goobi.plugins.persistence.ArchiveManagementManager;
 import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.helper.Helper;
 import io.goobi.vocabulary.exchange.FieldDefinition;
@@ -192,7 +191,6 @@ public class ArchiveManagementConfiguration {
             }
 
         }
-        ArchiveManagementManager.setConfiguredNodes(configuredNodes);
     }
 
     public IMetadataField createField(HierarchicalConfiguration fieldConfig) {
