@@ -301,6 +301,32 @@ public class ArchiveManagementAdministrationPluginInMemoryTest {
     }
 
     @Test
+    public void testExportWritesEveryStoredNodeAndTheEditedTitle() {
+        ArchiveManagementAdministrationPlugin plugin = pluginWithImportedSample();
+        IEadEntry node = plugin.getRootElement().getSubEntryList().get(0);
+        int nodes = storedTree(plugin).getAllNodes().size();
+        plugin.setSelectedEntry(node);
+        for (IMetadataField field : node.getIdentityStatementAreaList()) {
+            if ("unittitle".equals(field.getName())) {
+                field.getValues().get(0).setValue("Title written to the export");
+            }
+        }
+        plugin.updateSingleNode();
+
+        org.jdom2.Document document = plugin.createEadFile();
+
+        org.jdom2.Element root = document.getRootElement();
+        assertEquals("ead", root.getName());
+        // every node except the root is a c element
+        int components = 0;
+        for (org.jdom2.Element ignored : root.getDescendants(new org.jdom2.filter.ElementFilter("c"))) {
+            components++;
+        }
+        assertEquals(nodes - 1, components);
+        assertTrue(new org.jdom2.output.XMLOutputter().outputString(document).contains("Title written to the export"));
+    }
+
+    @Test
     public void testDuplicatedNodeIsStoredWithItsChildrenAsLastSibling() {
         ArchiveManagementAdministrationPlugin plugin = pluginWithImportedSample();
         IEadEntry root = plugin.getRootElement();
