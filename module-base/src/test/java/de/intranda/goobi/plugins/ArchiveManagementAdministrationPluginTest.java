@@ -263,10 +263,11 @@ public class ArchiveManagementAdministrationPluginTest {
         EasyMock.expect(parentNode.isMetadataLoaded()).andReturn(true).anyTimes();
         parentNode.addSubEntry(copyNode);
         EasyMock.expectLastCall().once();
+        // the copy gets its order number by renumbering the children of the parent, without leaving a gap
+        parentNode.reOrderElements();
+        EasyMock.expectLastCall().once();
 
         // Setting up mocks for copyNode
-        copyNode.setOrderNumber(2);
-        EasyMock.expectLastCall().once();
         EasyMock.expect(copyNode.getDatabaseId()).andReturn(1).anyTimes();
 
         EasyMock.expect(copyNode.getIdentityStatementAreaList()).andReturn(new ArrayList<>()).anyTimes();

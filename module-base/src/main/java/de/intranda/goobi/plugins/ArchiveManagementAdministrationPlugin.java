@@ -68,6 +68,7 @@ import de.intranda.goobi.plugins.persistence.ArchiveRepository;
 import de.intranda.goobi.plugins.persistence.DbArchiveRepository;
 import de.intranda.goobi.plugins.persistence.NodeDataParser;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
+import de.intranda.goobi.plugins.structure.StructureService;
 import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.helper.BeanHelper;
 import de.sub.goobi.helper.FacesContextHelper;
@@ -298,6 +299,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     private final ArchiveRepository repository;
 
+    private final StructureService structureService;
+
     /**
      * Constructor, stores the data in the database
      */
@@ -312,6 +315,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
      */
     public ArchiveManagementAdministrationPlugin(ArchiveRepository repository) {
         this.repository = repository;
+        this.structureService = new StructureService(repository);
         try {
 
             repository.initialize();
@@ -1094,7 +1098,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     public void addNode() {
         IEadEntry entry = createNode(selectedEntry);
         if (entry != null) {
-            repository.saveNode(recordGroup.getId(), entry);
+            structureService.addNode(recordGroup.getId(), entry);
             setSelectedEntry(entry);
 
             resetFlatList();
@@ -1148,27 +1152,15 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     @Override
     public void deleteNode() {
         if (selectedEntry != null) {
-            IEadEntry parentNode = selectedEntry.getParentNode();
+            // the root node cannot be deleted
+            IEadEntry parentNode = structureService.deleteNode(recordGroup.getId(), selectedEntry);
             if (parentNode == null) {
-                // abort, root node cannot be deleted
                 return;
             }
-
-            // remove the current node from parent
-            parentNode.removeSubEntry(selectedEntry);
-
-            // get the current node and all of its children
-            List<IEadEntry> nodesToDelete = selectedEntry.getAllNodes();
-
-            // delete elements in the database
-            repository.deleteNodes(nodesToDelete);
-
-            repository.updateStructure(recordGroup.getId(), parentNode.getAllNodes());
             selectedEntry = null;
             // select the parent node
             setSelectedEntry(parentNode);
             flatEntryList = null;
-
         }
 
     }
@@ -1896,115 +1888,40 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     }
 
     public void moveNode() {
-
-        // abort if new parent is locked
-
-        if (LockingBean.isLockedByAnotherUser(destinationEntry.getId(), username)) {
-            Helper.setFehlerMeldung("plugin_administration_archive_destinationLocked");
+        if (isDestinationLockedByAnotherUser()) {
             return;
         }
+        structureService.moveNode(recordGroup.getId(), selectedEntry, destinationEntry);
+        finishMove();
+    }
 
-        // remove element from old parent list
-        IEadEntry oldParent = selectedEntry.getParentNode();
-        oldParent.removeSubEntry(selectedEntry);
-        oldParent.updateHierarchy();
+    /**
+     * abort a move if the new parent is locked
+     */
+    private boolean isDestinationLockedByAnotherUser() {
+        if (LockingBean.isLockedByAnotherUser(destinationEntry.getId(), username)) {
+            Helper.setFehlerMeldung("plugin_administration_archive_destinationLocked");
+            return true;
+        }
+        return false;
+    }
 
-        selectedEntry.setParentNode(destinationEntry);
-        destinationEntry.addSubEntry(selectedEntry);
-        destinationEntry.reOrderElements();
-        selectedEntry.updateHierarchy();
-        List<IEadEntry> nodesToUpdate = selectedEntry.getAllNodes();
-        nodesToUpdate.addAll(oldParent.getAllNodes());
-
-        repository.updateStructure(recordGroup.getId(), nodesToUpdate);
-
+    private void finishMove() {
         setSelectedEntry(selectedEntry);
         displayMode = "";
         flatEntryList = null;
     }
 
     public void moveNodeUp() {
-        // abort if no node is selected
-        if (selectedEntry == null) {
-            return;
+        if (selectedEntry != null && structureService.moveUp(recordGroup.getId(), selectedEntry)) {
+            flatEntryList = null;
         }
-
-        // abort if root node is selected
-        if (selectedEntry.getParentNode() == null) {
-            return;
-        }
-
-        // abort if parent node has only one child
-        if (selectedEntry.getParentNode().getSubEntryList().size() == 1) {
-            return;
-        }
-        // abort if selected node is first child of parent
-        if (selectedEntry.getOrderNumber().intValue() == 0) {
-            return;
-        }
-
-        // swap node order
-        IEadEntry previousNode = selectedEntry.getParentNode().getSubEntryList().get(selectedEntry.getOrderNumber() - 1);
-        int otherOrderNumber = previousNode.getOrderNumber();
-        int currentOrderNumber = selectedEntry.getOrderNumber();
-        selectedEntry.setOrderNumber(otherOrderNumber);
-        previousNode.setOrderNumber(currentOrderNumber);
-
-        // save nodes
-        List<IEadEntry> nodes = new ArrayList<>();
-        nodes.add(previousNode);
-        nodes.add(selectedEntry);
-        repository.updateStructure(recordGroup.getId(), nodes);
-
-        selectedEntry.getParentNode().sortElements();
-        selectedEntry.getParentNode().updateHierarchy();
-
-        List<IEadEntry> nodesToUpdate = selectedEntry.getParentNode().getAllNodes();
-        repository.updateStructure(recordGroup.getId(), nodesToUpdate);
-
-        flatEntryList = null;
-
     }
 
     public void moveNodeDown() {
-        // abort if no node is selected
-        if (selectedEntry == null) {
-            return;
+        if (selectedEntry != null && structureService.moveDown(recordGroup.getId(), selectedEntry)) {
+            flatEntryList = null;
         }
-
-        // abort if root node is selected
-        if (selectedEntry.getParentNode() == null) {
-            return;
-        }
-
-        // abort if parent node has only one child
-        if (selectedEntry.getParentNode().getSubEntryList().size() == 1) {
-            return;
-        }
-        // abort if selected node is last child of parent
-        if (selectedEntry.getOrderNumber().intValue() == selectedEntry.getParentNode().getSubEntryList().size() - 1) {
-            return;
-        }
-
-        IEadEntry followingNode = selectedEntry.getParentNode().getSubEntryList().get(selectedEntry.getOrderNumber() + 1);
-        int currentOrderNumber = selectedEntry.getOrderNumber();
-        int otherOrderNumber = followingNode.getOrderNumber();
-        selectedEntry.setOrderNumber(otherOrderNumber);
-        followingNode.setOrderNumber(currentOrderNumber);
-
-        // save nodes
-        List<IEadEntry> nodes = new ArrayList<>();
-        nodes.add(followingNode);
-        nodes.add(selectedEntry);
-        repository.updateStructure(recordGroup.getId(), nodes);
-
-        selectedEntry.getParentNode().sortElements();
-        selectedEntry.getParentNode().updateHierarchy();
-
-        List<IEadEntry> nodesToUpdate = selectedEntry.getParentNode().getAllNodes();
-        repository.updateStructure(recordGroup.getId(), nodesToUpdate);
-        flatEntryList = null;
-
     }
 
     public void moveHierarchyDown() {
@@ -2031,35 +1948,18 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     }
 
     public void moveHierarchyUp() {
-        // abort if no node is selected
-        if (selectedEntry == null) {
-            return;
-        }
-        // abort if root node is selected
-        if (selectedEntry.getParentNode() == null) {
-            return;
-        }
-        // abort if child of root node is selected
-        if (selectedEntry.getParentNode().getParentNode() == null) {
+        // abort if no node is selected, the root node is selected or a child of the root node is selected
+        if (selectedEntry == null || selectedEntry.getParentNode() == null || selectedEntry.getParentNode().getParentNode() == null) {
             return;
         }
 
-        // get parent node of parent
-        IEadEntry oldParent = selectedEntry.getParentNode();
-        IEadEntry newParent = oldParent.getParentNode();
-
-        // move current node to parents parent
-        destinationEntry = newParent;
-        moveNode();
-        // move node to one position after current parent
-        if (selectedEntry.getOrderNumber().intValue() != oldParent.getOrderNumber().intValue() + 1) {
-            Collections.swap(selectedEntry.getParentNode().getSubEntryList(), selectedEntry.getOrderNumber(), oldParent.getOrderNumber() + 1);
-            selectedEntry.getParentNode().reOrderElements();
-            selectedEntry.getParentNode().updateHierarchy();
-            List<IEadEntry> nodesToUpdate = selectedEntry.getParentNode().getAllNodes();
-            repository.updateStructure(recordGroup.getId(), nodesToUpdate);
+        // the node becomes a sibling of its parent, so the parent of its parent has to be free
+        destinationEntry = selectedEntry.getParentNode().getParentNode();
+        if (isDestinationLockedByAnotherUser()) {
+            return;
         }
-
+        structureService.moveHierarchyUp(recordGroup.getId(), selectedEntry);
+        finishMove();
     }
 
     public void searchAdvanced() {
@@ -2994,25 +2894,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         }
         IEadEntry copy = selectedEntry.deepCopy(duplicationConfiguration);
         if (copy != null) {
-            // add new field at the last position
-            copy.setOrderNumber(selectedEntry.getParentNode().getSubEntryList().size() + 1);
-            selectedEntry.getParentNode().addSubEntry(copy);
-
-            saveNodeAndChildren(copy);
+            // add the copy as the last sibling
+            structureService.addCopyAsLastSibling(recordGroup.getId(), selectedEntry, copy);
 
             setSelectedEntry(copy);
 
             resetFlatList();
         }
-    }
-
-    private void saveNodeAndChildren(IEadEntry copy) {
-        copy.calculateFingerprint();
-        repository.saveNode(recordGroup.getId(), copy);
-        for (IEadEntry child : copy.getSubEntryList()) {
-            saveNodeAndChildren(child);
-        }
-
     }
 
     public void duplicateEadFile() {
@@ -3363,6 +3251,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 }
             }
             int nodes = Integer.parseInt(numberOfNodes);
+            List<IEadEntry> createdNodes = new ArrayList<>();
             for (int counter = 0; counter < nodes; counter++) {
                 IEadEntry entry =
                         new EadEntry(selectedEntry.isHasChildren() ? selectedEntry.getSubEntryList().size() : 0,
@@ -3370,6 +3259,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 entry.setId("id_" + UUID.randomUUID());
                 entry.setNodeType(selectedNodeType);
                 selectedEntry.addSubEntry(entry);
+                createdNodes.add(entry);
 
                 // initialize all metadata fields
                 for (IMetadataField emf : config.getConfiguredFields()) {
@@ -3415,8 +3305,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                         NodeInitializer.addFieldToNode(entry, toAdd);
                     }
                 }
-                saveNodeAndChildren(entry);
             }
+            structureService.addNodes(recordGroup.getId(), createdNodes);
 
             selectedEntry.setDisplayChildren(true);
             resetFlatList();
