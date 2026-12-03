@@ -1,5 +1,7 @@
 package de.intranda.goobi.plugins.model;
 
+import java.io.Serializable;
+
 import org.goobi.interfaces.IRecordGroup;
 
 import lombok.AllArgsConstructor;
@@ -11,7 +13,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class RecordGroup implements IRecordGroup {
+public class RecordGroup implements IRecordGroup, Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private Integer id;
     private String title;

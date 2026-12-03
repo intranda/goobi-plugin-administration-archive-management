@@ -1,5 +1,6 @@
 package de.intranda.goobi.plugins.structure;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -17,7 +18,9 @@ import de.intranda.goobi.plugins.persistence.ArchiveRepository;
  *
  * Checks that depend on the user, like locks and rights, are not part of this class, the caller has to do them before.
  */
-public class StructureService {
+public class StructureService implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final ArchiveRepository repository;
 

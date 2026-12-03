@@ -1,6 +1,7 @@
 package de.intranda.goobi.plugins.process;
 
 import java.io.IOException;
+import java.io.Serializable;
 
 import org.apache.commons.lang3.StringUtils;
 import org.goobi.beans.Process;
@@ -20,7 +21,9 @@ import ugh.exceptions.UGHException;
  * {@link IEadEntry#fillFileformat}. This class is the only place of the node handling that knows about processes of the workflow.
  */
 @Log4j2
-public class ProcessMetadataSync {
+public class ProcessMetadataSync implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * Copy the metadata of the node into its process. If the process contains sub elements of child nodes, their metadata is copied as well. Nothing

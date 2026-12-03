@@ -129,6 +129,23 @@ public class ArchiveManagementAdministrationPluginInMemoryTest {
         PowerMock.replay(VocabularyAPIManager.class);
     }
 
+    @Test
+    public void testThePluginCanBeSerializedWithTheSession() throws Exception {
+        ArchiveManagementAdministrationPlugin plugin = pluginWithImportedSample();
+        plugin.setSelectedEntry(plugin.getRootElement());
+
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (java.io.ObjectOutputStream out = new java.io.ObjectOutputStream(bytes)) {
+            out.writeObject(plugin);
+        }
+        Object restored;
+        try (java.io.ObjectInputStream in = new java.io.ObjectInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()))) {
+            restored = in.readObject();
+        }
+
+        assertTrue(restored instanceof ArchiveManagementAdministrationPlugin);
+    }
+
     /** create the plugin and import the sample EAD file, the tree is stored in the repository */
     private ArchiveManagementAdministrationPlugin pluginWithImportedSample() {
         LockingBean.resetAllLocks();
