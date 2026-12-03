@@ -18,8 +18,6 @@ import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.lang3.StringUtils;
 import org.goobi.beans.Batch;
 import org.goobi.beans.Process;
-import org.goobi.beans.Project;
-import org.goobi.beans.Step;
 import org.goobi.beans.User;
 import org.goobi.interfaces.IArchiveManagementAdministrationPlugin;
 import org.goobi.interfaces.IConfiguration;
@@ -48,15 +46,14 @@ import de.intranda.goobi.plugins.model.ArchiveManagementConfiguration;
 import de.intranda.goobi.plugins.model.DuplicationConfiguration;
 import de.intranda.goobi.plugins.model.DuplicationParameter;
 import de.intranda.goobi.plugins.model.EadEntry;
-import de.intranda.goobi.plugins.model.ProcessTemplate;
 import de.intranda.goobi.plugins.model.RecordGroup;
-import de.intranda.goobi.plugins.model.TitleComponent;
 import de.intranda.goobi.plugins.persistence.ArchiveRepository;
 import de.intranda.goobi.plugins.persistence.DbArchiveRepository;
 import de.intranda.goobi.plugins.persistence.NodeDataParser;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
 import de.intranda.goobi.plugins.persistence.NodeSaveService;
 import de.intranda.goobi.plugins.process.ProcessMetadataSync;
+import de.intranda.goobi.plugins.processcreation.ProcessCreationService;
 import de.intranda.goobi.plugins.processlink.ProcessLinkService;
 import de.intranda.goobi.plugins.structure.StructureService;
 import de.intranda.goobi.plugins.validation.ArchiveValidator;
@@ -65,15 +62,10 @@ import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.helper.BeanHelper;
 import de.sub.goobi.helper.FacesContextHelper;
 import de.sub.goobi.helper.Helper;
-import de.sub.goobi.helper.ProcessTitleGenerator;
-import de.sub.goobi.helper.ScriptThreadWithoutHibernate;
 import de.sub.goobi.helper.StorageProvider;
 import de.sub.goobi.helper.XmlTools;
-import de.sub.goobi.helper.enums.ManipulationType;
-import de.sub.goobi.helper.enums.StepStatus;
 import de.sub.goobi.helper.exceptions.DAOException;
 import de.sub.goobi.persistence.managers.ProcessManager;
-import de.sub.goobi.persistence.managers.ProjectManager;
 import io.goobi.workflow.api.vocabulary.APIException;
 import io.goobi.workflow.api.vocabulary.VocabularyAPIManager;
 import io.goobi.workflow.api.vocabulary.helper.ExtendedVocabulary;
@@ -90,14 +82,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 import net.xeoh.plugins.base.annotations.PluginImplementation;
-import ugh.dl.DigitalDocument;
-import ugh.dl.DocStruct;
-import ugh.dl.Fileformat;
-import ugh.dl.Metadata;
-import ugh.dl.Prefs;
-import ugh.exceptions.DocStructHasNoTypeException;
-import ugh.exceptions.PreferencesException;
-import ugh.exceptions.UGHException;
 
 @PluginImplementation
 @Log4j2
@@ -152,6 +136,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     private transient EadExporter eadExporter;
 
     private transient ProcessLinkService processLinkService;
+
+    private transient ProcessCreationService processCreationService;
 
     @Getter
     @Setter
@@ -553,6 +539,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             eadExporter = new EadExporter(() -> config, namespaces());
         }
         return eadExporter;
+    }
+
+    private ProcessCreationService processCreationService() {
+        if (processCreationService == null) {
+            processCreationService = new ProcessCreationService(() -> config, nodeSaveService, processMetadataSync, bhelp);
+        }
+        return processCreationService;
     }
 
     private ProcessLinkService processLinkService() {
@@ -1018,42 +1011,14 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     public List<IProcessTemplate> getProcessTemplates() {
         if (processTemplates.isEmpty()) {
-            StringBuilder sql = new StringBuilder();
-            sql.append("select ProzesseID, Titel, ProjekteID from prozesse where IstTemplate = true ");
-            if (!config.isShowProjectSelection()) {
-                sql.append("and ProjekteID in (select projekteId from projektbenutzer where BenutzerID=");
-                sql.append(Helper.getCurrentUser().getId());
-                sql.append(") ");
-            }
-            sql.append("order by titel;");
-
-            @SuppressWarnings("unchecked")
-            List<Object> rawData = ProcessManager.runSQL(sql.toString());
-            for (int i = 0; i < rawData.size(); i++) {
-                Object[] rowData = (Object[]) rawData.get(i);
-                String processId = (String) rowData[0];
-                String processTitle = (String) rowData[1];
-                String projectId = (String) rowData[2];
-                processTemplates.add(new ProcessTemplate(processId, processTitle, projectId));
-            }
+            processTemplates.addAll(processCreationService().findProcessTemplates(config.isShowProjectSelection(), Helper.getCurrentUser().getId()));
         }
         return processTemplates;
     }
 
     public List<StringPair> getProjectNames() {
         if (projects.isEmpty()) {
-            StringBuilder sql = new StringBuilder();
-            sql.append("select ProjekteID, Titel from projekte where ProjekteID in (select projekteId from projektbenutzer where BenutzerID=");
-            sql.append(Helper.getCurrentUser().getId());
-            sql.append(") order by titel;");
-            @SuppressWarnings("unchecked")
-            List<Object> rawData = ProcessManager.runSQL(sql.toString());
-            for (int i = 0; i < rawData.size(); i++) {
-                Object[] rowData = (Object[]) rawData.get(i);
-                String processId = (String) rowData[0];
-                String processTitle = (String) rowData[1];
-                projects.add(new StringPair(processId, processTitle));
-            }
+            projects.addAll(processCreationService().findProjects(Helper.getCurrentUser().getId()));
         }
         return projects;
     }
@@ -1068,7 +1033,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         }
 
         // some node types create their process in the parent node
-        IEadEntry processEntry = getNodeForProcessCreation(selectedEntry);
+        IEadEntry processEntry = processCreationService().getNodeForProcessCreation(selectedEntry);
         if (StringUtils.isNotBlank(processEntry.getGoobiProcessTitle())) {
             String message = "The node " + processEntry.getLabel() + " is already linked to the process " + processEntry.getGoobiProcessTitle() + ".";
             log.error(message);
@@ -1100,165 +1065,11 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             return null;
         }
 
-        Prefs prefs = processTemplate.getRegelsatz().getPreferences();
-
-        Fileformat fileformat = processMetadataSync.createFileformat(processEntry, processTemplate);
-        DigitalDocument digDoc = null;
-        try {
-            digDoc = fileformat.getDigitalDocument();
-        } catch (PreferencesException e) {
-            log.error(e);
-        }
-
-        // generate process title via ProcessTitleGenerator
-        ProcessTitleGenerator titleGenerator = prepareTitleGenerator(digDoc.getLogicalDocStruct(), processEntry);
-
-        // check if the generated process name is unique
-        // if it is not unique, then get the full uuid version name from the generator
-        // check its uniqueness again, if still not, report the failure and abort
-        String processTitle = titleGenerator.generateTitle();
-        if (ProcessManager.getNumberOfProcessesWithTitle(processTitle) > 0) {
-            String message1 = "A process named " + processTitle + " already exists. Trying to get an alternative title.";
-            log.debug(message1);
-            Helper.setMeldung(message1);
-            processTitle = titleGenerator.getAlternativeTitle();
-            if (ProcessManager.getNumberOfProcessesWithTitle(processTitle) > 0) {
-                // title is not unique in this scenario, abort
-                String message2 = "Uniqueness of the generated process name is not guaranteed, aborting.";
-                log.error(message2);
-                Helper.setFehlerMeldung(message2);
-                return null;
-            }
-        }
-        log.debug("processTitle = " + processTitle);
-
-        try {
-            DocStruct physical = digDoc.createDocStruct(prefs.getDocStrctTypeByName("BoundBook"));
-            digDoc.setPhysicalDocStruct(physical);
-            Metadata imageFiles = new Metadata(prefs.getMetadataTypeByName("pathimagefiles"));
-            imageFiles.setValue(processTitle + "_media");
-            physical.addMetadata(imageFiles);
-        } catch (DocStructHasNoTypeException | UGHException e) {
-            log.error(e);
-        }
-        // set project based on selection
+        Integer projectId = null;
         if (config.isShowProjectSelection() && StringUtils.isNotBlank(selectedProject)) {
-            try {
-                Integer projectId = Integer.parseInt(selectedProject);
-
-                Project p = ProjectManager.getProjectById(projectId);
-                processTemplate.setProjekt(p);
-            } catch (DAOException e) {
-                log.error(e);
-            }
+            projectId = Integer.parseInt(selectedProject);
         }
-
-        // create process based on configured process template
-        Process process = bhelp.createAndSaveNewProcess(processTemplate, processTitle, fileformat);
-
-        // save current node
-        processEntry.setGoobiProcessTitle(processTitle);
-        nodeSaveService.save(recordGroup.getId(), processEntry);
-        // link the imported child nodes to the same process
-        for (IEadEntry child : processEntry.getChildrenForProcessCreation()) {
-            child.setGoobiProcessTitle(processTitle);
-            nodeSaveService.saveProcessLink(child);
-        }
-
-        // start any open automatic tasks
-        for (Step s : process.getSchritteList()) {
-            if (StepStatus.OPEN.equals(s.getBearbeitungsstatusEnum()) && s.isTypAutomatisch()) {
-                ScriptThreadWithoutHibernate myThread = new ScriptThreadWithoutHibernate(s);
-                myThread.startOrPutToQueue();
-            }
-        }
-        return process;
-    }
-
-    /**
-     * Get the node a process is created for. This is the given node itself or its parent node, if the node type of the given node is configured
-     * with {@code createProcessForParent}.
-     *
-     * @param entry selected node
-     * @return node to create the process for
-     */
-    IEadEntry getNodeForProcessCreation(IEadEntry entry) {
-        IEadEntry parent = entry.getParentNode();
-        if (entry.getNodeType().isCreateProcessForParent() && parent != null && parent.getNodeType() != null) {
-            return parent;
-        }
-        return entry;
-    }
-
-    /**
-     * prepare a ProcessTitleGenerator object suitable for this scenario
-     *
-     * @param docstruct logical element of the new process
-     * @param processEntry node the process is created for
-     *
-     * @return ProcessTitleGenerator object
-     */
-    private ProcessTitleGenerator prepareTitleGenerator(DocStruct docstruct, IEadEntry processEntry) {
-
-        ProcessTitleGenerator titleGenerator = new ProcessTitleGenerator();
-        titleGenerator.setSeparator(config.getSeparator());
-        titleGenerator.setBodyTokenLengthLimit(config.getLengthLimit());
-        for (TitleComponent comp : config.getTitleParts()) {
-            // set title type
-            ManipulationType manipulationType = null;
-            // check for special types
-            switch (comp.getType().toLowerCase()) {
-                case "camelcase", "camel_case", "camelcaselenghtlimited", "camel_case_lenght_limited":
-                    if (config.getLengthLimit() > 0) {
-                        manipulationType = ManipulationType.CAMEL_CASE_LENGTH_LIMITED;
-                    } else {
-                        manipulationType = ManipulationType.CAMEL_CASE;
-                    }
-
-                    break;
-                case "afterlastseparator", "after_last_separator":
-                    manipulationType = ManipulationType.AFTER_LAST_SEPARATOR;
-                    break;
-                case "beforefirstseparator", "before_first_separator":
-                    manipulationType = ManipulationType.BEFORE_FIRST_SEPARATOR;
-                    break;
-                case "normal":
-                default:
-                    manipulationType = ManipulationType.NORMAL;
-            }
-
-            // get actual value
-            String val = null;
-            if (StringUtils.isNotBlank(comp.getValue())) {
-                // static text
-                val = comp.getValue();
-            } else {
-                // get value from metadata
-                String metadataName = comp.getName();
-
-                for (Metadata md : docstruct.getAllMetadata()) {
-                    if (md.getType().getName().equals(metadataName)) {
-                        val = md.getValue();
-                        break;
-                    }
-                }
-            }
-            if (StringUtils.isNotBlank(val)) {
-                titleGenerator.addToken(val, manipulationType);
-            }
-        }
-
-        if (StringUtils.isBlank(titleGenerator.generateTitle())) {
-            // default title, if nothing is configured
-            IEadEntry idEntry = config.isUseIdFromParent() ? processEntry.getParentNode() : processEntry;
-            String valueOfFirstToken = idEntry.getId();
-            titleGenerator.addToken(valueOfFirstToken, ManipulationType.BEFORE_FIRST_SEPARATOR);
-
-            ManipulationType labelTokenType = config.getLengthLimit() > 0 ? ManipulationType.CAMEL_CASE_LENGTH_LIMITED : ManipulationType.CAMEL_CASE;
-            String label = processEntry.getLabel();
-            titleGenerator.addToken(label, labelTokenType);
-        }
-        return titleGenerator;
+        return processCreationService().createProcess(recordGroup.getId(), processEntry, processTemplate, projectId);
     }
 
     public void downloadDocket() {
