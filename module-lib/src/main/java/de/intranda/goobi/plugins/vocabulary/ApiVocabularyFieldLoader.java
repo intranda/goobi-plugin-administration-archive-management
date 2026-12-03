@@ -39,13 +39,13 @@ public class ApiVocabularyFieldLoader implements VocabularyFieldLoader {
                             .getRecordMainValues(vocabulary.getId());
                 } else {
                     if (field.getSearchParameter().size() > 1) {
-                        Helper.setFehlerMeldung("vocabularyList with multiple fields is not supported right now");
+                        Helper.setFehlerMeldung("plugin_administration_archive_vocabularyMultipleFields");
                         return;
                     }
 
                     String[] parts = field.getSearchParameter().get(0).trim().split("=");
                     if (parts.length != 2) {
-                        Helper.setFehlerMeldung("Wrong field format");
+                        Helper.setFehlerMeldung("plugin_administration_archive_vocabularyWrongFieldFormat");
                         return;
                     }
 
@@ -59,7 +59,7 @@ public class ApiVocabularyFieldLoader implements VocabularyFieldLoader {
                             .findFirst();
 
                     if (searchField.isEmpty()) {
-                        Helper.setFehlerMeldung("Field " + searchFieldName + " not found in vocabulary " + vocabulary.getName());
+                        Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_vocabularyFieldNotFound", searchFieldName, vocabulary.getName()));
                         return;
                     }
 

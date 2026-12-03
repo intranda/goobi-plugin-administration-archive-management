@@ -69,10 +69,10 @@ public class ProcessLinkService {
                 if (ProcessManager.countProcessTitle(strProcessTitle, null) == 0) {
                     currentEntry.setGoobiProcessTitle(null);
                     nodeSaveService.saveProcessLink(currentEntry);
-                    Helper.setMeldung("Removing " + strProcessTitle + " from " + currentEntry.getLabel());
+                    Helper.setMeldung(Helper.getTranslation("plugin_administration_archive_processLinkRemoved", strProcessTitle, currentEntry.getLabel()));
                 }
             } catch (Exception e) {
-                Helper.setFehlerMeldung(e.getMessage());
+                Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_processLinkError", StringUtils.defaultString(e.getMessage(), e.toString())));
                 log.error(e);
             }
         }
@@ -128,7 +128,7 @@ public class ProcessLinkService {
                 String strProcessTitle = ProcessManager.getProcessById(processId).getTitel();
                 node.setGoobiProcessTitle(strProcessTitle);
                 lstNodesWithNewIds.add(node.getLabel());
-                Helper.setMeldung("Node '" + node.getLabel() + "' has been given Goobi process ID: " + strProcessTitle);
+                Helper.setMeldung(Helper.getTranslation("plugin_administration_archive_processLinked", node.getLabel(), strProcessTitle));
                 nodeSaveService.saveProcessLink(node);
             }
         }

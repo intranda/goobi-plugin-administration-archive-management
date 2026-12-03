@@ -623,7 +623,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         List<IEadEntry> entriesToLock = entry.getAllNodes();
         for (IEadEntry e : entriesToLock) {
             if (LockingBean.isLockedByAnotherUser(e.getId(), username)) {
-                Helper.setFehlerMeldung("Someone is working on this node or its children");
+                Helper.setFehlerMeldung("plugin_administration_archive_nodeInUse");
                 return;
             }
         }
@@ -956,9 +956,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         // some node types create their process in the parent node
         IEadEntry processEntry = processCreationService().getNodeForProcessCreation(selectedEntry);
         if (StringUtils.isNotBlank(processEntry.getGoobiProcessTitle())) {
-            String message = "The node " + processEntry.getLabel() + " is already linked to the process " + processEntry.getGoobiProcessTitle() + ".";
-            log.error(message);
-            Helper.setFehlerMeldung(message);
+            log.error("The node {} is already linked to the process {}.", processEntry.getLabel(), processEntry.getGoobiProcessTitle());
+            Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_nodeAlreadyLinked", processEntry.getLabel(), processEntry.getGoobiProcessTitle()));
             return null;
         }
         if (!testMode) {
@@ -1204,10 +1203,10 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 Process proc = createProcess();
                 if (proc != null) {
                     processList.add(proc);
-                    Helper.setMeldung("Created " + currentEntry.getGoobiProcessTitle() + " for " + currentEntry.getLabel());
+                    Helper.setMeldung(Helper.getTranslation("plugin_administration_archive_processCreated", currentEntry.getGoobiProcessTitle(), currentEntry.getLabel()));
                 }
             } catch (Exception e) {
-                Helper.setFehlerMeldung(e.getMessage());
+                Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_processCreationError", StringUtils.defaultString(e.getMessage(), e.toString())));
                 log.error(e);
             }
         } else if (currentEntry.isHasChildren()) {

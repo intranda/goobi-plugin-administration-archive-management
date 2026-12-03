@@ -57,6 +57,13 @@ public class ProcessLinkServiceTest {
         EasyMock.expectLastCall().anyTimes();
         Helper.setFehlerMeldung(EasyMock.anyString());
         EasyMock.expectLastCall().anyTimes();
+        // the messages are asked for with the key and the values to insert
+        EasyMock.expect(Helper.getTranslation("plugin_administration_archive_processLinkRemoved", "deleted", "label of orphan-id"))
+                .andReturn("link removed")
+                .anyTimes();
+        EasyMock.expect(Helper.getTranslation("plugin_administration_archive_processLinked", "label of unlinked-id", "process_17"))
+                .andReturn("node linked")
+                .anyTimes();
         PowerMock.replay(Helper.class);
 
         config = EasyMock.createMock(ArchiveManagementConfiguration.class);

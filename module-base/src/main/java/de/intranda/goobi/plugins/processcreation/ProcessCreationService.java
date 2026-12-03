@@ -151,15 +151,13 @@ public class ProcessCreationService {
         // check its uniqueness again, if still not, report the failure and abort
         String processTitle = titleGenerator.generateTitle();
         if (ProcessManager.getNumberOfProcessesWithTitle(processTitle) > 0) {
-            String message1 = "A process named " + processTitle + " already exists. Trying to get an alternative title.";
-            log.debug(message1);
-            Helper.setMeldung(message1);
+            log.debug("A process named {} already exists. Trying to get an alternative title.", processTitle);
+            Helper.setMeldung(Helper.getTranslation("plugin_administration_archive_processTitleExists", processTitle));
             processTitle = titleGenerator.getAlternativeTitle();
             if (ProcessManager.getNumberOfProcessesWithTitle(processTitle) > 0) {
                 // title is not unique in this scenario, abort
-                String message2 = "Uniqueness of the generated process name is not guaranteed, aborting.";
-                log.error(message2);
-                Helper.setFehlerMeldung(message2);
+                log.error("Uniqueness of the generated process name is not guaranteed, aborting.");
+                Helper.setFehlerMeldung("plugin_administration_archive_processTitleNotUnique");
                 return null;
             }
         }

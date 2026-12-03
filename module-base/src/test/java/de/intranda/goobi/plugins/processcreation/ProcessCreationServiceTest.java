@@ -73,6 +73,10 @@ public class ProcessCreationServiceTest {
         EasyMock.expectLastCall().anyTimes();
         Helper.setFehlerMeldung(EasyMock.anyString());
         EasyMock.expectLastCall().anyTimes();
+        // the message about an existing title is asked for with the key and the title
+        EasyMock.expect(Helper.getTranslation(EasyMock.eq("plugin_administration_archive_processTitleExists"), EasyMock.anyString()))
+                .andReturn("title exists")
+                .anyTimes();
         PowerMock.replay(Helper.class);
 
         // the title generator and the project bean read the configuration of the workflow
