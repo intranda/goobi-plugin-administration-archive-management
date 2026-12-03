@@ -55,6 +55,7 @@ import de.intranda.goobi.plugins.persistence.NodeSaveService;
 import de.intranda.goobi.plugins.process.ProcessMetadataSync;
 import de.intranda.goobi.plugins.processcreation.ProcessCreationService;
 import de.intranda.goobi.plugins.processlink.ProcessLinkService;
+import de.intranda.goobi.plugins.rights.ArchiveRights;
 import de.intranda.goobi.plugins.structure.StructureService;
 import de.intranda.goobi.plugins.validation.ArchiveValidator;
 import de.intranda.goobi.plugins.vocabulary.ApiVocabularyFieldLoader;
@@ -234,25 +235,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     private transient List<IParameter> metadataToAdd;
 
-    private boolean readOnlyMode = true;
-
-    @Getter
-    private boolean allowProcessCreation = false;
-
-    @Getter
-    private boolean allowFileUpload = false;
-
-    @Getter
-    private boolean allowCreation = false;
-
-    @Getter
-    private boolean allowVocabularyEdition = false;
-
-    @Getter
-    private boolean allowDeletion = false;
-
-    private boolean allowAllInventories;
-    private List<String> inventoryList = new ArrayList<>();
+    private ArchiveRights rights = ArchiveRights.none();
 
     @Getter
     private transient ExtendedVocabularyRecord newRecord;
@@ -315,48 +298,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
             if (user != null) {
                 username = user.getNachVorname();
 
-                // role for read access: Plugin_Administration_Archive_Management
-                // role for write access: Plugin_Administration_Archive_Management_Write
-                // role for file upload access: Plugin_Administration_Archive_Management_Upload
-                // role for creation access: Plugin_Administration_Archive_Management_New
-                // role to edit vocabularies: Plugin_Administration_Archive_Management_Vocabulary
-                // role to access all: Plugin_Administration_Archive_Management_All_Inventories
-                // role to access the inventory 'XYZ':  Plugin_Administration_Archive_Management_Inventory_XYZ
-                // role for process creation: Plugin_Administration_Archive_Management_Process
-                // role to delete inventory: Plugin_Administration_Archive_Management_Delete
-
-                if ((user.isSuperAdmin() || user.getAllUserRoles().contains("Plugin_Administration_Archive_Management_Write"))) {
-                    readOnlyMode = false;
-                }
-
-                if (user.isSuperAdmin() || (user.getAllUserRoles().contains("Plugin_Administration_Archive_Management_Process"))) {
-                    allowProcessCreation = true;
-                }
-
-                if (user.isSuperAdmin() || (user.getAllUserRoles().contains("Plugin_Administration_Archive_Management_Upload"))) {
-                    allowFileUpload = true;
-                }
-
-                if (user.isSuperAdmin() || (user.getAllUserRoles().contains("Plugin_Administration_Archive_Management_New"))) {
-                    allowCreation = true;
-                }
-                if (user.isSuperAdmin() || (user.getAllUserRoles().contains("Plugin_Administration_Archive_Management_Vocabulary"))) {
-                    allowVocabularyEdition = true;
-                }
-
-                if (user.isSuperAdmin() || (user.getAllUserRoles().contains("Plugin_Administration_Archive_Management_Delete"))) {
-                    allowDeletion = true;
-                }
-
-                if (user.isSuperAdmin() || (user.getAllUserRoles().contains("Plugin_Administration_Archive_Management_All_Inventories"))) {
-                    allowAllInventories = true;
-                } else {
-                    for (String role : user.getAllUserRoles()) {
-                        if (role.startsWith("Plugin_Administration_Archive_Management_Inventory_")) {
-                            inventoryList.add(role.replace("Plugin_Administration_Archive_Management_Inventory_", ""));
-                        }
-                    }
-                }
+                rights = ArchiveRights.of(user);
             }
             config.readExportConfiguration();
             displayIdentityStatementArea = config.isDisplayIdentityStatementArea();
@@ -390,7 +332,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         List<String> databases = new ArrayList<>();
         for (IRecordGroup rec : allRecordGroups) {
             // allow access if username is null (api request), access is granted to all or to the specific record
-            if (StringUtils.isBlank(username) || allowAllInventories || inventoryList.contains(rec.getTitle())) {
+            if (StringUtils.isBlank(username) || rights.mayAccessInventory(rec.getTitle())) {
                 databases.add(rec.getTitle());
             }
         }
@@ -1762,7 +1704,27 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     }
 
     public boolean isReadOnlyModus() {
-        return readOnlyMode;
+        return rights.isReadOnly();
+    }
+
+    public boolean isAllowProcessCreation() {
+        return rights.isAllowProcessCreation();
+    }
+
+    public boolean isAllowFileUpload() {
+        return rights.isAllowFileUpload();
+    }
+
+    public boolean isAllowCreation() {
+        return rights.isAllowCreation();
+    }
+
+    public boolean isAllowVocabularyEdition() {
+        return rights.isAllowVocabularyEdition();
+    }
+
+    public boolean isAllowDeletion() {
+        return rights.isAllowDeletion();
     }
 
     public void eadExport() {
@@ -1840,7 +1802,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     }
 
     public void deleteSelectedDatabase() {
-        if (allowDeletion) {
+        if (rights.isAllowDeletion()) {
             if (StringUtils.isBlank(databaseName) || "null".equals(databaseName)) {
                 // show error text
                 databaseName = null;
