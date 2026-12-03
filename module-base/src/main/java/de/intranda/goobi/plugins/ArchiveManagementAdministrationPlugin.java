@@ -28,10 +28,6 @@ import org.goobi.interfaces.INodeType;
 import org.goobi.interfaces.IParameter;
 import org.goobi.interfaces.IProcessTemplate;
 import org.goobi.interfaces.IRecordGroup;
-import org.goobi.interfaces.IValue;
-import org.goobi.model.CorporateValue;
-import org.goobi.model.ExtendendValue;
-import org.goobi.model.PersonValue;
 import org.goobi.production.cli.helper.StringPair;
 import org.goobi.production.enums.PluginType;
 import org.jdom2.Document;
@@ -56,6 +52,7 @@ import de.intranda.goobi.plugins.process.ProcessMetadataSync;
 import de.intranda.goobi.plugins.processcreation.ProcessCreationService;
 import de.intranda.goobi.plugins.processlink.ProcessLinkService;
 import de.intranda.goobi.plugins.rights.ArchiveRights;
+import de.intranda.goobi.plugins.structure.NodeFactory;
 import de.intranda.goobi.plugins.structure.StructureService;
 import de.intranda.goobi.plugins.validation.ArchiveValidator;
 import de.intranda.goobi.plugins.vocabulary.ApiVocabularyFieldLoader;
@@ -141,6 +138,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     private transient ProcessCreationService processCreationService;
 
     private transient NodeMetadataLoader metadataLoader;
+
+    private transient NodeFactory nodeFactory;
 
     @Getter
     @Setter
@@ -485,6 +484,13 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         return eadExporter;
     }
 
+    private NodeFactory nodeFactory() {
+        if (nodeFactory == null) {
+            nodeFactory = new NodeFactory(() -> config);
+        }
+        return nodeFactory;
+    }
+
     private NodeMetadataLoader metadataLoader() {
         if (metadataLoader == null) {
             metadataLoader = new NodeMetadataLoader(repository, () -> config);
@@ -631,7 +637,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     @Override
     public void addNode() {
-        IEadEntry entry = createNode(selectedEntry);
+        IEadEntry entry = nodeFactory().createChild(selectedEntry);
         if (entry != null) {
             structureService.addNode(recordGroup.getId(), entry);
             setSelectedEntry(entry);
@@ -642,7 +648,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     @Override
     public IEadEntry addNodeWithoutSaving(IEadEntry parentNode) {
-        return createNode(parentNode);
+        return nodeFactory().createChild(parentNode);
     }
 
     @Override
@@ -650,38 +656,6 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         if (recordGroup != null && nodes != null && !nodes.isEmpty()) {
             nodeSaveService.saveAll(recordGroup.getId(), nodes);
         }
-    }
-
-    /**
-     * create a new node as last child of the given parent node. The node is neither stored nor selected, the caller decides about both.
-     */
-    private IEadEntry createNode(IEadEntry parentNode) {
-        if (parentNode == null) {
-            return null;
-        }
-        EadEntry entry = new EadEntry(parentNode.isHasChildren() ? parentNode.getSubEntryList().size() : 0, parentNode.getHierarchy() + 1);
-        entry.setId("id_" + UUID.randomUUID());
-        // initial metadata values
-        List<IValue> titleData = new ArrayList<>();
-        if (StringUtils.isNotBlank(config.getNodeDefaultTitle())) {
-            titleData.add(new ExtendendValue(null, config.getNodeDefaultTitle(), null, null));
-            entry.setLabel(config.getNodeDefaultTitle());
-        }
-        for (IMetadataField emf : config.getConfiguredFields()) {
-            if (emf.isGroup()) {
-                NodeInitializer.loadGroupMetadata(entry, emf, null);
-            } else if (emf.getXpath().contains("unittitle")) {
-                IMetadataField toAdd = NodeInitializer.addFieldToEntry(entry, emf, titleData);
-                NodeInitializer.addFieldToNode(entry, toAdd);
-            } else {
-                NodeInitializer.addFieldToEntry(entry, emf, null);
-            }
-        }
-        entry.setNodeType(parentNode.getNodeType());
-        parentNode.addSubEntry(entry);
-        parentNode.setDisplayChildren(true);
-        parentNode.calculateFingerprint();
-        return entry;
     }
 
     @Override
@@ -1545,61 +1519,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 }
             }
             int nodes = Integer.parseInt(numberOfNodes);
-            List<IEadEntry> createdNodes = new ArrayList<>();
-            for (int counter = 0; counter < nodes; counter++) {
-                IEadEntry entry =
-                        new EadEntry(selectedEntry.isHasChildren() ? selectedEntry.getSubEntryList().size() : 0,
-                                selectedEntry.getHierarchy() + 1);
-                entry.setId("id_" + UUID.randomUUID());
-                entry.setNodeType(selectedNodeType);
-                selectedEntry.addSubEntry(entry);
-                createdNodes.add(entry);
-
-                // initialize all metadata fields
-                for (IMetadataField emf : config.getConfiguredFields()) {
-                    if (emf.isGroup()) {
-                        NodeInitializer.loadGroupMetadata(entry, emf, null);
-                    } else {
-                        IParameter configuredField = null;
-                        for (IParameter param : metadataToAdd) {
-                            if (emf.getName().equals(param.getFieldName())) {
-                                configuredField = param;
-                            }
-                        }
-                        List<IValue> metadataValues = new ArrayList<>();
-                        if (configuredField != null) {
-                            String value = null;
-                            switch (configuredField.getFieldType()) {
-                                case "generated":
-                                    value = "id_" + UUID.randomUUID();
-                                    break;
-                                case "text":
-                                    value = configuredField.getPrefix();
-                                    break;
-                                case "counter":
-                                    value = configuredField.getPrefix()
-                                            + String.format(configuredField.getCounterFormat(), configuredField.getCounterStartValue() + counter);
-                                    break;
-                                default:
-                                    break;
-                            }
-
-                            IValue val = null;
-                            if ("person".equalsIgnoreCase(emf.getFieldType())) {
-                                val = new PersonValue(emf.getName(), value, "", null, null);
-                            } else if ("corporate".equalsIgnoreCase(emf.getFieldType())) {
-                                val = new CorporateValue(emf.getName(), value, "", "", null, null);
-                            } else {
-                                val = new ExtendendValue(emf.getName(), value, null, null);
-                            }
-                            metadataValues.add(val);
-                        }
-
-                        IMetadataField toAdd = NodeInitializer.addFieldToEntry(entry, emf, metadataValues);
-                        NodeInitializer.addFieldToNode(entry, toAdd);
-                    }
-                }
-            }
+            List<IEadEntry> createdNodes = nodeFactory().createChildren(selectedEntry, selectedNodeType, nodes, metadataToAdd);
             structureService.addNodes(recordGroup.getId(), createdNodes);
 
             selectedEntry.setDisplayChildren(true);
