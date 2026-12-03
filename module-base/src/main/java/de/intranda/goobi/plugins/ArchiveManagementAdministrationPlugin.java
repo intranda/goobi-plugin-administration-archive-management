@@ -6,11 +6,9 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -68,6 +66,7 @@ import de.intranda.goobi.plugins.persistence.ArchiveRepository;
 import de.intranda.goobi.plugins.persistence.DbArchiveRepository;
 import de.intranda.goobi.plugins.persistence.NodeDataParser;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
+import de.intranda.goobi.plugins.persistence.NodeSaveService;
 import de.intranda.goobi.plugins.structure.StructureService;
 import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.helper.BeanHelper;
@@ -201,8 +200,6 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     private Process processTemplate;
     private BeanHelper bhelp = new BeanHelper();
 
-    private SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-
     private String username = "";
 
     @Getter
@@ -301,6 +298,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     private final StructureService structureService;
 
+    private final NodeSaveService nodeSaveService;
+
     /**
      * Constructor, stores the data in the database
      */
@@ -316,6 +315,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     public ArchiveManagementAdministrationPlugin(ArchiveRepository repository) {
         this.repository = repository;
         this.structureService = new StructureService(repository);
+        this.nodeSaveService = new NodeSaveService(repository);
         try {
 
             repository.initialize();
@@ -523,7 +523,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 }
             }
 
-            repository.saveNode(recordGroup.getId(), rootElement);
+            nodeSaveService.save(recordGroup.getId(), rootElement);
             loadMetadataForNode(rootElement);
 
             selectedEntry = rootElement;
@@ -769,7 +769,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
         if (recordGroupId != null) {
             // save current node
-            repository.saveNode(recordGroupId, entry);
+            nodeSaveService.save(recordGroupId, entry);
             // clear saved metadata to reduce memory usage
             entry.getIdentityStatementAreaList().clear();
             entry.getContextAreaList().clear();
@@ -1113,7 +1113,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     @Override
     public void saveNodes(List<IEadEntry> nodes) {
         if (recordGroup != null && nodes != null && !nodes.isEmpty()) {
-            repository.saveNodes(recordGroup.getId(), nodes);
+            nodeSaveService.saveAll(recordGroup.getId(), nodes);
         }
     }
 
@@ -1287,7 +1287,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         if ("ead".equals(currentElement.getName())) {
             isMainElement = true;
             if (updateHistory) {
-                updateChangeHistory(node);
+                nodeSaveService.recordChangeAndSave(recordGroup.getId(), node, username);
             }
         }
 
@@ -1387,61 +1387,6 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 }
             }
         }
-    }
-
-    private void updateChangeHistory(IEadEntry node) {
-        // set maintenancestatus
-        for (IMetadataField field : node.getIdentityStatementAreaList()) {
-            if ("maintenancestatus".equals(field.getName())) {
-                IFieldValue value = field.getValues().get(0);
-                if (StringUtils.isBlank(value.getValue())) {
-                    value.setValue("revised");
-                }
-            }
-        }
-        for (IMetadataField field : node.getIdentityStatementAreaList()) {
-            // maintenancehistory
-            if ("maintenancehistory".equals(field.getName())) {
-                GroupValue newHistoryEvent = new GroupValue();
-                newHistoryEvent.setGroupName(field.getName());
-
-                List<IValue> val = new ArrayList<>();
-                val.add(new ExtendendValue("eventtype", "revised", null, null));
-                newHistoryEvent.getSubfields().put("eventtype", val);
-
-                String date = formatter.format(new Date());
-                val = new ArrayList<>();
-                val.add(new ExtendendValue("eventdatetime", date, null, null));
-                newHistoryEvent.getSubfields().put("eventdatetime", val);
-
-                val = new ArrayList<>();
-                val.add(new ExtendendValue("agent", username, null, null));
-                newHistoryEvent.getSubfields().put("agent", val);
-                List<IValue> grps = new ArrayList<>();
-                grps.add(newHistoryEvent);
-                NodeInitializer.addGroupData(field, grps);
-                break;
-            }
-        }
-
-        // add current user to editor list
-        for (IMetadataField field : node.getDescriptionControlAreaList()) {
-            if ("editorName".equals(field.getName())) {
-                boolean match = false;
-                for (IFieldValue value : field.getValues()) {
-                    if (username.equals(value.getValue())) {
-                        match = true;
-                    }
-                }
-                if (!match) {
-                    IFieldValue val = new FieldValue(field);
-                    val.setValue(username);
-                    field.addFieldValue(val);
-                }
-            }
-        }
-        // save updated node
-        repository.saveNode(recordGroup.getId(), node);
     }
 
     private void createEadGroupField(Element xmlElement, IMetadataField groupField, boolean isMainElement, Element xmlRootElement) {
@@ -2152,11 +2097,11 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
         // save current node
         processEntry.setGoobiProcessTitle(processTitle);
-        repository.saveNode(recordGroup.getId(), processEntry);
+        nodeSaveService.save(recordGroup.getId(), processEntry);
         // link the imported child nodes to the same process
         for (IEadEntry child : processEntry.getChildrenForProcessCreation()) {
             child.setGoobiProcessTitle(processTitle);
-            repository.updateProcessLink(child);
+            nodeSaveService.saveProcessLink(child);
         }
 
         // start any open automatic tasks
@@ -2304,7 +2249,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         validateArchive();
         if (selectedEntry != null) {
             // save current element
-            repository.saveNode(recordGroup.getId(), selectedEntry);
+            nodeSaveService.save(recordGroup.getId(), selectedEntry);
         }
         Document document = createEadFile();
 
@@ -2372,15 +2317,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         // save current node
         if (selectedEntry != null) {
             // update node history, if node was changed
-            String oldFingerPrint = selectedEntry.getFingerprint();
-            selectedEntry.calculateFingerprint();
-            String newFingerPrint = selectedEntry.getFingerprint();
-
-            if (StringUtils.isNotBlank(oldFingerPrint) && StringUtils.isNotBlank(newFingerPrint) && !oldFingerPrint.equals(newFingerPrint)) {
-                updateChangeHistory(selectedEntry);
-            }
-
-            repository.saveNode(recordGroup.getId(), selectedEntry);
+            nodeSaveService.saveEdited(recordGroup.getId(), selectedEntry, username);
         }
 
         return cancelEdition();
@@ -2666,7 +2603,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 String strProcessTitle = currentEntry.getGoobiProcessTitle();
                 if (ProcessManager.countProcessTitle(strProcessTitle, null) == 0) {
                     currentEntry.setGoobiProcessTitle(null);
-                    repository.updateProcessLink(currentEntry);
+                    nodeSaveService.saveProcessLink(currentEntry);
                     Helper.setMeldung("Removing " + strProcessTitle + " from " + currentEntry.getLabel());
                 }
             } catch (Exception e) {
@@ -2767,7 +2704,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 node.setGoobiProcessTitle(strProcessTitle);
                 lstNodesWithNewIds.add(node.getLabel());
                 Helper.setMeldung("Node '" + node.getLabel() + "' has been given Goobi process ID: " + strProcessTitle);
-                repository.updateProcessLink(node);
+                nodeSaveService.saveProcessLink(node);
             }
         }
 
@@ -2908,14 +2845,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         if (selectedEntry != null) {
             // save current data
             // update node history, if node was changed
-            String oldFingerPrint = selectedEntry.getFingerprint();
-            selectedEntry.calculateFingerprint();
-            String newFingerPrint = selectedEntry.getFingerprint();
-
-            if (StringUtils.isNotBlank(oldFingerPrint) && StringUtils.isNotBlank(newFingerPrint) && !oldFingerPrint.equals(newFingerPrint)) {
-                updateChangeHistory(selectedEntry);
-            }
-            repository.saveNode(recordGroup.getId(), selectedEntry);
+            nodeSaveService.saveEdited(recordGroup.getId(), selectedEntry, username);
         }
         // create new recordGroup
         RecordGroup clonedRecordGroup = new RecordGroup();
@@ -2929,7 +2859,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
         // save new data
         repository.saveContainer(clonedRecordGroup);
-        repository.saveNodes(clonedRecordGroup.getId(), newRootElement.getAllNodes());
+        nodeSaveService.saveAll(clonedRecordGroup.getId(), newRootElement.getAllNodes());
     }
 
     public void duplicateEadFileFromOverview() {
@@ -2963,14 +2893,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 selectedEntry.setNodeType(config.getConfiguredNodes().get(0));
             }
             // update node history, if node was changed
-            String oldFingerPrint = selectedEntry.getFingerprint();
-            selectedEntry.calculateFingerprint();
-            String newFingerPrint = selectedEntry.getFingerprint();
-
-            if (StringUtils.isNotBlank(oldFingerPrint) && StringUtils.isNotBlank(newFingerPrint) && !oldFingerPrint.equals(newFingerPrint)) {
-                updateChangeHistory(selectedEntry);
-            }
-            repository.saveNode(recordGroup.getId(), selectedEntry);
+            nodeSaveService.saveEdited(recordGroup.getId(), selectedEntry, username);
         }
     }
 
@@ -3008,8 +2931,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         for (IEadEntry child : children) {
             child.calculateFingerprint();
             if (!child.getFingerprint().equals(fingerprints.get(child))) {
-                updateChangeHistory(child);
-                repository.saveNode(recordGroup.getId(), child);
+                nodeSaveService.recordChangeAndSave(recordGroup.getId(), child, username);
             }
         }
     }
