@@ -7,6 +7,7 @@
     xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:jsf="http://xmlns.jcp.org/jsf"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
+    xmlns:archive="http://goobi.io/archive-management"
     xmlns:util="http://goobi.io/util">
     <composite:interface>
     </composite:interface>
@@ -47,36 +48,12 @@
                             <h:form
                                 id="linkNodeArea"
                                 rendered="#{AdministrationForm.administrationPlugin.displayLinkedModal}">
-                                <ui:repeat
-                                    var="entry"
-                                    value="#{AdministrationForm.administrationPlugin.linkNodeList}">
-                                    <div class="treeView-item py-1"
-                                        style="--level: #{entry.hierarchy};">
-                                        <div class="spacer" />
-                                        <div class="toggle" />
-                                        <div class="content">
-                                            <h:commandLink
-                                                id="link2"
-                                                immediate="true"
-                                                styleClass="ps-1 #{entry.selected ? 'fw-700' : 'text-black'} #{entry.selected ? 'table__structure-link-active' : 'table__structure-link'}"
-                                                action="#{AdministrationForm.administrationPlugin.linkNode}"
-                                                disabled="#{entry.selected}">
-                                                <util:icon icon="file" />
-                                                <span>
-                                                    <h:outputText
-                                                        value="#{entry.label}"
-                                                        rendered="#{entry.label != null}" />
-                                                    <h:outputText
-                                                        value="#{entry.orderNumber}"
-                                                        rendered="#{entry.label == null}" />
-                                                </span>
-                                                <f:setPropertyActionListener
-                                                    target="#{AdministrationForm.administrationPlugin.destinationEntry}"
-                                                    value="#{entry}" />
-                                            </h:commandLink>
-                                        </div>
-                                    </div>
-                                </ui:repeat>
+                                <archive:nodePicker
+                                    entries="#{AdministrationForm.administrationPlugin.linkNodeList}"
+                                    action="#{AdministrationForm.administrationPlugin.linkNode}"
+                                    icon="file"
+                                    selectedClass="fw-700 table__structure-link-active"
+                                    otherClass="text-black table__structure-link" />
                             </h:form>
                         </div>
                         <div class="modal-footer">

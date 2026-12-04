@@ -19,6 +19,14 @@
         <source>tags/io/goobi/duplicationArea.xhtml</source>
     </tag>
     <tag>
+        <tag-name>treeRow</tag-name>
+        <source>tags/io/goobi/treeRow.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>nodePicker</tag-name>
+        <source>tags/io/goobi/nodePicker.xhtml</source>
+    </tag>
+    <tag>
         <tag-name>group</tag-name>
         <source>tags/io/goobi/group.xhtml</source>
     </tag>    

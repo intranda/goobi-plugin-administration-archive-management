@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:util="http://goobi.io/util">
+<h:body>
+    <!--
+        Tree of nodes from which one target node is picked, used to move a node and to link a node. Choosing a node stores it as
+        destinationEntry and runs the action; the node that is currently selected can not be chosen.
+
+        Attributes:
+          entries       - the nodes to show, in tree order
+          action        - method to run after the target was chosen
+          icon          - icon of every node, the icon of the node type if empty
+          selectedClass - style classes of the link of the selected node
+          otherClass    - style classes of the links of all other nodes
+          selectedTitle - tooltip of the selected node, none if empty
+          otherTitle    - tooltip of all other nodes, none if empty
+    -->
+    <ui:composition>
+        <ui:repeat
+            var="entry"
+            value="#{entries}">
+            <archive:treeRow level="#{entry.hierarchy}">
+                <h:commandLink
+                    id="link2"
+                    immediate="true"
+                    styleClass="ps-1 #{entry.selected ? selectedClass : otherClass}"
+                    action="#{action}"
+                    disabled="#{entry.selected}"
+                    pt:data-bs-toggle="tooltip"
+                    pt:title="#{entry.selected ? selectedTitle : otherTitle}">
+                    <util:icon icon="#{empty icon ? entry.nodeType.icon : icon}" />
+                    <span>
+                        <h:outputText
+                            value="#{entry.label}"
+                            rendered="#{entry.label != null}" />
+                        <h:outputText
+                            value="#{entry.orderNumber}"
+                            rendered="#{entry.label == null}" />
+                    </span>
+                    <f:setPropertyActionListener
+                        target="#{AdministrationForm.administrationPlugin.destinationEntry}"
+                        value="#{entry}" />
+                </h:commandLink>
+            </archive:treeRow>
+        </ui:repeat>
+    </ui:composition>
+</h:body>
+</html>

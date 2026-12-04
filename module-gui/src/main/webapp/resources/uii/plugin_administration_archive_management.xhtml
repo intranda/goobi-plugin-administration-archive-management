@@ -332,11 +332,8 @@
                                             <ui:repeat
                                                 var="entry"
                                                 value="#{AdministrationForm.administrationPlugin.flatEntryList}">
-                                                <div
-                                                    class="treeView-item py-1"
-                                                    style="--level: #{entry.hierarchy};">
-                                                    <div class="spacer" />
-                                                    <div class="toggle">
+                                                <archive:treeRow level="#{entry.hierarchy}">
+                                                    <ui:define name="toggle">
                                                         <h:commandLink
                                                             id="expand"
                                                             action="#{AdministrationForm.administrationPlugin.resetFlatList}"
@@ -352,44 +349,42 @@
                                                                 onevent="(data) => {
                                                                     scrollToClickedElement(data)}" />
                                                         </h:commandLink>
-                                                    </div>
-                                                    <div class="content">
-                                                        <h:commandLink
-                                                            id="link2"
-                                                            styleClass="d-inline-flex align-items-center gap-2 ps-1 #{entry.selected ? 'fw-700 current-node scroll-target' : ''} #{entry.searchFound ? 'tree-highlight' : ''} #{entry.valid ? '' : 'text-danger fw-bold'} #{entry.valid and !entry.selected ? 'text-black' : '' }">
-                                                            <util:icon icon="#{entry.valid ? entry.nodeType.icon : 'alert-triangle'}" filled="#{entry.valid ? false : true}" />
-                                                            <span>
-                                                                <h:outputText
-                                                                    value="#{entry.label}"
-                                                                    rendered="#{entry.label != null}" />
-                                                                <h:outputText
-                                                                    value=" - "
-                                                                    rendered="#{entry.label == null}" />
-                                                                <h:panelGroup
-                                                                    styleClass="text-secondary"
-                                                                    rendered="#{AdministrationForm.administrationPlugin.config.showNodeIdInTree}">
-                                                                    <h:outputText value=" (#{entry.id})" />
-                                                                </h:panelGroup>
-                                                            </span>
-                                                            <ui:fragment rendered="#{entry.goobiProcessTitle != null}">
-                                                                <util:icon icon="settings" styleClass="margin-left-5" />
-                                                            </ui:fragment>
+                                                    </ui:define>
+                                                    <h:commandLink
+                                                        id="link2"
+                                                        styleClass="d-inline-flex align-items-center gap-2 ps-1 #{entry.selected ? 'fw-700 current-node scroll-target' : ''} #{entry.searchFound ? 'tree-highlight' : ''} #{entry.valid ? '' : 'text-danger fw-bold'} #{entry.valid and !entry.selected ? 'text-black' : '' }">
+                                                        <util:icon icon="#{entry.valid ? entry.nodeType.icon : 'alert-triangle'}" filled="#{entry.valid ? false : true}" />
+                                                        <span>
+                                                            <h:outputText
+                                                                value="#{entry.label}"
+                                                                rendered="#{entry.label != null}" />
+                                                            <h:outputText
+                                                                value=" - "
+                                                                rendered="#{entry.label == null}" />
+                                                            <h:panelGroup
+                                                                styleClass="text-secondary"
+                                                                rendered="#{AdministrationForm.administrationPlugin.config.showNodeIdInTree}">
+                                                                <h:outputText value=" (#{entry.id})" />
+                                                            </h:panelGroup>
+                                                        </span>
+                                                        <ui:fragment rendered="#{entry.goobiProcessTitle != null}">
+                                                            <util:icon icon="settings" styleClass="margin-left-5" />
+                                                        </ui:fragment>
 
-                                                            <ui:fragment rendered="#{entry.childrenHaveProcesses}">
-                                                                <util:icon icon="settings" styleClass="opacity-50 margin-left-5" />
-                                                            </ui:fragment>
-                                                            <f:setPropertyActionListener
-                                                                target="#{AdministrationForm.administrationPlugin.selectedEntry}"
-                                                                value="#{entry}" />
-                                                            <f:ajax
-                                                                execute="@form"
-                                                                render="@form globalMessage"
-                                                                onevent="(data) => {
-                                                                    scrollToClickedElement(data);
-                                                                }" />
-                                                        </h:commandLink>
-                                                    </div>
-                                                </div>
+                                                        <ui:fragment rendered="#{entry.childrenHaveProcesses}">
+                                                            <util:icon icon="settings" styleClass="opacity-50 margin-left-5" />
+                                                        </ui:fragment>
+                                                        <f:setPropertyActionListener
+                                                            target="#{AdministrationForm.administrationPlugin.selectedEntry}"
+                                                            value="#{entry}" />
+                                                        <f:ajax
+                                                            execute="@form"
+                                                            render="@form globalMessage"
+                                                            onevent="(data) => {
+                                                                scrollToClickedElement(data);
+                                                            }" />
+                                                    </h:commandLink>
+                                                </archive:treeRow>
                                             </ui:repeat>
                                         </div>
                                     </div>
@@ -958,39 +953,13 @@
                         <h:outputText value="#{msgs.plugin_administration_archive_moveNodeText}" />
                     </div>
                     <h:form class="p-2">
-                        <ui:repeat
-                            var="entry"
-                            value="#{AdministrationForm.administrationPlugin.moveList}">
-                            <div
-                                class="treeView-item py-1"
-                                style="--level: #{entry.hierarchy};">
-                                <div class="spacer" />
-                                <div class="toggle" />
-                                <div class="content">
-                                    <h:commandLink
-                                        id="link2"
-                                        immediate="true"
-                                        styleClass="ps-1 #{entry.selected ? 'mark' : 'text-black'}"
-                                        action="#{AdministrationForm.administrationPlugin.moveNode}"
-                                        disabled="#{entry.selected}"
-                                        pt:data-bs-toggle="tooltip"
-                                        pt:title="#{entry.selected ? msgs.plugin_administration_archive_moveNodeThis : msgs.plugin_administration_archive_moveNodeHere}">
-                                        <util:icon icon="#{entry.nodeType.icon}" />
-                                        <span>
-                                            <h:outputText
-                                                value="#{entry.label}"
-                                                rendered="#{entry.label != null}" />
-                                            <h:outputText
-                                                value="#{entry.orderNumber}"
-                                                rendered="#{entry.label == null}" />
-                                        </span>
-                                        <f:setPropertyActionListener
-                                            target="#{AdministrationForm.administrationPlugin.destinationEntry}"
-                                            value="#{entry}" />
-                                    </h:commandLink>
-                                </div>
-                            </div>
-                        </ui:repeat>
+                        <archive:nodePicker
+                            entries="#{AdministrationForm.administrationPlugin.moveList}"
+                            action="#{AdministrationForm.administrationPlugin.moveNode}"
+                            selectedClass="mark"
+                            otherClass="text-black"
+                            selectedTitle="#{msgs.plugin_administration_archive_moveNodeThis}"
+                            otherTitle="#{msgs.plugin_administration_archive_moveNodeHere}" />
                         <div class="box__actions">
                             <h:commandLink
                                 styleClass="btn btn-blank"

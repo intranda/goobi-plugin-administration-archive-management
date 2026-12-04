@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:ui="http://java.sun.com/jsf/facelets">
+<h:body>
+    <!--
+        Frame of one row in a node tree: indentation by level, a cell for the expand toggle and a cell for the content.
+        The styles of the row come from the treeView-item class of the core.
+
+        Attributes:
+          level - depth of the node, used for the indentation
+
+        Body:
+          the content of the row; a toggle is inserted with <ui:define name="toggle"> (empty if not defined)
+    -->
+    <ui:composition>
+        <div
+            class="treeView-item py-1"
+            style="--level: #{level};">
+            <div class="spacer" />
+            <div class="toggle">
+                <ui:insert name="toggle" />
+            </div>
+            <div class="content">
+                <ui:insert />
+            </div>
+        </div>
+    </ui:composition>
+</h:body>
+</html>
