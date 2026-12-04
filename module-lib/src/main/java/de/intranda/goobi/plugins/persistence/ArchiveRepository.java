@@ -116,4 +116,15 @@ public interface ArchiveRepository extends Serializable {
      * @return the value or null if not found
      */
     String findMetadataValue(String field, Integer containerId, String nodeUuid);
+
+    /**
+     * Find a node by the exact value of one of its metadata fields, e.g. by the identifier it carries in an external system.
+     *
+     * @param field name of the metadata field
+     * @param value the value, has to match completely (case sensitive)
+     * @param containerId id of the container to search in, all containers if null
+     * @return database id of the first matching node or null if there is none. The id type is subject to change with the stable record ids, use it
+     *         only to pass it back to this repository.
+     */
+    Integer findNodeByField(String field, String value, Integer containerId);
 }

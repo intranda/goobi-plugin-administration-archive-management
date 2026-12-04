@@ -44,9 +44,9 @@ import de.intranda.goobi.plugins.model.DuplicationConfiguration;
 import de.intranda.goobi.plugins.model.DuplicationParameter;
 import de.intranda.goobi.plugins.model.EadEntry;
 import de.intranda.goobi.plugins.model.RecordGroup;
+import de.intranda.goobi.plugins.persistence.ArchiveRepositories;
 import de.intranda.goobi.plugins.persistence.ArchiveRepository;
 import de.intranda.goobi.plugins.persistence.ArchiveStorageException;
-import de.intranda.goobi.plugins.persistence.DbArchiveRepository;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
 import de.intranda.goobi.plugins.persistence.NodeMetadataLoader;
 import de.intranda.goobi.plugins.persistence.NodeSaveService;
@@ -251,7 +251,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
      * Constructor, stores the data in the database
      */
     public ArchiveManagementAdministrationPlugin() {
-        this(new DbArchiveRepository());
+        this(ArchiveRepositories.getDefault());
     }
 
     /**

@@ -17,8 +17,8 @@ import org.goobi.production.plugin.PluginLoader;
 import org.goobi.production.plugin.interfaces.IPlugin;
 
 import de.intranda.goobi.plugins.model.RecordGroup;
+import de.intranda.goobi.plugins.persistence.ArchiveRepositories;
 import de.intranda.goobi.plugins.persistence.ArchiveRepository;
-import de.intranda.goobi.plugins.persistence.DbArchiveRepository;
 import de.intranda.goobi.plugins.process.ProcessMetadataSync;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
 import de.sub.goobi.config.ConfigurationHelper;
@@ -45,7 +45,7 @@ public class UpdateProcessJob extends AbstractGoobiJob {
         IPlugin p = PluginLoader.getPluginByTitle(PluginType.Administration, "intranda_administration_archive_management");
         IArchiveManagementAdministrationPlugin archive = (IArchiveManagementAdministrationPlugin) p;
 
-        ArchiveRepository repository = new DbArchiveRepository();
+        ArchiveRepository repository = ArchiveRepositories.getDefault();
         ProcessMetadataSync processMetadataSync = new ProcessMetadataSync();
 
         // for each configured group

@@ -243,6 +243,19 @@ public class InMemoryArchiveRepository implements ArchiveRepository {
         return null;
     }
 
+    @Override
+    public synchronized Integer findNodeByField(String field, String value, Integer containerId) {
+        for (Row row : rows.values()) {
+            if (containerId != null && row.containerId != containerId) {
+                continue;
+            }
+            if (Objects.equals(String.join(" ", valuesOf(row, field)), value)) {
+                return row.id;
+            }
+        }
+        return null;
+    }
+
     private static List<String> valuesOf(Row row, String field) {
         List<String> texts = new ArrayList<>();
         List<IValue> values = NodeDataParser.parse(row.data).get(field);

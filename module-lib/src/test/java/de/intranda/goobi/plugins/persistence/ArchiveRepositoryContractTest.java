@@ -413,4 +413,26 @@ public abstract class ArchiveRepositoryContractTest {
         assertEquals("Beta", repository.findMetadataValue("unittitle", container.getId(), "b-id"));
         assertNull(repository.findMetadataValue("unittitle", container.getId(), "missing-id"));
     }
+
+    @Test
+    public void testNodeIsFoundByTheExactValueOfAField() {
+        RecordGroup container = container("archive");
+        saveSampleTree(container);
+        IEadEntry loaded = repository.loadTree(container.getId(), nodeTypes);
+        Integer betaId = child(loaded, "b-id").getDatabaseId();
+
+        assertEquals(betaId, repository.findNodeByField("unittitle", "Beta", container.getId()));
+        assertEquals(betaId, repository.findNodeByField("unittitle", "Beta", null));
+    }
+
+    @Test
+    public void testNodeIsNotFoundByPartOfAValueOrInAnotherContainer() {
+        RecordGroup container = container("archive");
+        RecordGroup other = container("other");
+        saveSampleTree(container);
+
+        assertNull(repository.findNodeByField("unittitle", "Bet", container.getId()));
+        assertNull(repository.findNodeByField("unittitle", "Beta", other.getId()));
+        assertNull(repository.findNodeByField("unknown", "Beta", null));
+    }
 }

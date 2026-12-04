@@ -494,4 +494,22 @@ public class DbArchiveRepository implements ArchiveRepository {
         }
     }
 
+    @Override
+    public Integer findNodeByField(String field, String value, Integer containerId) {
+        StringBuilder sql = new StringBuilder();
+        sql.append("select id from archive_record_node WHERE ExtractValue(data, '/xml/").append(field).append("') = ?");
+        if (containerId != null) {
+            sql.append(" AND archive_record_group_id = ?");
+        }
+        try (Connection connection = MySQLHelper.getInstance().getConnection()) {
+            QueryRunner run = new QueryRunner();
+            if (containerId != null) {
+                return run.query(connection, sql.toString(), MySQLHelper.resultSetToIntegerHandler, value, containerId);
+            }
+            return run.query(connection, sql.toString(), MySQLHelper.resultSetToIntegerHandler, value);
+        } catch (SQLException e) {
+            throw new ArchiveStorageException("Failed to find node by field", e);
+        }
+    }
+
 }
