@@ -39,7 +39,7 @@
                 <h:commandLink
                     rendered="#{vocabulary != null and AdministrationForm.administrationPlugin.allowVocabularyEdition}"
                     styleClass="btn"
-                    onclick="$('#vocabularyModal').modal('show');"
+                    onclick="document.getElementById('vocabularyModal').showModal();"
                     action="#{AdministrationForm.administrationPlugin.initializeRecord}"
                     title="#{msgs.plugin_administration_archive_addEntry}"
                     pt:data-bs-toggle="tooltip">

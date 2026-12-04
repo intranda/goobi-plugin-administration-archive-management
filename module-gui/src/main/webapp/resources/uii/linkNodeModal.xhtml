@@ -8,72 +8,47 @@
     xmlns:jsf="http://xmlns.jcp.org/jsf"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:archive="http://goobi.io/archive-management"
+    xmlns:dialog="http://goobi.io/dialog"
     xmlns:util="http://goobi.io/util">
     <composite:interface>
     </composite:interface>
     <composite:implementation>
-        <h:panelGroup
-            styleClass="modal fade"
-            layout="block"
-            id="linkNodeModal"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="linkNodeModalTitle">
-            <div class="modal-content-wrapper">
-                <div class="modal-dialog modal-dialog-scrollable modal-lg">
-                    <h:panelGroup
-                        styleClass="modal-content"
-                        layout="block"
-                        id="linkNodeModalContent">
-                        <div class="modal-header bg-action text-white d-flex justify-content-between">
-                            <h3
-                                class="modal-title h4"
-                                id="linkNodeModalTitle">#{msgs.plugin_administration_archive_linkNodeModal}</h3>
-                            <button
-                                jsf:id="closeBtn"
-                                type="button"
-                                class="btn text-white"
-                                data-bs-dismiss="modal"
-                                aria-label="#{msgs.close}">
-                                <util:icon icon="x" />
-                                <f:setPropertyActionListener
-                                    target="#{AdministrationForm.administrationPlugin.displayLinkedModal}"
-                                    value="false" />
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <p>
-                                <h:outputText value="#{msgs.plugin_administration_linkNodeModalDesciption}" />
-                            </p>
-                            <h:form
-                                id="linkNodeArea"
-                                rendered="#{AdministrationForm.administrationPlugin.displayLinkedModal}">
-                                <archive:nodePicker
-                                    entries="#{AdministrationForm.administrationPlugin.linkNodeList}"
-                                    action="#{AdministrationForm.administrationPlugin.linkNode}"
-                                    icon="file"
-                                    selectedClass="fw-700 table__structure-link-active"
-                                    otherClass="text-black table__structure-link" />
-                            </h:form>
-                        </div>
-                        <div class="modal-footer">
-                            <h:form>
-                                <h:commandLink
-                                    styleClass="btn btn-blank"
-                                    type="submit">
-                                    <f:setPropertyActionListener
-                                        target="#{AdministrationForm.administrationPlugin.displayMode}"
-                                        value="" />
-                                    <f:setPropertyActionListener
-                                        target="#{AdministrationForm.administrationPlugin.displayLinkedModal}"
-                                        value="false" />
-                                    <h:outputText value="#{msgs.abbrechen}" />
-                                </h:commandLink>
-                            </h:form>
-                        </div>
-                    </h:panelGroup>
+        <dialog:modal id="linkNodeModal" width="wide">
+            <dialog:header title="#{msgs.plugin_administration_archive_linkNodeModal}" />
+            <dialog:body>
+                <h:panelGroup id="linkNodeModalContent" layout="block">
+                    <p>
+                        <h:outputText value="#{msgs.plugin_administration_linkNodeModalDesciption}" />
+                    </p>
+                    <h:form
+                        id="linkNodeArea"
+                        rendered="#{AdministrationForm.administrationPlugin.displayLinkedModal}">
+                        <archive:nodePicker
+                            entries="#{AdministrationForm.administrationPlugin.linkNodeList}"
+                            action="#{AdministrationForm.administrationPlugin.linkNode}"
+                            icon="file"
+                            selectedClass="fw-700 table__structure-link-active"
+                            otherClass="text-black table__structure-link" />
+                    </h:form>
+                </h:panelGroup>
+            </dialog:body>
+            <dialog:footer>
+                <div class="d-flex justify-content-end gap-3 p-3 border-top w-100">
+                    <h:form>
+                        <h:commandLink
+                            styleClass="btn btn-blank"
+                            type="submit">
+                            <f:setPropertyActionListener
+                                target="#{AdministrationForm.administrationPlugin.displayMode}"
+                                value="" />
+                            <f:setPropertyActionListener
+                                target="#{AdministrationForm.administrationPlugin.displayLinkedModal}"
+                                value="false" />
+                            <h:outputText value="#{msgs.abbrechen}" />
+                        </h:commandLink>
+                    </h:form>
                 </div>
-            </div>
-        </h:panelGroup>
+            </dialog:footer>
+        </dialog:modal>
     </composite:implementation>
 </ui:composition>

@@ -318,7 +318,7 @@
                                         <h:commandLink
                                             id="FilterAlle2"
                                             styleClass="btn d-flex align-items-center btn--title-action"
-                                            onclick="$('#advancedSearchBox').modal('show');"
+                                            onclick="document.getElementById('advancedSearchBox').showModal();"
                                             title="#{msgs.plugin_administration_archive_advancedSearch}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="zoom-in" />
@@ -407,7 +407,7 @@
                                         </h:commandLink>
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
-                                            onclick="$('#createNodesModal').modal('show');"
+                                            onclick="document.getElementById('createNodesModal').showModal();"
                                             disabled="#{AdministrationForm.administrationPlugin.selectedEntry == null}"
                                             title="#{msgs.plugin_administration_archive_addMultipleNodes}"
                                             pt:data-bs-toggle="tooltip">
@@ -546,7 +546,7 @@
                                         <!-- duplicate selected node and insert it as last sibling -->
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
-                                            onclick="$('#duplicationBox').modal('show');"
+                                            onclick="document.getElementById('duplicationBox').showModal();"
                                             title="#{msgs.plugin_administration_archive_duplicateNode}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="clipboard" styleClass="icon--lg" />
