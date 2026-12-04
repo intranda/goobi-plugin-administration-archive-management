@@ -16,28 +16,32 @@
     <composite:interface>
     </composite:interface>
     <composite:implementation>
+        <!-- short name for the plugin bean, the expression is resolved when it is used -->
+        <c:set
+            var="archivePlugin"
+            value="#{AdministrationForm.administrationPlugin}" />
         <util:missing-rights rights="Plugin_Administration_Archive_Management">
             <!-- Selection area for a record group to load -->
             <intranda:box
                 boxForm="true"
-                boxPadding="#{AdministrationForm.administrationPlugin.displayMode == '' ? 'true' : 'false'}"
+                boxPadding="#{archivePlugin.displayMode == '' ? 'true' : 'false'}"
                 boxType="primary"
                 icon="archive"
                 id="selectionBox"
-                title="#{AdministrationForm.administrationPlugin.displayMode == 'createArchive'
+                title="#{archivePlugin.displayMode == 'createArchive'
                     ? msgs.plugin_administration_archive_createNewArchive
-                    : AdministrationForm.administrationPlugin.displayMode == 'uploadFile'
+                    : archivePlugin.displayMode == 'uploadFile'
                     ? msgs.plugin_administration_archive_uploadHeading
                     : msgs.plugin_administration_archive_selectionHeading} "
-                rendered="#{AdministrationForm.administrationPlugin.databaseName == NULL}">
-                <!-- msgs[AdministrationForm.administrationPlugin.title] -->
+                rendered="#{archivePlugin.databaseName == NULL}">
+                <!-- msgs[archivePlugin.title] -->
                 <h:form
                     id="actionform"
                     enctype="multipart/form-data">
                     <h:panelGroup
                         layout="block"
-                        rendered="#{AdministrationForm.administrationPlugin.displayMode == ''}">
-                        <ui:fragment rendered="#{AdministrationForm.administrationPlugin.possibleDatabases.size() gt 0}">
+                        rendered="#{archivePlugin.displayMode == ''}">
+                        <ui:fragment rendered="#{archivePlugin.possibleDatabases.size() gt 0}">
                             <div class="gw-table">
                                 <div class="gw-table__wrapper">
                                     <table
@@ -56,7 +60,7 @@
                                         </thead>
                                         <ui:repeat
                                             var="db"
-                                            value="#{AdministrationForm.administrationPlugin.possibleDatabases}">
+                                            value="#{archivePlugin.possibleDatabases}">
                                             <tr role="row">
                                                 <td class="align-top">
                                                     <h:outputText value="#{db}" />
@@ -67,53 +71,53 @@
                                                             <h:commandLink
                                                                 styleClass="btn btn-icon btn-blank"
                                                                 id="absenden"
-                                                                action="#{AdministrationForm.administrationPlugin.loadSelectedDatabase}"
+                                                                action="#{archivePlugin.loadSelectedDatabase}"
                                                                 pt:data-bs-toggle="tooltip"
                                                                 pt:title="#{msgs.plugin_administration_archive_loadDatabase}">
                                                                 <util:icon icon="pencil" />
                                                                 <f:setPropertyActionListener
                                                                     value="#{db}"
-                                                                    target="#{AdministrationForm.administrationPlugin.databaseName}" />
+                                                                    target="#{archivePlugin.databaseName}" />
                                                             </h:commandLink>
                                                         </ui:fragment>
                                                         <h:commandLink
-                                                            styleClass="btn btn-icon btn-blank #{AdministrationForm.administrationPlugin.allowCreation ? '' : 'disabled'}"
-                                                            action="#{AdministrationForm.administrationPlugin.duplicateEadFileFromOverview}"
-                                                            disabled="#{!AdministrationForm.administrationPlugin.allowCreation}"
+                                                            styleClass="btn btn-icon btn-blank #{archivePlugin.allowCreation ? '' : 'disabled'}"
+                                                            action="#{archivePlugin.duplicateEadFileFromOverview}"
+                                                            disabled="#{!archivePlugin.allowCreation}"
                                                             pt:data-bs-toggle="tooltip"
                                                             pt:data-bs-title="#{msgs.duplicate}">
                                                             <util:icon icon="clipboard" />
                                                             <f:setPropertyActionListener
                                                                 value="#{db}"
-                                                                target="#{AdministrationForm.administrationPlugin.databaseName}" />
+                                                                target="#{archivePlugin.databaseName}" />
                                                         </h:commandLink>
                                                         <ui:fragment
-                                                            rendered="#{AdministrationForm.administrationPlugin.config.getExportConfiguration().get(db) != null
-                                                                      or AdministrationForm.administrationPlugin.config.getExportConfiguration().get('*') != null}">
+                                                            rendered="#{archivePlugin.config.getExportConfiguration().get(db) != null
+                                                                      or archivePlugin.config.getExportConfiguration().get('*') != null}">
                                                             <h:commandLink
-                                                                rendered="#{!AdministrationForm.administrationPlugin.readOnlyModus}"
+                                                                rendered="#{!archivePlugin.readOnlyModus}"
                                                                 styleClass="btn btn-icon btn-blank"
                                                                 type="submit"
-                                                                action="#{AdministrationForm.administrationPlugin.eadExportFromOverview}"
+                                                                action="#{archivePlugin.eadExportFromOverview}"
                                                                 pt:data-bs-toggle="tooltip"
                                                                 pt:data-bs-title="#{msgs.export_verb}">
                                                                 <util:icon icon="world" />
                                                                 <f:setPropertyActionListener
                                                                     value="#{db}"
-                                                                    target="#{AdministrationForm.administrationPlugin.databaseName}" />
+                                                                    target="#{archivePlugin.databaseName}" />
                                                             </h:commandLink>
                                                         </ui:fragment>
                                                         <h:commandLink
-                                                            styleClass="btn btn-icon btn-blank #{AdministrationForm.administrationPlugin.allowDeletion ? '' : 'disabled'}"
-                                                            disabled="#{!AdministrationForm.administrationPlugin.allowDeletion}"
-                                                            action="#{AdministrationForm.administrationPlugin.deleteSelectedDatabase}"
+                                                            styleClass="btn btn-icon btn-blank #{archivePlugin.allowDeletion ? '' : 'disabled'}"
+                                                            disabled="#{!archivePlugin.allowDeletion}"
+                                                            action="#{archivePlugin.deleteSelectedDatabase}"
                                                             onclick="if (!confirm('#{msgs.sollDieserEintragWirklichGeloeschtWerden}')) return false"
                                                             pt:data-bs-toggle="tooltip"
                                                             pt:title="#{msgs.loeschen}">
                                                             <util:icon icon="trash" />
                                                             <f:setPropertyActionListener
                                                                 value="#{db}"
-                                                                target="#{AdministrationForm.administrationPlugin.databaseName}" />
+                                                                target="#{archivePlugin.databaseName}" />
                                                         </h:commandLink>
                                                     </div>
                                                 </td>
@@ -125,31 +129,31 @@
                         </ui:fragment>
                         <h:panelGroup
                             layout="block"
-                            rendered="#{AdministrationForm.administrationPlugin.possibleDatabases.size() eq 0}"
+                            rendered="#{archivePlugin.possibleDatabases.size() eq 0}"
                             styleClass="me-auto">
                             <h:outputText value="#{msgs.plugin_administration_archive_noArchivesAvailable}" />
                         </h:panelGroup>
                         <div class="box__actions">
                             <h:commandLink
-                                styleClass="btn btn-blank #{AdministrationForm.administrationPlugin.allowFileUpload ? '' : 'disabled'}"
-                                disabled="#{!AdministrationForm.administrationPlugin.allowFileUpload}">
+                                styleClass="btn btn-blank #{archivePlugin.allowFileUpload ? '' : 'disabled'}"
+                                disabled="#{!archivePlugin.allowFileUpload}">
                                 <h:outputText value="#{msgs.plugin_administration_archive_uploadEadFile}" />
                                 <f:setPropertyActionListener
                                     value="uploadFile"
-                                    target="#{AdministrationForm.administrationPlugin.displayMode}" />
+                                    target="#{archivePlugin.displayMode}" />
                                 <f:ajax
                                     render="@form selectionBox:selectionBox" />
                             </h:commandLink>
                             <h:commandLink
-                                styleClass="btn btn-primary #{AdministrationForm.administrationPlugin.allowCreation ? '' : 'disabled'}"
-                                disabled="#{!AdministrationForm.administrationPlugin.allowCreation}">
+                                styleClass="btn btn-primary #{archivePlugin.allowCreation ? '' : 'disabled'}"
+                                disabled="#{!archivePlugin.allowCreation}">
                                 <util:icon icon="plus" />
                                 <span>
                                     <h:outputText value="#{msgs.plugin_administration_archive_createNewArchive}" />
                                 </span>
                                 <f:setPropertyActionListener
                                     value="createArchive"
-                                    target="#{AdministrationForm.administrationPlugin.displayMode}" />
+                                    target="#{archivePlugin.displayMode}" />
                                 <f:ajax
                                     render="@form selectionBox:selectionBox" />
                             </h:commandLink>
@@ -157,23 +161,23 @@
                     </h:panelGroup>
                     <h:panelGroup
                         layout="block"
-                        rendered="#{AdministrationForm.administrationPlugin.displayMode == 'createArchive'}">
+                        rendered="#{archivePlugin.displayMode == 'createArchive'}">
                         <intranda:formInputText
                             name="filename"
                             label="#{msgs.plugin_administration_archive_creation_filename}"
-                            field="#{AdministrationForm.administrationPlugin.databaseName}" />
+                            field="#{archivePlugin.databaseName}" />
                         <div class="box__actions">
                             <h:commandLink styleClass="btn btn-blank">
                                 <f:setPropertyActionListener
                                     value=""
-                                    target="#{AdministrationForm.administrationPlugin.displayMode}" />
+                                    target="#{archivePlugin.displayMode}" />
                                 <f:ajax
                                     render="@form selectionBox:selectionBox" />
                                 <h:outputText value="#{msgs.abbrechen}" />
                             </h:commandLink>
                             <h:commandLink
                                 styleClass="btn btn-success"
-                                action="#{AdministrationForm.administrationPlugin.createNewDatabase}">
+                                action="#{archivePlugin.createNewDatabase}">
                                 <util:icon icon="device-floppy" />
                                 <span>
                                     <h:outputText value="#{msgs.save}" />
@@ -183,7 +187,7 @@
                     </h:panelGroup>
                     <h:panelGroup
                         layout="block"
-                        rendered="#{AdministrationForm.administrationPlugin.displayMode == 'uploadFile'}">
+                        rendered="#{archivePlugin.displayMode == 'uploadFile'}">
                         <div class="form-row">
                             <div class="form-label">
                                 <h:outputText value="#{msgs.filename}" />
@@ -196,10 +200,10 @@
                             <!-- CANCEL BUTTON -->
                             <h:commandLink
                                 styleClass="btn btn-blank"
-                                action="#{AdministrationForm.administrationPlugin.abortFileUpload}">
+                                action="#{archivePlugin.abortFileUpload}">
                                 <f:setPropertyActionListener
                                     value=""
-                                    target="#{AdministrationForm.administrationPlugin.displayMode}" />
+                                    target="#{archivePlugin.displayMode}" />
                                 <f:ajax
                                     render="@form selectionBox:selectionBox" />
                                 <h:outputText value="#{msgs.abbrechen}" />
@@ -210,8 +214,8 @@
                                 <h:inputFile
                                     id="fileUpload"
                                     styleClass="visually-hidden"
-                                    value="#{AdministrationForm.administrationPlugin.uploadFile}"
-                                    validator="#{AdministrationForm.administrationPlugin.checkExistenceOfSelectedFile}">
+                                    value="#{archivePlugin.uploadFile}"
+                                    validator="#{archivePlugin.checkExistenceOfSelectedFile}">
                                     <f:ajax
                                         execute="@this"
                                         render="uploadFileButtonGroup"
@@ -223,8 +227,8 @@
                                 <!-- UPLOAD BUTTON FOR THE CASE WHERE NO SUCH FILE EXISTS YET -->
                                 <button
                                     class="btn btn-primary"
-                                    jsf:action="#{AdministrationForm.administrationPlugin.upload}"
-                                    jsf:rendered="#{AdministrationForm.administrationPlugin.uploadFile ne null &amp;&amp; not AdministrationForm.administrationPlugin.fileToUploadExists}">
+                                    jsf:action="#{archivePlugin.upload}"
+                                    jsf:rendered="#{archivePlugin.uploadFile ne null &amp;&amp; not archivePlugin.fileToUploadExists}">
                                     <h:outputText value="#{msgs.plugin_administration_archive_uploadDatabase}" />
                                     <f:ajax
                                         render="@all"
@@ -234,8 +238,8 @@
                                 <button
                                     type="button"
                                     class="btn btn-primary"
-                                    jsf:action="#{AdministrationForm.administrationPlugin.upload}"
-                                    jsf:rendered="#{AdministrationForm.administrationPlugin.uploadFile ne null &amp;&amp; AdministrationForm.administrationPlugin.fileToUploadExists}"
+                                    jsf:action="#{archivePlugin.upload}"
+                                    jsf:rendered="#{archivePlugin.uploadFile ne null &amp;&amp; archivePlugin.fileToUploadExists}"
                                     jsf:onclick="if (!confirm('#{msgs.plugin_administration_archive_confirmReplacement}')) return false;">
                                     <h:outputText value="#{msgs.plugin_administration_archive_uploadDatabase}" />
                                     <f:ajax
@@ -253,7 +257,7 @@
             <h:panelGroup
                 id="details"
                 layout="block"
-                rendered="#{AdministrationForm.administrationPlugin.databaseName != NULL and AdministrationForm.administrationPlugin.displayMode == ''}">
+                rendered="#{archivePlugin.databaseName != NULL and archivePlugin.displayMode == ''}">
                 <h:form
                     styleClass="form-horizontal form-bordered"
                     id="ead-details"
@@ -266,14 +270,14 @@
                                 boxTitle="false"
                                 id="hierarchy">
                                 <intranda:boxTitle
-                                    title="#{AdministrationForm.administrationPlugin.databaseName}"
+                                    title="#{archivePlugin.databaseName}"
                                     tablerIcon="archive">
                                     <!-- search box -->
                                     <div class="actions d-flex">
                                         <h:commandLink
                                             styleClass="btn d-flex align-items-center btn--title-action"
                                             id="expandAll"
-                                            action="#{AdministrationForm.administrationPlugin.expandAll}"
+                                            action="#{archivePlugin.expandAll}"
                                             title="#{msgs.plugin_administration_archive_expandAll}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="arrows-maximize" />
@@ -284,7 +288,7 @@
                                         <h:commandLink
                                             styleClass="btn d-flex align-items-center btn--title-action"
                                             id="collapseAll"
-                                            action="#{AdministrationForm.administrationPlugin.collapseAll}"
+                                            action="#{archivePlugin.collapseAll}"
                                             title="#{msgs.plugin_administration_archive_collapseAll}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="arrows-minimize" />
@@ -295,7 +299,7 @@
                                         <h:commandLink
                                             styleClass="btn d-flex align-items-center btn--title-action search-btn"
                                             id="resetSearch"
-                                            action="#{AdministrationForm.administrationPlugin.resetSearch}"
+                                            action="#{archivePlugin.resetSearch}"
                                             title="#{msgs.clear}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="arrow-back-up" />
@@ -304,14 +308,14 @@
                                             styleClass="form-control searchfield btn--title-action text-black"
                                             style="min-width: 15rem;"
                                             id="filterField"
-                                            value="#{AdministrationForm.administrationPlugin.searchValue}"
+                                            value="#{archivePlugin.searchValue}"
                                             onkeyup="submitSearch(event)">
                                         </h:inputText>
                                         <button
                                             data-bs-toggle="tooltip"
                                             id="SearchFilter"
                                             class="btn d-flex align-items-center btn--title-action"
-                                            jsf:action="#{AdministrationForm.administrationPlugin.search}"
+                                            jsf:action="#{archivePlugin.search}"
                                             title="#{msgs.search}">
                                             <util:icon icon="search" />
                                         </button>
@@ -331,12 +335,12 @@
                                         <div>
                                             <ui:repeat
                                                 var="entry"
-                                                value="#{AdministrationForm.administrationPlugin.flatEntryList}">
+                                                value="#{archivePlugin.flatEntryList}">
                                                 <archive:treeRow level="#{entry.hierarchy}">
                                                     <ui:define name="toggle">
                                                         <h:commandLink
                                                             id="expand"
-                                                            action="#{AdministrationForm.administrationPlugin.resetFlatList}"
+                                                            action="#{archivePlugin.resetFlatList}"
                                                             class="#{entry.displayChildren ? 'expand' : 'expanded'} text-black"
                                                             rendered="#{entry.hasChildren and !entry.displaySearch}">
                                                             <util:icon icon="#{entry.displayChildren ? 'chevron-down' : 'chevron-right'}" />
@@ -363,7 +367,7 @@
                                                                 rendered="#{entry.label == null}" />
                                                             <h:panelGroup
                                                                 styleClass="text-secondary"
-                                                                rendered="#{AdministrationForm.administrationPlugin.config.showNodeIdInTree}">
+                                                                rendered="#{archivePlugin.config.showNodeIdInTree}">
                                                                 <h:outputText value=" (#{entry.id})" />
                                                             </h:panelGroup>
                                                         </span>
@@ -375,7 +379,7 @@
                                                             <util:icon icon="settings" styleClass="opacity-50 margin-left-5" />
                                                         </ui:fragment>
                                                         <f:setPropertyActionListener
-                                                            target="#{AdministrationForm.administrationPlugin.selectedEntry}"
+                                                            target="#{archivePlugin.selectedEntry}"
                                                             value="#{entry}" />
                                                         <f:ajax
                                                             execute="@form"
@@ -392,11 +396,11 @@
                                         jsf:id="buttons"
                                         class="p-2 flex-shrink-0 d-flex flex-column gap-2">
                                         <f:passThroughAttribute
-                                            name="#{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' :'data-enabled'}"
+                                            name="#{archivePlugin.readOnlyModus ? 'disabled' :'data-enabled'}"
                                             value="true" />
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
-                                            action="#{AdministrationForm.administrationPlugin.addNode}"
+                                            action="#{archivePlugin.addNode}"
                                             title="#{msgs.plugin_administration_archive_newNode}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="square-plus" styleClass="icon--lg" />
@@ -408,12 +412,12 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
                                             onclick="document.getElementById('createNodesModal').showModal();"
-                                            disabled="#{AdministrationForm.administrationPlugin.selectedEntry == null}"
+                                            disabled="#{archivePlugin.selectedEntry == null}"
                                             title="#{msgs.plugin_administration_archive_addMultipleNodes}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="copy-plus" styleClass="icon--lg" />
                                             <f:setPropertyActionListener
-                                                target="#{AdministrationForm.administrationPlugin.displayCreateNodesModal}"
+                                                target="#{archivePlugin.displayCreateNodesModal}"
                                                 value="true" />
                                             <f:ajax
                                                 execute="@this"
@@ -422,7 +426,7 @@
                                         </h:commandLink>
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-blank"
-                                            action="#{AdministrationForm.administrationPlugin.updateGoobiIds}"
+                                            action="#{archivePlugin.updateGoobiIds}"
                                             title="#{msgs.plugin_administration_archive_removeInvalidProcessIds}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="refresh" styleClass="icon--lg" />
@@ -436,7 +440,7 @@
                                             title="#{msgs.plugin_administration_archive_createProcesses}"
                                             data-bs-toggle="tooltip">
                                             <button
-                                                jsf:rendered="#{AdministrationForm.administrationPlugin.allowProcessCreation}"
+                                                jsf:rendered="#{archivePlugin.allowProcessCreation}"
                                                 aria-haspopup="true"
                                                 aria-expanded="false"
                                                 class="btn btn-icon btn-primary dropdown-toggle"
@@ -448,18 +452,18 @@
                                             <ul class="dropdown-menu dropdown-menu-end">
                                                 <ui:repeat
                                                     var="template"
-                                                    value="#{AdministrationForm.administrationPlugin.processTemplates}">
+                                                    value="#{archivePlugin.processTemplates}">
                                                     <li>
                                                         <h:commandLink
-                                                            action="#{AdministrationForm.administrationPlugin.createProcesses}"
+                                                            action="#{archivePlugin.createProcesses}"
                                                             styleClass="dropdown-item"
                                                             pt:aria-label="#{template.templateName}">
                                                             <h:outputText value="#{template.templateName}" />
                                                             <f:setPropertyActionListener
-                                                                target="#{AdministrationForm.administrationPlugin.selectedTemplate}"
+                                                                target="#{archivePlugin.selectedTemplate}"
                                                                 value="#{template.templateId}" />
                                                             <f:setPropertyActionListener
-                                                                target="#{AdministrationForm.administrationPlugin.selectedProject}"
+                                                                target="#{archivePlugin.selectedProject}"
                                                                 value="#{template.projectId}" />
                                                         </h:commandLink>
                                                     </li>
@@ -468,7 +472,7 @@
                                         </div>
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-danger"
-                                            action="#{AdministrationForm.administrationPlugin.deleteNode}"
+                                            action="#{archivePlugin.deleteNode}"
                                             title="#{msgs.plugin_administration_archive_deleteNode}"
                                             onclick="if (!confirm('#{msgs.sollDieserEintragWirklichGeloeschtWerden}')) return false"
                                             pt:data-bs-toggle="tooltip">
@@ -480,7 +484,7 @@
                                         </h:commandLink>
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-success"
-                                            action="#{AdministrationForm.administrationPlugin.validateArchive}"
+                                            action="#{archivePlugin.validateArchive}"
                                             title="#{msgs.plugin_administration_archive_validate}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="check" styleClass="icon--lg" />
@@ -490,7 +494,7 @@
                                         <div class="my-auto" />
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
-                                            action="#{AdministrationForm.administrationPlugin.moveNodeUp}"
+                                            action="#{archivePlugin.moveNodeUp}"
                                             title="#{msgs.plugin_administration_archive_moveNodeUp}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="chevron-up" styleClass="icon--lg" />
@@ -501,7 +505,7 @@
                                         </h:commandLink>
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
-                                            action="#{AdministrationForm.administrationPlugin.moveNodeDown}"
+                                            action="#{archivePlugin.moveNodeDown}"
                                             title="#{msgs.plugin_administration_archive_moveNodeDown}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="chevron-down" styleClass="icon--lg" />
@@ -512,7 +516,7 @@
                                         </h:commandLink>
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
-                                            action="#{AdministrationForm.administrationPlugin.moveHierarchyDown}"
+                                            action="#{archivePlugin.moveHierarchyDown}"
                                             title="#{msgs.plugin_administration_archive_moveHierarchyDown}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="chevron-right" styleClass="icon--lg" />
@@ -523,7 +527,7 @@
                                         </h:commandLink>
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
-                                            action="#{AdministrationForm.administrationPlugin.moveHierarchyUp}"
+                                            action="#{archivePlugin.moveHierarchyUp}"
                                             title="#{msgs.plugin_administration_archive_moveHierarchyUp}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="chevron-left" styleClass="icon--lg" />
@@ -535,12 +539,12 @@
                                         <!-- move node to another position in separate view -->
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
-                                            action="#{AdministrationForm.administrationPlugin.prepareMoveNode}"
+                                            action="#{archivePlugin.prepareMoveNode}"
                                             title="#{msgs.plugin_administration_archive_moveNode}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="arrows-move" styleClass="icon--lg" />
                                             <f:setPropertyActionListener
-                                                target="#{AdministrationForm.administrationPlugin.displayMode}"
+                                                target="#{archivePlugin.displayMode}"
                                                 value="moveNode" />
                                         </h:commandLink>
                                         <!-- duplicate selected node and insert it as last sibling -->
@@ -559,11 +563,11 @@
                                 </div>
                                 <div class="box__actions pe-2">
                                     <h:commandLink
-                                        styleClass="btn btn-hot #{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' : ''}"
+                                        styleClass="btn btn-hot #{archivePlugin.readOnlyModus ? 'disabled' : ''}"
                                         id="delete"
-                                        action="#{AdministrationForm.administrationPlugin.deleteSelectedDatabase}"
+                                        action="#{archivePlugin.deleteSelectedDatabase}"
                                         onclick="if (!confirm('#{msgs.sollDieserEintragWirklichGeloeschtWerden}')) return false"
-                                        rendered="#{!AdministrationForm.administrationPlugin.allowDeletion}"
+                                        rendered="#{!archivePlugin.allowDeletion}"
                                         pt:data-bs-toggle="tooltip">
                                         <util:icon icon="trash" />
                                         <span>
@@ -571,25 +575,25 @@
                                         </span>
                                     </h:commandLink>
                                     <h:commandLink
-                                        styleClass="btn btn-blank #{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' : ''}"
+                                        styleClass="btn btn-blank #{archivePlugin.readOnlyModus ? 'disabled' : ''}"
                                         id="saveAndExit"
-                                        action="#{AdministrationForm.administrationPlugin.saveArchiveAndLeave}"
+                                        action="#{archivePlugin.saveArchiveAndLeave}"
                                         pt:data-bs-toggle="tooltip">
                                         <h:outputText value="#{msgs.plugin_administration_archive_exit}" />
                                     </h:commandLink>
                                     <h:commandLink
-                                        rendered="#{AdministrationForm.administrationPlugin.readOnlyModus}"
+                                        rendered="#{archivePlugin.readOnlyModus}"
                                         styleClass="btn btn-blank"
                                         type="submit"
-                                        action="#{AdministrationForm.administrationPlugin.cancelEdition}"
+                                        action="#{archivePlugin.cancelEdition}"
                                         pt:data-bs-toggle="tooltip">
                                         <h:outputText value="#{msgs.abbrechen}" />
                                     </h:commandLink>
                                     <h:commandLink
-                                        styleClass="btn btn-blank #{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' : ''}"
+                                        styleClass="btn btn-blank #{archivePlugin.readOnlyModus ? 'disabled' : ''}"
                                         type="submit"
-                                        action="#{AdministrationForm.administrationPlugin.downloadArchive}"
-                                        disabled="#{AdministrationForm.administrationPlugin.readOnlyModus}"
+                                        action="#{archivePlugin.downloadArchive}"
+                                        disabled="#{archivePlugin.readOnlyModus}"
                                         pt:data-bs-toggle="tooltip"
                                         pt:title="#{msgs.plugin_administration_archive_download_s}">
                                         <util:icon icon="download" />
@@ -598,14 +602,14 @@
                                         </span>
                                     </h:commandLink>
                                     <ui:fragment
-                                        rendered="#{AdministrationForm.administrationPlugin.config.getExportConfiguration().get(AdministrationForm.administrationPlugin.databaseName) != null
-                                                  or AdministrationForm.administrationPlugin.config.getExportConfiguration().get('*') != null}">
+                                        rendered="#{archivePlugin.config.getExportConfiguration().get(archivePlugin.databaseName) != null
+                                                  or archivePlugin.config.getExportConfiguration().get('*') != null}">
                                         <h:commandLink
-                                            rendered="#{!AdministrationForm.administrationPlugin.readOnlyModus}"
-                                            styleClass="btn btn-blank #{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' : ''}"
+                                            rendered="#{!archivePlugin.readOnlyModus}"
+                                            styleClass="btn btn-blank #{archivePlugin.readOnlyModus ? 'disabled' : ''}"
                                             type="submit"
-                                            action="#{AdministrationForm.administrationPlugin.eadExport}"
-                                            disabled="#{AdministrationForm.administrationPlugin.readOnlyModus}"
+                                            action="#{archivePlugin.eadExport}"
+                                            disabled="#{archivePlugin.readOnlyModus}"
                                             pt:data-bs-toggle="tooltip"
                                             pt:data-bs-title="#{msgs.plugin_administration_archive_eadExport}">
                                             <util:icon icon="world" />
@@ -622,25 +626,25 @@
                             <intranda:box
                                 boxForm="true"
                                 boxPadding="false"
-                                boxType="#{AdministrationForm.administrationPlugin.selectedEntry == null ? 'outline' : 'action'}"
+                                boxType="#{archivePlugin.selectedEntry == null ? 'outline' : 'action'}"
                                 boxTitle="false"
                                 id="nodeBox">
                                 <intranda:boxTitle
-                                    tablerIcon="#{AdministrationForm.administrationPlugin.selectedEntry == null ? 'archive' : AdministrationForm.administrationPlugin.selectedEntry.nodeType.icon}"
-                                    title="#{AdministrationForm.administrationPlugin.selectedEntry == null
+                                    tablerIcon="#{archivePlugin.selectedEntry == null ? 'archive' : archivePlugin.selectedEntry.nodeType.icon}"
+                                    title="#{archivePlugin.selectedEntry == null
                                             ? msgs.plugin_administration_archive_noElementSelectedHeading
-                                            : AdministrationForm.administrationPlugin.selectedEntry.label == null
+                                            : archivePlugin.selectedEntry.label == null
                                             ? msgs.details
-                                            : AdministrationForm.administrationPlugin.selectedEntry.label}">
+                                            : archivePlugin.selectedEntry.label}">
                                     <div class="actions d-flex">
                                         <button
                                             class="btn d-flex align-items-center btn--title-action"
                                             jsf:id="showAll"
-                                            jsf:action="#{AdministrationForm.administrationPlugin.showAllFields}"
-                                            jsf:rendered="#{AdministrationForm.administrationPlugin.selectedEntry != null}"
+                                            jsf:action="#{archivePlugin.showAllFields}"
+                                            jsf:rendered="#{archivePlugin.selectedEntry != null}"
                                             pt:data-bs-toggle="tooltip"
                                             pt:data-bs-title="#{msgs.plugin_administration_archive_showAllFields}">
-                                            <util:icon icon="#{AdministrationForm.administrationPlugin.displayAllFields ? 'chevron-up' : 'chevron-down'}" styleClass="icon--b4" />
+                                            <util:icon icon="#{archivePlugin.displayAllFields ? 'chevron-up' : 'chevron-down'}" styleClass="icon--b4" />
                                             <f:ajax
                                                 render="nodeBox:nodeContentArea @this" />
                                         </button>
@@ -651,7 +655,7 @@
                                     <!-- no node selected -->
                                     <h:panelGroup
                                         layout="block"
-                                        rendered="#{AdministrationForm.administrationPlugin.selectedEntry == null}"
+                                        rendered="#{archivePlugin.selectedEntry == null}"
                                         styleClass="p-3">
                                         <h:outputText value="#{msgs.plugin_administration_archive_noElementSelectedText}" />
                                     </h:panelGroup>
@@ -659,14 +663,14 @@
                                     <!-- a node was selected -->
                                     <h:panelGroup
                                         layout="block"
-                                        rendered="#{AdministrationForm.administrationPlugin.selectedEntry != null}"
+                                        rendered="#{archivePlugin.selectedEntry != null}"
                                         id="nodeContentArea"
                                         styleClass="form-content">
                                         <div class="processcreation">
                                         <!-- TODO: disabled when node type does not allow process creation -->
                                             <fieldset jsf:id="creationArea">
                                                 <f:passThroughAttribute
-                                                    name="#{AdministrationForm.administrationPlugin.allowProcessCreation ? 'data-enabled': 'disabled'}"
+                                                    name="#{archivePlugin.allowProcessCreation ? 'data-enabled': 'disabled'}"
                                                     value="true" />
                                                 <!-- process title -->
                                                 <h:panelGroup
@@ -677,27 +681,27 @@
                                                         tabindex="-1">
                                                         <h:outputText
                                                             value="#{msgs.plugin_administration_archive_process}"
-                                                            rendered="#{AdministrationForm.administrationPlugin.selectedEntry.goobiProcessTitle != null || !AdministrationForm.administrationPlugin.config.showProjectSelection}" />
+                                                            rendered="#{archivePlugin.selectedEntry.goobiProcessTitle != null || !archivePlugin.config.showProjectSelection}" />
 
                                                         <h:outputText
                                                             value="#{msgs.plugin_administration_archive_process_create_process}"
-                                                            rendered="#{AdministrationForm.administrationPlugin.selectedEntry.goobiProcessTitle == null and AdministrationForm.administrationPlugin.config.showProjectSelection}" />
+                                                            rendered="#{archivePlugin.selectedEntry.goobiProcessTitle == null and archivePlugin.config.showProjectSelection}" />
 
                                                     </div>
                                                     <div class="form-input">
                                                         <div class="w-100 d-flex flex-nowrap justify-content-between">
                                                             <span class="my-auto">
-                                                                #{AdministrationForm.administrationPlugin.selectedEntry.goobiProcessTitle == null
+                                                                #{archivePlugin.selectedEntry.goobiProcessTitle == null
                                                                     ? msgs.plugin_administration_archive_process_no_process
-                                                                    : AdministrationForm.administrationPlugin.selectedEntry.goobiProcessTitle}
+                                                                    : archivePlugin.selectedEntry.goobiProcessTitle}
                                                             </span>
                                                             <!-- no process exists, so allow creation of a process here -->
 
                                                             <ui:fragment
-                                                                rendered="#{AdministrationForm.administrationPlugin.selectedEntry.nodeType.allowProcessCreation and AdministrationForm.administrationPlugin.selectedEntry.goobiProcessTitle == null}">
+                                                                rendered="#{archivePlugin.selectedEntry.nodeType.allowProcessCreation and archivePlugin.selectedEntry.goobiProcessTitle == null}">
                                                                 <!-- No process exists: show create button -->
                                                                 <ui:fragment
-                                                                    rendered="#{AdministrationForm.administrationPlugin.selectedEntry.goobiProcessTitle == null and !AdministrationForm.administrationPlugin.config.showProjectSelection}">
+                                                                    rendered="#{archivePlugin.selectedEntry.goobiProcessTitle == null and !archivePlugin.config.showProjectSelection}">
                                                                     <button
                                                                         aria-expanded="false"
                                                                         aria-haspopup="true"
@@ -712,16 +716,16 @@
                                                                     <ul class="dropdown-menu dropdown-menu-end">
                                                                         <ui:repeat
                                                                             var="template"
-                                                                            value="#{AdministrationForm.administrationPlugin.processTemplates}">
+                                                                            value="#{archivePlugin.processTemplates}">
 
                                                                             <li>
                                                                                 <h:commandLink
-                                                                                    action="#{AdministrationForm.administrationPlugin.createProcess}"
+                                                                                    action="#{archivePlugin.createProcess}"
                                                                                     pt:aria-label="#{template.templateName}"
                                                                                     styleClass="dropdown-item">
                                                                                     <h:outputText value="#{template.templateName}" />
                                                                                     <f:setPropertyActionListener
-                                                                                        target="#{AdministrationForm.administrationPlugin.selectedTemplate}"
+                                                                                        target="#{archivePlugin.selectedTemplate}"
                                                                                         value="#{template.templateId}" />
                                                                                 </h:commandLink>
                                                                             </li>
@@ -733,19 +737,19 @@
 
                                                                 <h:panelGroup
                                                                     layout="block"
-                                                                    rendered="#{AdministrationForm.administrationPlugin.selectedEntry.goobiProcessTitle == null and AdministrationForm.administrationPlugin.config.showProjectSelection}"
+                                                                    rendered="#{archivePlugin.selectedEntry.goobiProcessTitle == null and archivePlugin.config.showProjectSelection}"
                                                                     styleClass="input-group my-auto">
 
                                                                     <!-- select process template -->
                                                                     <h:selectOneMenu
                                                                         styleClass="form-select"
                                                                         id="template"
-                                                                        value="#{AdministrationForm.administrationPlugin.selectedTemplate}">
+                                                                        value="#{archivePlugin.selectedTemplate}">
                                                                         <f:selectItems
                                                                             itemValue="#{template.templateId}"
                                                                             itemLabel="#{template.templateName}"
                                                                             var="template"
-                                                                            value="#{AdministrationForm.administrationPlugin.processTemplates}" />
+                                                                            value="#{archivePlugin.processTemplates}" />
                                                                         <f:ajax
                                                                             execute="@this"
                                                                             render="@this" />
@@ -755,12 +759,12 @@
                                                                     <h:selectOneMenu
                                                                         styleClass="form-select"
                                                                         id="project"
-                                                                        value="#{AdministrationForm.administrationPlugin.selectedProject}">
+                                                                        value="#{archivePlugin.selectedProject}">
                                                                         <f:selectItems
                                                                             itemValue="#{proj.one}"
                                                                             itemLabel="#{proj.two}"
                                                                             var="proj"
-                                                                            value="#{AdministrationForm.administrationPlugin.projectNames}" />
+                                                                            value="#{archivePlugin.projectNames}" />
                                                                         <f:ajax
                                                                             execute="@this"
                                                                             render="@this" />
@@ -769,7 +773,7 @@
                                                                     <!-- create process -->
                                                                     <button
                                                                         class="btn btn-primary"
-                                                                        jsf:action="#{AdministrationForm.administrationPlugin.createProcesses}"
+                                                                        jsf:action="#{archivePlugin.createProcesses}"
                                                                         data-bs-title="#{msgs.plugin_administration_archive_process_create_process}"
                                                                         data-bs-toggle="tooltip">
                                                                         <util:icon icon="file" />
@@ -783,10 +787,10 @@
                                                             <h:panelGroup
                                                                 layout="block"
                                                                 styleClass="btn-group"
-                                                                rendered="#{AdministrationForm.administrationPlugin.selectedEntry.goobiProcessTitle != null}">
+                                                                rendered="#{archivePlugin.selectedEntry.goobiProcessTitle != null}">
                                                                 <button
-                                                                    jsf:rendered="#{AdministrationForm.administrationPlugin.selectedEntry.nodeType.allowProcessCreation and LoginForm.hasRole('Plugin_Administration_Archive_Management_Sync_Metadata')}"
-                                                                    jsf:action="#{AdministrationForm.administrationPlugin.updateNodeWithProcessMetadata}"
+                                                                    jsf:rendered="#{archivePlugin.selectedEntry.nodeType.allowProcessCreation and LoginForm.hasRole('Plugin_Administration_Archive_Management_Sync_Metadata')}"
+                                                                    jsf:action="#{archivePlugin.updateNodeWithProcessMetadata}"
                                                                     title="#{msgs.plugin_administration_archive_updateNodeWithProcessMetadata}"
                                                                     class="btn btn-blank"
                                                                     data-bs-toggle="tooltip">
@@ -794,8 +798,8 @@
                                                                     <span class="visually-hidden">#{msgs.plugin_administration_archive_updateNodeWithProcessMetadata}</span>
                                                                 </button>
                                                                 <button
-                                                                    jsf:rendered="#{AdministrationForm.administrationPlugin.selectedEntry.nodeType.allowProcessCreation and LoginForm.hasRole('Plugin_Administration_Archive_Management_Sync_Metadata')}"
-                                                                    jsf:action="#{AdministrationForm.administrationPlugin.updateProcessWithNodeMetadata}"
+                                                                    jsf:rendered="#{archivePlugin.selectedEntry.nodeType.allowProcessCreation and LoginForm.hasRole('Plugin_Administration_Archive_Management_Sync_Metadata')}"
+                                                                    jsf:action="#{archivePlugin.updateProcessWithNodeMetadata}"
                                                                     title="#{msgs.plugin_administration_archive_updateProcessWithNodeMetadata}"
                                                                     class="btn btn-blank"
                                                                     data-bs-toggle="tooltip">
@@ -804,7 +808,7 @@
                                                                 </button>
                                                                 <h:commandLink
                                                                     styleClass="btn btn-blank"
-                                                                    action="#{AdministrationForm.administrationPlugin.downloadDocket}"
+                                                                    action="#{archivePlugin.downloadDocket}"
                                                                     onclick="preventDoubleSubmit(this);"
                                                                     pt:data-bs-toggle="tooltip"
                                                                     pt:data-bs-title="#{msgs.process_generateDocket}">
@@ -821,7 +825,7 @@
                                             <!-- node type as icon -->
                                             <fieldset jsf:id="nodeTypeArea">
                                                 <f:passThroughAttribute
-                                                    name="#{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' :'data-enabled'}"
+                                                    name="#{archivePlugin.readOnlyModus ? 'disabled' :'data-enabled'}"
                                                     value="true" />
                                                 <h:panelGroup
                                                     class="form-row"
@@ -833,21 +837,21 @@
                                                     </div>
                                                     <div class="form-input">
                                                         <ui:repeat
-                                                            value="#{AdministrationForm.administrationPlugin.config.configuredNodes}"
+                                                            value="#{archivePlugin.config.configuredNodes}"
                                                             var="nodeType">
                                                             <!-- case 1: node type is allowed as root element and current element has no parent -->
                                                             <!-- case 2: node type is allowed as child of parent element -->
-                                                            <!-- (AdministrationForm.administrationPlugin.selectedEntry.parentNode == null and nodeType.rootNode) OR -->
+                                                            <!-- (archivePlugin.selectedEntry.parentNode == null and nodeType.rootNode) OR -->
                                                             <h:commandLink
-                                                                rendered="#{(AdministrationForm.administrationPlugin.selectedEntry.parentNode == null and nodeType.rootNode) || AdministrationForm.administrationPlugin.selectedEntry.parentNode.nodeType.isNodeAllowed(nodeType)}"
-                                                                disabled="#{AdministrationForm.administrationPlugin.readOnlyModus}"
-                                                                styleClass="node fs-600 pe-2 my-auto #{AdministrationForm.administrationPlugin.selectedEntry.nodeType.nodeName == nodeType.nodeName ? 'text-black' : 'text-secondary'}"
+                                                                rendered="#{(archivePlugin.selectedEntry.parentNode == null and nodeType.rootNode) || archivePlugin.selectedEntry.parentNode.nodeType.isNodeAllowed(nodeType)}"
+                                                                disabled="#{archivePlugin.readOnlyModus}"
+                                                                styleClass="node fs-600 pe-2 my-auto #{archivePlugin.selectedEntry.nodeType.nodeName == nodeType.nodeName ? 'text-black' : 'text-secondary'}"
                                                                 title="#{msgs['plugin_administration_archive_nodeType_'.concat(nodeType.nodeName)]}"
                                                                 pt:data-bs-toggle="tooltip">
                                                                 <util:icon icon="#{nodeType.icon}" />
                                                                 <f:setPropertyActionListener
                                                                     value="#{nodeType}"
-                                                                    target="#{AdministrationForm.administrationPlugin.selectedEntry.nodeType}" />
+                                                                    target="#{archivePlugin.selectedEntry.nodeType}" />
                                                                 <f:ajax
                                                                     render="nodeBox:node-type hierarchy:hierarchy nodeBox:creationArea"
                                                                     onevent="(data) => {scrollToCurrentNode(data);}" />
@@ -866,7 +870,7 @@
                                                         <h:outputText value="#{msgs.id}" />
                                                     </div>
                                                     <div class="form-input">
-                                                        <h:outputText value="#{AdministrationForm.administrationPlugin.selectedEntry.id}" />
+                                                        <h:outputText value="#{archivePlugin.selectedEntry.id}" />
                                                     </div>
                                                 </h:panelGroup>
                                             </fieldset>
@@ -875,56 +879,56 @@
 
                                         <fieldset jsf:id="inputArea">
                                             <f:passThroughAttribute
-                                                name="#{AdministrationForm.administrationPlugin.readOnlyModus ? 'disabled' :'data-enabled'}"
+                                                name="#{archivePlugin.readOnlyModus ? 'disabled' :'data-enabled'}"
                                                 value="true" />
                                             <!-- Group: Identifikation / Identity Statement Area -->
                                             <archive:editorArea
                                                 panelId="identity-statement-area"
                                                 level="1"
                                                 title="#{msgs.plugin_administration_archive_area_identity}"
-                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.identityStatementAreaList}"
+                                                itemlist="#{archivePlugin.selectedEntry.identityStatementAreaList}"
                                                 area="identicationArea" />
                                             <!-- Group: Kontext / Context Area -->
                                             <archive:editorArea
                                                 panelId="context-area"
                                                 level="2"
                                                 title="#{msgs.plugin_administration_archive_area_context}"
-                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.contextAreaList}"
+                                                itemlist="#{archivePlugin.selectedEntry.contextAreaList}"
                                                 area="contextArea" />
                                             <!-- Group: Inhalt und innere Ordnung / Content and Structure Area -->
                                             <archive:editorArea
                                                 panelId="content-area"
                                                 level="3"
                                                 title="#{msgs.plugin_administration_archive_area_content}"
-                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.contentAndStructureAreaAreaList}"
+                                                itemlist="#{archivePlugin.selectedEntry.contentAndStructureAreaAreaList}"
                                                 area="contentStructureArea" />
                                             <!-- Group: Zugangs- und Benutzungsbedingungen / Conditions of Access and Use Area -->
                                             <archive:editorArea
                                                 panelId="access-area"
                                                 level="4"
                                                 title="#{msgs.plugin_administration_archive_area_access}"
-                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.accessAndUseAreaList}"
+                                                itemlist="#{archivePlugin.selectedEntry.accessAndUseAreaList}"
                                                 area="accessArea" />
                                             <!-- Group: Sachverwandte Unterlagen / Allied Material Area -->
                                             <archive:editorArea
                                                 panelId="materials-area"
                                                 level="5"
                                                 title="#{msgs.plugin_administration_archive_area_materials}"
-                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.alliedMaterialsAreaList}"
+                                                itemlist="#{archivePlugin.selectedEntry.alliedMaterialsAreaList}"
                                                 area="materialsArea" />
                                             <!-- Group: Anmerkungen / Note Area -->
                                             <archive:editorArea
                                                 panelId="notes-area"
                                                 level="6"
                                                 title="#{msgs.plugin_administration_archive_area_notes}"
-                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.notesAreaList}"
+                                                itemlist="#{archivePlugin.selectedEntry.notesAreaList}"
                                                 area="notesArea" />
                                             <!-- Group: Verzeichnungskontrolle / Description Control Area -->
                                             <archive:editorArea
                                                 panelId="control-area"
                                                 level="7"
                                                 title="#{msgs.plugin_administration_archive_area_descriptionControl}"
-                                                itemlist="#{AdministrationForm.administrationPlugin.selectedEntry.descriptionControlAreaList}"
+                                                itemlist="#{archivePlugin.selectedEntry.descriptionControlAreaList}"
                                                 area="descriptionArea" />
                                         </fieldset>
                                     </h:panelGroup>
@@ -942,7 +946,7 @@
             <h:panelGroup
                 id="moveNodeArea"
                 layout="block"
-                rendered="#{AdministrationForm.administrationPlugin.databaseName != NULL and AdministrationForm.administrationPlugin.displayMode == 'moveNode'}">
+                rendered="#{archivePlugin.databaseName != NULL and archivePlugin.displayMode == 'moveNode'}">
                 <intranda:box
                     boxType="action"
                     boxForm="true"
@@ -954,8 +958,8 @@
                     </div>
                     <h:form class="p-2">
                         <archive:nodePicker
-                            entries="#{AdministrationForm.administrationPlugin.moveList}"
-                            action="#{AdministrationForm.administrationPlugin.moveNode}"
+                            entries="#{archivePlugin.moveList}"
+                            action="#{archivePlugin.moveNode}"
                             selectedClass="mark"
                             otherClass="text-black"
                             selectedTitle="#{msgs.plugin_administration_archive_moveNodeThis}"
@@ -965,7 +969,7 @@
                                 styleClass="btn btn-blank"
                                 type="submit">
                                 <f:setPropertyActionListener
-                                    target="#{AdministrationForm.administrationPlugin.displayMode}"
+                                    target="#{archivePlugin.displayMode}"
                                     value="" />
                                 <h:outputText value="#{msgs.abbrechen}" />
                             </h:commandLink>
@@ -980,53 +984,8 @@
             <ui:include src="/uii/createNodesModal.xhtml" />
             <ui:include src="/uii/vocabularyModal.xhtml" />
         </util:missing-rights>
-        <script>
-            function submitSearch(e) {
-                e.stopPropagation();
-                e.preventDefault();
-                if (e.key != 'Enter' || e.target.value === '') {
-                    return;
-                }
-
-                let submit = document.querySelector('#SearchFilter');
-                let clickEvent = new MouseEvent('click', {
-                    view: window,
-                    bubbles: true,
-                    cancelable: true,
-                });
-                submit.dispatchEvent(clickEvent);
-            }
-									// use this script to enable live search. Its disabled for now for performance reasons
-									//	function submitSearch(e) {
-									//	if (e.currentTarget.value.length > 2 || e.key == 'Enter') {
-									//	    e.preventDefault()
-									//	    var submit = document.querySelector('[id$="SearchFilter"]');
-									//		submit.click()
-									//		}
-									//	}
-
-            const displayFileName = function displayFileName(data) {
-                const input = document.querySelector('[id$="fileUpload"]');
-                if (data.status === 'success' &amp;&amp; input.value != "") {
-                    const fileNameDisplay = document.querySelector('.upload-file-name');
-                    fileNameDisplay.textContent = input.value.split(/(\\|\/)/g).pop();
-                }
-            };
-
-            const scrollToClickedElement = function scrollToClickedElement(data) {
-                if (data.status === 'success') {
-                    document.getElementById(data.source.id).scrollIntoView({block: 'nearest', inline: 'nearest'});
-                }
-            };
-
-            const scrollToCurrentNode = function scrollToCurrentNode(data) {
-                if (data.status === 'success') {
-                    const currentNode = document.querySelector('.current-node');
-                    if (currentNode) {
-                        currentNode.scrollIntoView({block: 'nearest', inline: 'center'});
-                    }
-                }
-            };
-        </script>
+        <h:outputScript
+            library="archive-management"
+            name="archive-management.js" />
     </composite:implementation>
 </ui:composition>
