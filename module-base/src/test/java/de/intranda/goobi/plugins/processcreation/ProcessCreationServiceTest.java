@@ -130,7 +130,7 @@ public class ProcessCreationServiceTest {
                 .anyTimes();
         EasyMock.replay(beanHelper);
 
-        service = new ProcessCreationService(() -> config, new NodeSaveService(repository), processMetadataSync, beanHelper);
+        service = new ProcessCreationService(config, new NodeSaveService(repository), processMetadataSync, beanHelper);
     }
 
     private IEadEntry node(IEadEntry parent, String id, String label, INodeType type) {

@@ -18,8 +18,8 @@ import de.sub.goobi.validator.ExtendedDateTimeFormatLexer;
 import de.sub.goobi.validator.ExtendedDateTimeFormatParser;
 
 /**
- * Checks the metadata of a tree of nodes against the validation types that are configured for the fields: date, unique, required, regex and list.
- * The result is stored in the nodes and fields, a field is marked as invalid and so is every node that contains an invalid field.
+ * Checks the metadata of a tree of nodes against the validation types that are configured for the fields: date, unique, required, regex and list. The
+ * result is stored in the nodes and fields, a field is marked as invalid and so is every node that contains an invalid field.
  */
 public class ArchiveValidator implements Serializable {
 

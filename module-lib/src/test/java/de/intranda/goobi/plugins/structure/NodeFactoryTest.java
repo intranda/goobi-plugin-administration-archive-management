@@ -53,7 +53,7 @@ public class NodeFactoryTest {
         EasyMock.expect(config.getConfiguredFields()).andReturn(fields).anyTimes();
         EasyMock.expect(config.getNodeDefaultTitle()).andAnswer(() -> defaultTitle).anyTimes();
         EasyMock.replay(config);
-        factory = new NodeFactory(() -> config);
+        factory = new NodeFactory(config);
     }
 
     private static IMetadataField field(String name, String xpath, String type) {

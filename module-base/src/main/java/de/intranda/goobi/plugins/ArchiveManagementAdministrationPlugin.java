@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -451,49 +452,49 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     private EadNamespaces namespaces() {
         if (eadNamespaces == null) {
-            eadNamespaces = new EadNamespaces(() -> config.getNameSpaceRead());
+            eadNamespaces = new EadNamespaces(config);
         }
         return eadNamespaces;
     }
 
     private EadImporter eadImporter() {
         if (eadImporter == null) {
-            eadImporter = new EadImporter(() -> config, nodeSaveService, namespaces());
+            eadImporter = new EadImporter(config, nodeSaveService, namespaces());
         }
         return eadImporter;
     }
 
     private EadExporter eadExporter() {
         if (eadExporter == null) {
-            eadExporter = new EadExporter(() -> config, namespaces());
+            eadExporter = new EadExporter(config, namespaces());
         }
         return eadExporter;
     }
 
     private NodeFactory nodeFactory() {
         if (nodeFactory == null) {
-            nodeFactory = new NodeFactory(() -> config);
+            nodeFactory = new NodeFactory(config);
         }
         return nodeFactory;
     }
 
     private NodeMetadataLoader metadataLoader() {
         if (metadataLoader == null) {
-            metadataLoader = new NodeMetadataLoader(repository, () -> config);
+            metadataLoader = new NodeMetadataLoader(repository, config);
         }
         return metadataLoader;
     }
 
     private ProcessCreationService processCreationService() {
         if (processCreationService == null) {
-            processCreationService = new ProcessCreationService(() -> config, nodeSaveService, processMetadataSync, bhelp);
+            processCreationService = new ProcessCreationService(config, nodeSaveService, processMetadataSync, bhelp);
         }
         return processCreationService;
     }
 
     private ProcessLinkService processLinkService() {
         if (processLinkService == null) {
-            processLinkService = new ProcessLinkService(() -> config, repository, nodeSaveService);
+            processLinkService = new ProcessLinkService(config, repository, nodeSaveService);
         }
         return processLinkService;
     }
@@ -932,7 +933,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         IEadEntry processEntry = processCreationService().getNodeForProcessCreation(selectedEntry);
         if (StringUtils.isNotBlank(processEntry.getGoobiProcessTitle())) {
             log.error("The node {} is already linked to the process {}.", processEntry.getLabel(), processEntry.getGoobiProcessTitle());
-            Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_nodeAlreadyLinked", processEntry.getLabel(), processEntry.getGoobiProcessTitle()));
+            Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_nodeAlreadyLinked", processEntry.getLabel(),
+                    processEntry.getGoobiProcessTitle()));
             return null;
         }
         if (!testMode) {
@@ -1180,10 +1182,12 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
                 Process proc = createProcess();
                 if (proc != null) {
                     processList.add(proc);
-                    Helper.setMeldung(Helper.getTranslation("plugin_administration_archive_processCreated", currentEntry.getGoobiProcessTitle(), currentEntry.getLabel()));
+                    Helper.setMeldung(Helper.getTranslation("plugin_administration_archive_processCreated", currentEntry.getGoobiProcessTitle(),
+                            currentEntry.getLabel()));
                 }
             } catch (Exception e) {
-                Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_processCreationError", StringUtils.defaultString(e.getMessage(), e.toString())));
+                Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_processCreationError",
+                        Objects.toString(e.getMessage(), e.toString())));
                 log.error(e);
             }
         } else if (currentEntry.isHasChildren()) {
@@ -1320,8 +1324,7 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     }
 
     /**
-     * Copy the metadata of the selected node into its process. If the process contains sub elements of child nodes, their metadata is copied as
-     * well.
+     * Copy the metadata of the selected node into its process. If the process contains sub elements of child nodes, their metadata is copied as well.
      */
     public void updateProcessWithNodeMetadata() {
         if (selectedEntry == null) {
@@ -1332,8 +1335,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     }
 
     /**
-     * Import the metadata of the process into the selected node. If the process contains sub elements of child nodes, their metadata is imported
-     * into the child nodes as well.
+     * Import the metadata of the process into the selected node. If the process contains sub elements of child nodes, their metadata is imported into
+     * the child nodes as well.
      */
     public void updateNodeWithProcessMetadata() {
         if (selectedEntry == null) {

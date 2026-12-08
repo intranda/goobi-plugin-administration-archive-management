@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 import org.apache.commons.lang3.StringUtils;
 import org.goobi.interfaces.IEadEntry;
@@ -16,34 +15,31 @@ import org.jdom2.Attribute;
 import org.jdom2.Document;
 import org.jdom2.Element;
 
-import de.intranda.goobi.plugins.ead.EadNamespaces;
 import de.intranda.goobi.plugins.model.ArchiveManagementConfiguration;
 import de.intranda.goobi.plugins.persistence.NodeDataParser;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
 
-import lombok.extern.log4j.Log4j2;
-
 /**
  * Writes nodes into an ead document, using the xpaths of the configured fields.
  */
-@Log4j2
+
 public class EadExporter {
 
-    private final Supplier<ArchiveManagementConfiguration> configuration;
+    private final ArchiveManagementConfiguration configuration;
 
     private final EadNamespaces namespaces;
 
     /**
-     * @param configuration the configuration to use, asked for every time as the configuration can be read again
+     * @param configuration the configuration to use; it is read again in place when another archive is opened
      * @param namespaces the namespaces to use for prefixed attributes
      */
-    public EadExporter(Supplier<ArchiveManagementConfiguration> configuration, EadNamespaces namespaces) {
+    public EadExporter(ArchiveManagementConfiguration configuration, EadNamespaces namespaces) {
         this.configuration = configuration;
         this.namespaces = namespaces;
     }
 
     private ArchiveManagementConfiguration config() {
-        return configuration.get();
+        return configuration;
     }
 
     /**

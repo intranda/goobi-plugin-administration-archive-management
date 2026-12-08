@@ -3,7 +3,6 @@ package de.intranda.goobi.plugins.persistence;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 
 import org.goobi.interfaces.IEadEntry;
 import org.goobi.interfaces.IMetadataField;
@@ -18,19 +17,19 @@ public class NodeMetadataLoader {
 
     private final ArchiveRepository repository;
 
-    private final Supplier<ArchiveManagementConfiguration> configuration;
+    private final ArchiveManagementConfiguration configuration;
 
     /**
      * @param repository where the stored metadata of the nodes is read from
-     * @param configuration the configuration to use, asked for every time as the configuration can be read again
+     * @param configuration the configuration to use; it is read again in place when another archive is opened
      */
-    public NodeMetadataLoader(ArchiveRepository repository, Supplier<ArchiveManagementConfiguration> configuration) {
+    public NodeMetadataLoader(ArchiveRepository repository, ArchiveManagementConfiguration configuration) {
         this.repository = repository;
         this.configuration = configuration;
     }
 
     private ArchiveManagementConfiguration config() {
-        return configuration.get();
+        return configuration;
     }
 
     /**

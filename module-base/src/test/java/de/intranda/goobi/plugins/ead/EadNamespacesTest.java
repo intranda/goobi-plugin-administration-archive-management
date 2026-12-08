@@ -8,10 +8,13 @@ import static org.junit.Assert.assertTrue;
 import java.util.Arrays;
 import java.util.List;
 
+import org.easymock.EasyMock;
 import org.jdom2.Element;
 import org.jdom2.Namespace;
 import org.junit.Before;
 import org.junit.Test;
+
+import de.intranda.goobi.plugins.model.ArchiveManagementConfiguration;
 
 public class EadNamespacesTest {
 
@@ -22,7 +25,7 @@ public class EadNamespacesTest {
 
     @Before
     public void setUp() {
-        namespaces = new EadNamespaces(() -> EAD);
+        namespaces = new EadNamespaces(configuration(new Namespace[] { EAD }));
     }
 
     @Test
@@ -62,6 +65,14 @@ public class EadNamespacesTest {
         assertEquals(1, prefixes(result).stream().filter("ead"::equals).count());
     }
 
+    /* a configuration whose namespace can be changed later, as when the configuration is read again */
+    private static ArchiveManagementConfiguration configuration(Namespace[] current) {
+        ArchiveManagementConfiguration config = EasyMock.createMock(ArchiveManagementConfiguration.class);
+        EasyMock.expect(config.getNameSpaceRead()).andAnswer(() -> current[0]).anyTimes();
+        EasyMock.replay(config);
+        return config;
+    }
+
     private static List<String> prefixes(Namespace[] result) {
         return Arrays.stream(result).map(Namespace::getPrefix).toList();
     }
@@ -69,7 +80,7 @@ public class EadNamespacesTest {
     @Test
     public void testConfiguredNamespaceIsAskedForEveryTime() {
         Namespace[] current = { EAD };
-        EadNamespaces changing = new EadNamespaces(() -> current[0]);
+        EadNamespaces changing = new EadNamespaces(configuration(current));
         assertEquals(EAD, changing.getXPathNamespaces()[0]);
 
         current[0] = Namespace.getNamespace("e", "urn:changed");

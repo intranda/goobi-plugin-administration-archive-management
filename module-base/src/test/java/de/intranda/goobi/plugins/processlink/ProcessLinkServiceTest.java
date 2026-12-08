@@ -72,7 +72,7 @@ public class ProcessLinkServiceTest {
         EasyMock.replay(config);
 
         repository = new InMemoryArchiveRepository();
-        service = new ProcessLinkService(() -> config, repository, new NodeSaveService(repository));
+        service = new ProcessLinkService(config, repository, new NodeSaveService(repository));
         container = new RecordGroup();
         container.setTitle("archive");
         repository.saveContainer(container);
@@ -144,6 +144,7 @@ public class ProcessLinkServiceTest {
         config = EasyMock.createMock(ArchiveManagementConfiguration.class);
         EasyMock.expect(config.getIdentifierNodeName()).andReturn("shelfmark").anyTimes();
         EasyMock.replay(config);
+        service = new ProcessLinkService(config, repository, new NodeSaveService(repository));
         IMetadataField shelfmark = new EadMetadataField("shelfmark", 1, "xpath", "text", false, true, true, "input", "metadataName", false, null,
                 null, false, null, null, false, null);
         shelfmark.addValue();

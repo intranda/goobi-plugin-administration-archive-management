@@ -3,7 +3,6 @@ package de.intranda.goobi.plugins.ead;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 import org.apache.commons.lang3.StringUtils;
 import org.goobi.interfaces.IEadEntry;
@@ -36,25 +35,25 @@ public class EadImporter {
 
     private static final XPathFactory xFactory = XPathFactory.instance();
 
-    private final Supplier<ArchiveManagementConfiguration> configuration;
+    private final ArchiveManagementConfiguration configuration;
 
     private final NodeSaveService nodeSaveService;
 
     private final EadNamespaces namespaces;
 
     /**
-     * @param configuration the configuration to use, asked for every time as the configuration can be read again
+     * @param configuration the configuration to use; it is read again in place when another archive is opened
      * @param nodeSaveService used to store the nodes while the file is read
      * @param namespaces the namespaces to use, they are initialized from the file that is read
      */
-    public EadImporter(Supplier<ArchiveManagementConfiguration> configuration, NodeSaveService nodeSaveService, EadNamespaces namespaces) {
+    public EadImporter(ArchiveManagementConfiguration configuration, NodeSaveService nodeSaveService, EadNamespaces namespaces) {
         this.configuration = configuration;
         this.nodeSaveService = nodeSaveService;
         this.namespaces = namespaces;
     }
 
     private ArchiveManagementConfiguration config() {
-        return configuration.get();
+        return configuration;
     }
 
     /**

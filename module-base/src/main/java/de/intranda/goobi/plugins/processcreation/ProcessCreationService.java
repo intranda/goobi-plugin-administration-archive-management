@@ -2,7 +2,6 @@ package de.intranda.goobi.plugins.processcreation;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 import org.apache.commons.lang3.StringUtils;
 import org.goobi.beans.Process;
@@ -44,7 +43,7 @@ import ugh.exceptions.UGHException;
 @Log4j2
 public class ProcessCreationService {
 
-    private final Supplier<ArchiveManagementConfiguration> configuration;
+    private final ArchiveManagementConfiguration configuration;
 
     private final NodeSaveService nodeSaveService;
 
@@ -53,12 +52,12 @@ public class ProcessCreationService {
     private final BeanHelper beanHelper;
 
     /**
-     * @param configuration the configuration to use, asked for every time as the configuration can be read again
+     * @param configuration the configuration to use; it is read again in place when another archive is opened
      * @param nodeSaveService used to store the links to the new process
      * @param processMetadataSync used to create the metadata file of the new process
      * @param beanHelper used to create and save the process
      */
-    public ProcessCreationService(Supplier<ArchiveManagementConfiguration> configuration, NodeSaveService nodeSaveService,
+    public ProcessCreationService(ArchiveManagementConfiguration configuration, NodeSaveService nodeSaveService,
             ProcessMetadataSync processMetadataSync, BeanHelper beanHelper) {
         this.configuration = configuration;
         this.nodeSaveService = nodeSaveService;
@@ -67,7 +66,7 @@ public class ProcessCreationService {
     }
 
     private ArchiveManagementConfiguration config() {
-        return configuration.get();
+        return configuration;
     }
 
     /**

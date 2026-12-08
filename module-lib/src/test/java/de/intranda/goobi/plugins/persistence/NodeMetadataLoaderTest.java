@@ -47,7 +47,7 @@ public class NodeMetadataLoaderTest {
         ArchiveManagementConfiguration config = new ArchiveManagementConfiguration("src/test/resources/", field -> {
         });
         config.setConfiguredFields(new ArrayList<>(List.of(titleField(""))));
-        loader = new NodeMetadataLoader(repository, () -> config);
+        loader = new NodeMetadataLoader(repository, config);
 
         savedRoot = node(null, "root-id", "Root", collection);
         IEadEntry child = node(savedRoot, "file-id", "File title", file);

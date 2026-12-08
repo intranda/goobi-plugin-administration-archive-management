@@ -2,8 +2,8 @@ package de.intranda.goobi.plugins.processlink;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 import org.apache.commons.lang3.StringUtils;
 import org.goobi.interfaces.IEadEntry;
@@ -16,28 +16,27 @@ import de.intranda.goobi.plugins.persistence.NodeSaveService;
 import de.sub.goobi.helper.Helper;
 import de.sub.goobi.persistence.managers.MetadataManager;
 import de.sub.goobi.persistence.managers.ProcessManager;
-
 import lombok.extern.log4j.Log4j2;
 
 /**
- * Keeps the links between nodes and the processes of the workflow up to date: removes links to processes that do not exist anymore and links nodes
- * to processes that carry the identifier of the node.
+ * Keeps the links between nodes and the processes of the workflow up to date: removes links to processes that do not exist anymore and links nodes to
+ * processes that carry the identifier of the node.
  */
 @Log4j2
 public class ProcessLinkService {
 
-    private final Supplier<ArchiveManagementConfiguration> configuration;
+    private final ArchiveManagementConfiguration configuration;
 
     private final ArchiveRepository repository;
 
     private final NodeSaveService nodeSaveService;
 
     /**
-     * @param configuration the configuration to use, asked for every time as the configuration can be read again
+     * @param configuration the configuration to use; it is read again in place when another archive is opened
      * @param repository used to read the identifier of nodes that is stored as metadata
      * @param nodeSaveService used to store the links
      */
-    public ProcessLinkService(Supplier<ArchiveManagementConfiguration> configuration, ArchiveRepository repository,
+    public ProcessLinkService(ArchiveManagementConfiguration configuration, ArchiveRepository repository,
             NodeSaveService nodeSaveService) {
         this.configuration = configuration;
         this.repository = repository;
@@ -45,7 +44,7 @@ public class ProcessLinkService {
     }
 
     private ArchiveManagementConfiguration config() {
-        return configuration.get();
+        return configuration;
     }
 
     /**
@@ -69,10 +68,12 @@ public class ProcessLinkService {
                 if (ProcessManager.countProcessTitle(strProcessTitle, null) == 0) {
                     currentEntry.setGoobiProcessTitle(null);
                     nodeSaveService.saveProcessLink(currentEntry);
-                    Helper.setMeldung(Helper.getTranslation("plugin_administration_archive_processLinkRemoved", strProcessTitle, currentEntry.getLabel()));
+                    Helper.setMeldung(
+                            Helper.getTranslation("plugin_administration_archive_processLinkRemoved", strProcessTitle, currentEntry.getLabel()));
                 }
             } catch (Exception e) {
-                Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_processLinkError", StringUtils.defaultString(e.getMessage(), e.toString())));
+                Helper.setFehlerMeldung(
+                        Helper.getTranslation("plugin_administration_archive_processLinkError", Objects.toString(e.getMessage(), e.toString())));
                 log.error(e);
             }
         }

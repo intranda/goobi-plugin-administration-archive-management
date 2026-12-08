@@ -2,11 +2,12 @@ package de.intranda.goobi.plugins.ead;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.function.Supplier;
 
 import org.apache.commons.lang3.StringUtils;
 import org.jdom2.Element;
 import org.jdom2.Namespace;
+
+import de.intranda.goobi.plugins.model.ArchiveManagementConfiguration;
 
 import lombok.extern.log4j.Log4j2;
 
@@ -22,16 +23,16 @@ public class EadNamespaces {
             "xlink", Namespace.getNamespace("xlink", "http://www.w3.org/1999/xlink"),
             "xsi", Namespace.getNamespace("xsi", "http://www.w3.org/2001/XMLSchema-instance"));
 
-    private final Supplier<Namespace> configuredNamespace;
+    private final ArchiveManagementConfiguration configuration;
 
     /* namespaces used to compile the configured xpaths, collected from the root element of the parsed ead file */
     private Namespace[] xPathNamespaces;
 
     /**
-     * @param configuredNamespace the namespace configured in eadNamespaceRead, asked for every time as the configuration can be read again
+     * @param configuration the configuration whose namespace eadNamespaceRead is used, asked for every time as the configuration can be read again
      */
-    public EadNamespaces(Supplier<Namespace> configuredNamespace) {
-        this.configuredNamespace = configuredNamespace;
+    public EadNamespaces(ArchiveManagementConfiguration configuration) {
+        this.configuration = configuration;
     }
 
     /**
@@ -51,7 +52,7 @@ public class EadNamespaces {
      */
     private Namespace[] collectNamespaces(Element eadElement) {
         Map<String, Namespace> namespaces = new LinkedHashMap<>();
-        Namespace configured = configuredNamespace.get();
+        Namespace configured = configuration.getNameSpaceRead();
         namespaces.put(configured.getPrefix(), configured);
         if (eadElement != null) {
             for (Namespace ns : eadElement.getNamespacesInScope()) {
@@ -72,7 +73,7 @@ public class EadNamespaces {
      */
     public Namespace[] getXPathNamespaces() {
         if (xPathNamespaces == null) {
-            return new Namespace[] { configuredNamespace.get() };
+            return new Namespace[] { configuration.getNameSpaceRead() };
         }
         return xPathNamespaces;
     }
