@@ -24,14 +24,20 @@ import de.sub.goobi.persistence.managers.DatabaseVersion;
 import de.sub.goobi.persistence.managers.MySQLHelper;
 import lombok.extern.log4j.Log4j2;
 
-@Log4j2
 /**
  * {@link ArchiveRepository} that keeps the nodes in the tables {@code archive_record_group} and {@code archive_record_node}. Holds no state, so one
  * instance can be shared.
  */
+@Log4j2
 public class DbArchiveRepository implements ArchiveRepository {
 
     private static final long serialVersionUID = 2861873896714636026L;
+
+    /**
+     * Guards the assignment of new node ids, which is read as max(id)+1. It is static, so it is shared by all instances: a plugin restored from a
+     * persisted session holds its own instance, but writes to the same table.
+     */
+    static final Object ID_ASSIGNMENT_LOCK = new Object();
 
 
     /**
@@ -133,7 +139,13 @@ public class DbArchiveRepository implements ArchiveRepository {
     }
 
     @Override
-    public synchronized void saveNodes(Integer archiveId, List<IEadEntry> nodes) {
+    public void saveNodes(Integer archiveId, List<IEadEntry> nodes) {
+        synchronized (ID_ASSIGNMENT_LOCK) {
+            writeNodes(archiveId, nodes);
+        }
+    }
+
+    private void writeNodes(Integer archiveId, List<IEadEntry> nodes) {
         String insertSql =
                 "INSERT INTO archive_record_node (id, uuid, archive_record_group_id, hierarchy, order_number, node_type, sequence, processtitle, parent_id,label, data) VALUES ";
 

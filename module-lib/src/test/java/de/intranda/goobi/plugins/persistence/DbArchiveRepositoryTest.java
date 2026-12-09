@@ -1,6 +1,7 @@
 package de.intranda.goobi.plugins.persistence;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,17 @@ import org.junit.Test;
 import de.intranda.goobi.plugins.model.EadEntry;
 
 public class DbArchiveRepositoryTest {
+
+    /**
+     * new ids are read as max(id)+1, so the lock around that has to be shared by all instances of the repository, not only by one instance
+     */
+    @Test
+    public void testLockForNewIdsIsSharedByAllInstances() throws Exception {
+        java.lang.reflect.Field lock = DbArchiveRepository.class.getDeclaredField("ID_ASSIGNMENT_LOCK");
+
+        assertTrue(java.lang.reflect.Modifier.isStatic(lock.getModifiers()));
+        assertTrue(java.lang.reflect.Modifier.isFinal(lock.getModifiers()));
+    }
 
     /**
      * every node contributes two placeholders to the statement, so every node has to contribute two parameters as well. Passing only the values of
