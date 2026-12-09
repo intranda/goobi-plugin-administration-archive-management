@@ -152,15 +152,20 @@ public class StructureService implements Serializable {
     }
 
     /**
-     * Insert a copy of a node, with its children, as last sibling of the node and store it.
+     * Insert a copy of a node, with its children, as last sibling of the node and store it. The order numbers of the siblings are made gapless, so
+     * siblings whose stored position changed because of that are written too.
      *
      * @param copy the already created copy, not attached to a parent yet
      */
     public void addCopyAsLastSibling(Integer containerId, IEadEntry original, IEadEntry copy) {
         IEadEntry parent = original.getParentNode();
+        Snapshot before = Snapshot.of(parent.getAllNodes());
+
         parent.addSubEntry(copy);
         parent.reOrderElements();
+
         addNodes(containerId, Collections.singletonList(copy));
+        persistChanges(containerId, before, Collections.emptySet());
     }
 
     private boolean swapWithSibling(Integer containerId, IEadEntry node, int direction) {

@@ -261,6 +261,8 @@ public class ArchiveManagementAdministrationPluginTest {
         EasyMock.expect(parentNode.getSubEntryList()).andReturn(Collections.singletonList(selectedEntry)).anyTimes();
         EasyMock.expect(parentNode.getParentNode()).andReturn(null).anyTimes();
         EasyMock.expect(parentNode.isMetadataLoaded()).andReturn(true).anyTimes();
+        // the positions of the siblings are compared before and after the copy was inserted
+        EasyMock.expect(parentNode.getAllNodes()).andReturn(Collections.emptyList()).anyTimes();
         parentNode.addSubEntry(copyNode);
         EasyMock.expectLastCall().once();
         // the copy gets its order number by renumbering the children of the parent, without leaving a gap

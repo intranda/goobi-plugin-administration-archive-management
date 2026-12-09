@@ -91,6 +91,12 @@ public class StructureServiceTest {
         return set;
     }
 
+    private static Set<IEadEntry> identitySet(List<IEadEntry> nodes) {
+        Set<IEadEntry> set = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        set.addAll(nodes);
+        return set;
+    }
+
     private static Set<IEadEntry> setOf(IEadEntry... entries) {
         Set<IEadEntry> set = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         set.addAll(List.of(entries));
@@ -242,6 +248,23 @@ public class StructureServiceTest {
         assertEquals(Integer.valueOf(3), copy.getOrderNumber());
         assertEquals(List.of("saveNodes"), calls);
         assertEquals(setOf(copy, copyChild), lastWritten());
+    }
+
+    @Test
+    public void testAddCopyAsLastSiblingWritesSiblingsThatMovedBecauseOfAGap() {
+        // data written by older versions can have gaps in the order numbers
+        c.setOrderNumber(5);
+        c.updateHierarchy();
+        IEadEntry copy = new EadEntry(0, 1);
+        copy.setId("copy");
+
+        service.addCopyAsLastSibling(CONTAINER, b, copy);
+
+        assertEquals(Integer.valueOf(2), c.getOrderNumber());
+        assertEquals(Integer.valueOf(3), copy.getOrderNumber());
+        assertEquals(List.of("saveNodes", "updateStructure"), calls);
+        // c and its children changed their stored position, the copy is stored by the first call
+        assertEquals(setOf(c, c1, c2), identitySet(written.get(1)));
     }
 
     @Test
