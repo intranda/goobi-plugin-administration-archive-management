@@ -52,7 +52,7 @@
                         target="#{AdministrationForm.administrationPlugin.displayVocabularyModal}" />
                     <f:ajax
                         execute="@this"
-                        render="vocabularyModalContent" />
+                        render="@root:@id(vocabularyModalContent)" />
                 </h:commandLink>
             </div>
             <div class="form-input #{inputClass}">

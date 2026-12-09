@@ -412,16 +412,14 @@
                                         <h:commandLink
                                             styleClass="btn btn-icon btn-neutral-600"
                                             onclick="document.getElementById('createNodesModal').showModal();"
+                                            action="#{archivePlugin.resetCreateNodesInput}"
                                             disabled="#{archivePlugin.selectedEntry == null}"
                                             title="#{msgs.plugin_administration_archive_addMultipleNodes}"
                                             pt:data-bs-toggle="tooltip">
                                             <util:icon icon="copy-plus" styleClass="icon--lg" />
-                                            <f:setPropertyActionListener
-                                                target="#{archivePlugin.displayCreateNodesModal}"
-                                                value="true" />
                                             <f:ajax
                                                 execute="@this"
-                                                render="hierarchy:hierarchy createNodesModalContent"
+                                                render="hierarchy:hierarchy @root:@id(createNodesModalContent)"
                                                 onevent="(data) => {scrollToCurrentNode(data);}" />
                                         </h:commandLink>
                                         <h:commandLink

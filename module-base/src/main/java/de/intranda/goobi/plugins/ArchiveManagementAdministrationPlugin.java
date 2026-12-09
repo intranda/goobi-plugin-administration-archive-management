@@ -196,10 +196,6 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
 
     @Getter
     @Setter
-    private boolean displayCreateNodesModal = false;
-
-    @Getter
-    @Setter
     private boolean displayVocabularyModal = false;
 
     @Getter
@@ -1480,12 +1476,21 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         return metadataToAdd;
     }
 
+    /**
+     * Clear the input of the dialog to create several nodes, so that it starts empty every time it is opened.
+     */
+    public void resetCreateNodesInput() {
+        numberOfNodes = null;
+        nodeType = null;
+        metadataToAdd = null;
+    }
+
     public void addMetadataRow() {
-        metadataToAdd.add(new DuplicationParameter(""));
+        getMetadataToAdd().add(new DuplicationParameter(""));
     }
 
     public void removeMetadataRow(IParameter row) {
-        metadataToAdd.remove(row);
+        getMetadataToAdd().remove(row);
     }
 
     public void addNodes() {

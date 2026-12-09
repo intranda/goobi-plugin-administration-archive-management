@@ -41,7 +41,7 @@
                 <util:icon icon="search" />
                 <f:ajax
                     execute="@this"
-                    render="linkNodeModalContent" />
+                    render="@root:@id(linkNodeModalContent)" />
                 <f:setPropertyActionListener
                     value="#{field}"
                     target="#{AdministrationForm.administrationPlugin.fieldToLink}" />

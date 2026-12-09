@@ -192,6 +192,21 @@ public class ArchiveManagementAdministrationPluginInMemoryTest {
     }
 
     @Test
+    public void testDialogToCreateNodesStartsEmptyAgain() {
+        ArchiveManagementAdministrationPlugin plugin = pluginWithImportedSample();
+        plugin.setNumberOfNodes("5");
+        plugin.setNodeType("folder");
+        plugin.addMetadataRow();
+        assertEquals(4, plugin.getMetadataToAdd().size());
+
+        plugin.resetCreateNodesInput();
+
+        assertEquals(null, plugin.getNumberOfNodes());
+        assertEquals(null, plugin.getNodeType());
+        assertEquals(3, plugin.getMetadataToAdd().size());
+    }
+
+    @Test
     public void testAreasConfiguredInShowGroupAreOpenedWhenAnArchiveIsLoaded() {
         ArchiveManagementAdministrationPlugin plugin = pluginWithImportedSample();
 
