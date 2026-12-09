@@ -41,13 +41,7 @@ public class NodeMetadataLoader {
         if (entry.getDatabaseId() != null) {
             Map<String, IMetadataField> previousFieldsByName = collectFieldsByName(entry);
 
-            entry.getIdentityStatementAreaList().clear();
-            entry.getContextAreaList().clear();
-            entry.getContentAndStructureAreaAreaList().clear();
-            entry.getAccessAndUseAreaList().clear();
-            entry.getAlliedMaterialsAreaList().clear();
-            entry.getNotesAreaList().clear();
-            entry.getDescriptionControlAreaList().clear();
+            NodeInitializer.clearNode(entry);
 
             Map<String, List<IValue>> metadata = repository.loadMetadata(entry.getDatabaseId());
 
@@ -105,13 +99,7 @@ public class NodeMetadataLoader {
 
         for (IEadEntry entry : allNodes) {
             Map<String, List<IValue>> metadata = NodeDataParser.parse(entry.getData());
-            entry.getIdentityStatementAreaList().clear();
-            entry.getContextAreaList().clear();
-            entry.getContentAndStructureAreaAreaList().clear();
-            entry.getAccessAndUseAreaList().clear();
-            entry.getAlliedMaterialsAreaList().clear();
-            entry.getNotesAreaList().clear();
-            entry.getDescriptionControlAreaList().clear();
+            NodeInitializer.clearNode(entry);
             for (IMetadataField emf : config().getConfiguredFields()) {
                 List<IValue> values = metadata.get(emf.getName());
                 if (emf.isGroup()) {

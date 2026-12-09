@@ -191,13 +191,7 @@ public class EadImporter {
             // save current node
             nodeSaveService.save(recordGroupId, entry);
             // clear saved metadata to reduce memory usage
-            entry.getIdentityStatementAreaList().clear();
-            entry.getContextAreaList().clear();
-            entry.getContentAndStructureAreaAreaList().clear();
-            entry.getAccessAndUseAreaList().clear();
-            entry.getAlliedMaterialsAreaList().clear();
-            entry.getNotesAreaList().clear();
-            entry.getDescriptionControlAreaList().clear();
+            NodeInitializer.clearNode(entry);
         }
 
         if (clist == null) {

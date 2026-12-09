@@ -144,41 +144,14 @@ public class ProcessLinkService {
                 return node;
             }
         } else {
-            for (IMetadataField field : node.getIdentityStatementAreaList()) {
-
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-
-            for (IMetadataField field : node.getContextAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getContentAndStructureAreaAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getAccessAndUseAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getAlliedMaterialsAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getNotesAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
-                }
-            }
-            for (IMetadataField field : node.getDescriptionControlAreaList()) {
-                if (findMatchingNode(strNodeId, field)) {
-                    return node;
+            List<List<IMetadataField>> areas = List.of(node.getIdentityStatementAreaList(), node.getContextAreaList(),
+                    node.getContentAndStructureAreaAreaList(), node.getAccessAndUseAreaList(), node.getAlliedMaterialsAreaList(),
+                    node.getNotesAreaList(), node.getDescriptionControlAreaList());
+            for (List<IMetadataField> area : areas) {
+                for (IMetadataField field : area) {
+                    if (findMatchingNode(strNodeId, field)) {
+                        return node;
+                    }
                 }
             }
         }

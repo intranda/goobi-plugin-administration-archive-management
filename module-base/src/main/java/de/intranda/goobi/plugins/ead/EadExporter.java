@@ -69,13 +69,7 @@ public class EadExporter {
         boolean isMainElement = false;
 
         Map<String, List<IValue>> metadata = NodeDataParser.parse(node.getData());
-        node.getIdentityStatementAreaList().clear();
-        node.getContextAreaList().clear();
-        node.getContentAndStructureAreaAreaList().clear();
-        node.getAccessAndUseAreaList().clear();
-        node.getAlliedMaterialsAreaList().clear();
-        node.getNotesAreaList().clear();
-        node.getDescriptionControlAreaList().clear();
+        NodeInitializer.clearNode(node);
 
         for (IMetadataField emf : config().getConfiguredFields()) {
             List<IValue> values = metadata.get(emf.getName());
@@ -117,13 +111,7 @@ public class EadExporter {
             createEadElement(currentElement, isMainElement, emf, xmlRootElement);
         }
 
-        node.getIdentityStatementAreaList().clear();
-        node.getContextAreaList().clear();
-        node.getContentAndStructureAreaAreaList().clear();
-        node.getAccessAndUseAreaList().clear();
-        node.getAlliedMaterialsAreaList().clear();
-        node.getNotesAreaList().clear();
-        node.getDescriptionControlAreaList().clear();
+        NodeInitializer.clearNode(node);
 
         Element dsc = null;
         if (isMainElement) {

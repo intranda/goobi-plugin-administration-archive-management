@@ -415,46 +415,18 @@ public class EadEntry implements IEadEntry {
         // create new id
         other.setId("id_" + UUID.randomUUID());
 
-        // copy all metadata
-        for (IMetadataField field : identityStatementAreaList) {
-            IMetadataField otherField = copyIdentityStatementField(configuration, other, field);
-            other.getIdentityStatementAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : contextAreaList) {
-            IMetadataField otherField = copyContextField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getContextAreaList().add(otherField);
-        }
-        for (IMetadataField field : contentAndStructureAreaAreaList) {
-            IMetadataField otherField = copyContentField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getContentAndStructureAreaAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : accessAndUseAreaList) {
-            IMetadataField otherField = copyAccessField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getAccessAndUseAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : alliedMaterialsAreaList) {
-            IMetadataField otherField = copyAlliedMaterialsField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getAlliedMaterialsAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : notesAreaList) {
-            IMetadataField otherField = copyNotesField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getNotesAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : descriptionControlAreaList) {
-            IMetadataField otherField = copyDescriptionField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getDescriptionControlAreaList().add(otherField);
-        }
+        // copy all metadata, the configuration decides which fields are copied and with which prefix and suffix
+        copyArea(identityStatementAreaList, other.getIdentityStatementAreaList(), other,
+                configuration == null ? null : configuration.getIdentityStatementArea());
+        copyArea(contextAreaList, other.getContextAreaList(), other, configuration == null ? null : configuration.getContextArea());
+        copyArea(contentAndStructureAreaAreaList, other.getContentAndStructureAreaAreaList(), other,
+                configuration == null ? null : configuration.getContentArea());
+        copyArea(accessAndUseAreaList, other.getAccessAndUseAreaList(), other, configuration == null ? null : configuration.getAccessArea());
+        copyArea(alliedMaterialsAreaList, other.getAlliedMaterialsAreaList(), other,
+                configuration == null ? null : configuration.getAlliedMaterialsArea());
+        copyArea(notesAreaList, other.getNotesAreaList(), other, configuration == null ? null : configuration.getNotesArea());
+        copyArea(descriptionControlAreaList, other.getDescriptionControlAreaList(), other,
+                configuration == null ? null : configuration.getDescriptionArea());
 
         // copy all children
         for (IEadEntry child : subEntryList) {
@@ -485,130 +457,33 @@ public class EadEntry implements IEadEntry {
         return other;
     }
 
-    private IMetadataField copyIdentityStatementField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getIdentityStatementArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
+    /**
+     * Copy the fields of one area to another node.
+     *
+     * @param source the fields to copy
+     * @param target the list of the new node the copies are added to
+     * @param owner the new node
+     * @param parameters the settings of the fields of this area, null if there is no configuration: a field without a setting is copied
+     *            without prefix and suffix and without its value
+     */
+    private void copyArea(List<IMetadataField> source, List<IMetadataField> target, IEadEntry owner, List<IParameter> parameters) {
+        for (IMetadataField field : source) {
+            String prefix = "";
+            String suffix = "";
+            boolean copyField = false;
+            if (parameters != null) {
+                for (IParameter param : parameters) {
+                    if (param.getFieldName().equals(field.getName())) {
+                        prefix = param.getPrefix();
+                        suffix = param.getSuffix();
+                        copyField = param.isSelected();
+                    }
                 }
             }
+            IMetadataField otherField = field.copy(prefix, suffix, copyField);
+            otherField.setEadEntry(owner);
+            target.add(otherField);
         }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyContextField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getContextArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyContentField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getContentArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyAccessField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getAccessArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyAlliedMaterialsField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getAlliedMaterialsArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyNotesField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getNotesArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyDescriptionField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getDescriptionArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
     }
 
     // overwrite compare method to sort child list by its order number
