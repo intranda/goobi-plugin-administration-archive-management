@@ -14,7 +14,6 @@ import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.configuration.HierarchicalConfiguration;
 import org.apache.commons.configuration.XMLConfiguration;
 import org.apache.commons.configuration.reloading.FileChangedReloadingStrategy;
-import org.apache.commons.configuration.tree.xpath.XPathExpressionEngine;
 import org.goobi.interfaces.IArchiveManagementAdministrationPlugin;
 import org.goobi.production.enums.PluginType;
 import org.goobi.production.flow.jobs.AbstractGoobiJob;
@@ -25,6 +24,7 @@ import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
 
 import de.sub.goobi.config.ConfigurationHelper;
+import de.sub.goobi.config.SafeXPathExpressionEngine;
 import de.sub.goobi.helper.StorageProvider;
 import lombok.extern.log4j.Log4j2;
 
@@ -111,7 +111,7 @@ public class ExportEadFileJob extends AbstractGoobiJob {
                     ConfigurationHelper.getInstance().getConfigurationFolder() + "plugin_intranda_administration_archive_management.xml");
             xmlConfig.setListDelimiter('&');
             xmlConfig.setReloadingStrategy(new FileChangedReloadingStrategy());
-            xmlConfig.setExpressionEngine(new XPathExpressionEngine());
+            xmlConfig.setExpressionEngine(new SafeXPathExpressionEngine());
 
             exportConfiguration = new HashMap<>();
 

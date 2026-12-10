@@ -7,7 +7,6 @@ import java.util.List;
 import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.configuration.XMLConfiguration;
 import org.apache.commons.configuration.reloading.FileChangedReloadingStrategy;
-import org.apache.commons.configuration.tree.xpath.XPathExpressionEngine;
 import org.apache.commons.lang3.StringUtils;
 import org.goobi.interfaces.IArchiveManagementAdministrationPlugin;
 import org.goobi.interfaces.IEadEntry;
@@ -20,6 +19,7 @@ import de.intranda.goobi.plugins.model.RecordGroup;
 import de.intranda.goobi.plugins.persistence.ArchiveManagementManager;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
 import de.sub.goobi.config.ConfigurationHelper;
+import de.sub.goobi.config.SafeXPathExpressionEngine;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2
@@ -83,7 +83,7 @@ public class UpdateProcessJob extends AbstractGoobiJob {
                     ConfigurationHelper.getInstance().getConfigurationFolder() + "plugin_intranda_administration_archive_management.xml");
             xmlConfig.setListDelimiter('&');
             xmlConfig.setReloadingStrategy(new FileChangedReloadingStrategy());
-            xmlConfig.setExpressionEngine(new XPathExpressionEngine());
+            xmlConfig.setExpressionEngine(new SafeXPathExpressionEngine());
 
             databasesToUpdate = new ArrayList<>();
             databasesToUpdate = Arrays.asList(xmlConfig.getStringArray("/updateProcessMetadataJob/file"));
