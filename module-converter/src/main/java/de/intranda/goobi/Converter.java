@@ -12,7 +12,6 @@ import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.configuration.HierarchicalConfiguration;
 import org.apache.commons.configuration.XMLConfiguration;
 import org.apache.commons.configuration.reloading.FileChangedReloadingStrategy;
-import org.apache.commons.configuration.tree.xpath.XPathExpressionEngine;
 import org.apache.commons.lang3.StringUtils;
 import org.goobi.interfaces.IMetadataField;
 import org.jdom2.Document;
@@ -22,6 +21,7 @@ import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
 
 import de.intranda.goobi.plugins.ArchiveManagementAdministrationPlugin;
+import de.sub.goobi.config.SafeXPathExpressionEngine;
 import de.sub.goobi.helper.XmlTools;
 import lombok.extern.log4j.Log4j2;
 
@@ -49,13 +49,13 @@ public class Converter {
         XMLConfiguration oldConfigurationFile = new XMLConfiguration(oldConfiguration);
         oldConfigurationFile.setListDelimiter('&');
         oldConfigurationFile.setReloadingStrategy(new FileChangedReloadingStrategy());
-        oldConfigurationFile.setExpressionEngine(new XPathExpressionEngine());
+        oldConfigurationFile.setExpressionEngine(new SafeXPathExpressionEngine());
         plugin.getConfig().setXmlConfig(oldConfigurationFile);
         plugin.getConfig().readConfiguration("");
 
         // load mapping file
         XMLConfiguration config = new XMLConfiguration(mappingFile);
-        config.setExpressionEngine(new XPathExpressionEngine());
+        config.setExpressionEngine(new SafeXPathExpressionEngine());
 
         Map<String, String> xpathMap = new HashMap<>();
         for (HierarchicalConfiguration hc : config.configurationsAt("/field")) {
