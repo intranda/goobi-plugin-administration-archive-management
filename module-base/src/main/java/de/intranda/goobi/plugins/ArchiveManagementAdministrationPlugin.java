@@ -331,9 +331,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     /**
      * Get the database names without file names from the basex databases
      *
-     * @return
+     * @return the names of all archives
      */
-
     public List<String> getPossibleDatabaseNames() {
         List<String> databases = new ArrayList<>();
         List<IRecordGroup> allRecordGroups = getRecordGroups();
@@ -556,9 +555,8 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
     /**
      * Get the hierarchical tree as a flat list
      *
-     * @return
+     * @return all nodes of the tree, null if no archive is open
      */
-
     public List<IEadEntry> getFlatEntryList() {
         if (flatEntryList == null && rootElement != null) {
             flatEntryList = new LinkedList<>();
@@ -588,11 +586,10 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         if (updatedEntry == null) {
             return;
         }
-        entry = updatedEntry;
-        entry.setSelected(true);
+        updatedEntry.setSelected(true);
 
         // check if entry or any of its children is locked by another person
-        List<IEadEntry> entriesToLock = entry.getAllNodes();
+        List<IEadEntry> entriesToLock = updatedEntry.getAllNodes();
         for (IEadEntry e : entriesToLock) {
             if (LockingBean.isLockedByAnotherUser(e.getId(), username)) {
                 Helper.setFehlerMeldung("plugin_administration_archive_nodeInUse");
@@ -601,13 +598,12 @@ public class ArchiveManagementAdministrationPlugin implements IArchiveManagement
         }
 
         // lock new node, if no-one is working on it or its children
+        // locking cannot fail here, as no node is locked by another user
         for (IEadEntry e : entriesToLock) {
-            if (!LockingBean.lockObject(e.getId(), username)) {
-                // this error cannot not occur
-            }
+            LockingBean.lockObject(e.getId(), username);
         }
 
-        this.selectedEntry = entry;
+        this.selectedEntry = updatedEntry;
     }
 
     private IEadEntry updateNode(IEadEntry entry) {

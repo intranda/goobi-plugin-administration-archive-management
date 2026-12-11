@@ -73,6 +73,7 @@ public class ProcessCreationService {
      *
      * @param allProjects true to list the templates of all projects, false to list only those of the projects the user belongs to
      * @param userId id of the user
+     * @return the usable process templates
      */
     public List<IProcessTemplate> findProcessTemplates(boolean allProjects, int userId) {
         List<IProcessTemplate> templates = new ArrayList<>();
@@ -101,6 +102,7 @@ public class ProcessCreationService {
      * Find the projects the user belongs to, as pairs of project id and title.
      *
      * @param userId id of the user
+     * @return pairs of project id and title
      */
     public List<StringPair> findProjects(int userId) {
         List<StringPair> projects = new ArrayList<>();

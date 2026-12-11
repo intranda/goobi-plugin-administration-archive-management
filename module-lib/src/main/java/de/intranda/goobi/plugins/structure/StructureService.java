@@ -30,6 +30,9 @@ public class StructureService implements Serializable {
 
     /**
      * Store a node that was created and attached to its parent in memory but not saved yet.
+     *
+     * @param containerId id of the archive the node belongs to
+     * @param node the new node
      */
     public void addNode(Integer containerId, IEadEntry node) {
         repository.saveNode(containerId, node);
@@ -39,6 +42,7 @@ public class StructureService implements Serializable {
      * Store new nodes with their children that were attached to their parents in memory, in a single batch.
      *
      * @param nodes the new nodes, each one is saved together with all of its children
+     * @param containerId id of the archive the node belongs to
      */
     public void addNodes(Integer containerId, List<IEadEntry> nodes) {
         List<IEadEntry> toSave = new ArrayList<>();
@@ -56,6 +60,8 @@ public class StructureService implements Serializable {
     /**
      * Remove a node with all of its children. The root node cannot be deleted.
      *
+     * @param containerId id of the archive the node belongs to
+     * @param node the node to delete
      * @return the parent of the deleted node, null if nothing was deleted
      */
     public IEadEntry deleteNode(Integer containerId, IEadEntry node) {
@@ -78,6 +84,9 @@ public class StructureService implements Serializable {
     /**
      * Move a node as last child below the destination.
      *
+     * @param containerId id of the archive the node belongs to
+     * @param node the node to move
+     * @param destination the new parent
      * @return true if the node was moved
      */
     public boolean moveNode(Integer containerId, IEadEntry node, IEadEntry destination) {
@@ -96,6 +105,8 @@ public class StructureService implements Serializable {
     /**
      * Move a node one position up among its siblings.
      *
+     * @param containerId id of the archive the node belongs to
+     * @param node the node to move
      * @return true if the node was moved
      */
     public boolean moveUp(Integer containerId, IEadEntry node) {
@@ -105,6 +116,8 @@ public class StructureService implements Serializable {
     /**
      * Move a node one position down among its siblings.
      *
+     * @param containerId id of the archive the node belongs to
+     * @param node the node to move
      * @return true if the node was moved
      */
     public boolean moveDown(Integer containerId, IEadEntry node) {
@@ -114,6 +127,8 @@ public class StructureService implements Serializable {
     /**
      * Make a node the last child of its previous sibling.
      *
+     * @param containerId id of the archive the node belongs to
+     * @param node the node to move
      * @return true if the node was moved
      */
     public boolean moveHierarchyDown(Integer containerId, IEadEntry node) {
@@ -128,6 +143,8 @@ public class StructureService implements Serializable {
     /**
      * Make a node a sibling of its parent, placed directly after it. Nodes directly below the root cannot be moved up.
      *
+     * @param containerId id of the archive the node belongs to
+     * @param node the node to move
      * @return true if the node was moved
      */
     public boolean moveHierarchyUp(Integer containerId, IEadEntry node) {
@@ -156,6 +173,8 @@ public class StructureService implements Serializable {
      * siblings whose stored position changed because of that are written too.
      *
      * @param copy the already created copy, not attached to a parent yet
+     * @param containerId id of the archive the node belongs to
+     * @param original the copied node
      */
     public void addCopyAsLastSibling(Integer containerId, IEadEntry original, IEadEntry copy) {
         IEadEntry parent = original.getParentNode();

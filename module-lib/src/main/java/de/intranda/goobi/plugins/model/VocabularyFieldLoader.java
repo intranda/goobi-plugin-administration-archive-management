@@ -10,6 +10,8 @@ public interface VocabularyFieldLoader {
     /**
      * Load the values of the vocabulary configured for the field and set them as the select items of the field. If the vocabulary cannot be used, the
      * vocabulary of the field is removed.
+     *
+     * @param field the field to fill
      */
     void load(IMetadataField field);
 }

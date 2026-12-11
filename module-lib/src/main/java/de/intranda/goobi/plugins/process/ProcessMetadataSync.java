@@ -28,6 +28,8 @@ public class ProcessMetadataSync implements Serializable {
     /**
      * Copy the metadata of the node into its process. If the process contains sub elements of child nodes, their metadata is copied as well. Nothing
      * happens if the node is not linked to a process. If the linked process does not exist anymore, the link is removed from the node.
+     *
+     * @param node the node linked to the process
      */
     public void updateProcessWithNodeMetadata(IEadEntry node) {
         Process process = loadProcess(node);
@@ -48,6 +50,8 @@ public class ProcessMetadataSync implements Serializable {
      * Import the metadata of the process into the node. If the process contains sub elements of child nodes, their metadata is imported into the
      * child nodes as well. Nothing happens if the node is not linked to a process. If the linked process does not exist anymore, the link is removed
      * from the node.
+     *
+     * @param node the node linked to the process
      */
     public void updateNodeWithProcessMetadata(IEadEntry node) {
         Process process = loadProcess(node);
@@ -66,6 +70,8 @@ public class ProcessMetadataSync implements Serializable {
     /**
      * Create the file format for a new process of the node, based on the ruleset and project of the process template.
      *
+     * @param node the node to create the process for
+     * @param processTemplate the process template
      * @return the filled file format
      */
     public Fileformat createFileformat(IEadEntry node, Process processTemplate) {

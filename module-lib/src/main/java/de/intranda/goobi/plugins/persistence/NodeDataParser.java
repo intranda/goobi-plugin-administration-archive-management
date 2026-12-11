@@ -24,20 +24,21 @@ public final class NodeDataParser {
     }
 
     // $1 = metadata name, $2=authority type, $3 = authority value, $4 = metadata value
-    private static final Pattern metadataPattern = Pattern.compile("<([^<\\/ ]+?)(?: source=\'(.*)\' value=\'(.+?)\')?>([^<]+)<\\/[^<]+?>");
+    private static final Pattern METADATA_PATTERN = Pattern.compile("<([^<\\/ ]+?)(?: source=\'(.*)\' value=\'(.+?)\')?>([^<]+)<\\/[^<]+?>");
 
     // $1 = group name
-    private static final Pattern groupPattern = Pattern.compile("<group name=\'(.*?)\'>[\\w\\W]*?<\\/group>"); //NOSONAR \w\W is needed because '.' does not include newline
+    // \w\W is needed because '.' does not include newline
+    private static final Pattern GROUP_PATTERN = Pattern.compile("<group name=\'(.*?)\'>[\\w\\W]*?<\\/group>"); //NOSONAR
 
     // $1 = metadata name, $2=authority type, $3 = authority value, $4 = metadata value
-    private static final Pattern subfieldPattern = Pattern.compile("<field name=\'(.*?)\'(?: source=\'(.*)\' value=\'(.+?)\')?>([^<]*)<\\/field>");
+    private static final Pattern SUBFIELD_PATTERN = Pattern.compile("<field name=\'(.*?)\'(?: source=\'(.*)\' value=\'(.+?)\')?>([^<]*)<\\/field>");
 
     // $1 = metadata name, $2= firstname, $3=lastname, $4=authority type, $5 = authority value
-    private static final Pattern personPattern =
+    private static final Pattern PERSON_PATTERN =
             Pattern.compile("<person name=\'(.*?)\' firstname=\'(.*?)\' lastname=\'(.*?)\'(?: source=\'(.*?)\' value=\'(.+?)\')? \\/>");
 
     // $1=metadata name, $2=main value, $3=sub value, $4=number, order $5=authority type, $6=authority value
-    private static final Pattern corporatePattern =
+    private static final Pattern CORPORATE_PATTERN =
             Pattern.compile(
                     "<corporate name=\'(.*?)\' mainvalue=\'(.*?)\' subvalue=\'(.*?)\' number=\'(.*?)\'(?: source=\'(.+?)\' value=\'(.+?)\')? \\/>");
 
@@ -50,8 +51,8 @@ public final class NodeDataParser {
     public static Map<String, List<IValue>> parse(String data) {
         Map<String, List<IValue>> metadataMap = new HashMap<>();
         if (StringUtils.isNotBlank(data)) {
-            data = data.replace("<xml>", "").replace("</xml>", "");
-            for (Matcher m = metadataPattern.matcher(data); m.find();) {
+            String xml = data.replace("<xml>", "").replace("</xml>", "");
+            for (Matcher m = METADATA_PATTERN.matcher(xml); m.find();) {
                 MatchResult mr = m.toMatchResult();
                 String metadata = mr.group(1);
                 String authorityType = mr.group(2);
@@ -64,7 +65,7 @@ public final class NodeDataParser {
                 metadataMap.put(metadata, values);
             }
 
-            for (Matcher m = personPattern.matcher(data); m.find();) {
+            for (Matcher m = PERSON_PATTERN.matcher(xml); m.find();) {
                 MatchResult mr = m.toMatchResult();
                 String metadata = mr.group(1);
                 String firstname = mr.group(2);
@@ -77,7 +78,7 @@ public final class NodeDataParser {
                 metadataMap.put(metadata, values);
             }
 
-            for (Matcher m = corporatePattern.matcher(data); m.find();) {
+            for (Matcher m = CORPORATE_PATTERN.matcher(xml); m.find();) {
                 MatchResult mr = m.toMatchResult();
                 String metadata = mr.group(1);
                 String mainValue = mr.group(2);
@@ -94,7 +95,7 @@ public final class NodeDataParser {
                 metadataMap.put(metadata, values);
             }
 
-            for (Matcher m = groupPattern.matcher(data); m.find();) {
+            for (Matcher m = GROUP_PATTERN.matcher(xml); m.find();) {
 
                 MatchResult mr = m.toMatchResult();
                 String group = mr.group();
@@ -104,7 +105,7 @@ public final class NodeDataParser {
                 GroupValue gv = new GroupValue();
                 gv.setGroupName(groupName);
                 values.add(gv);
-                for (Matcher subFields = subfieldPattern.matcher(group); subFields.find();) {
+                for (Matcher subFields = SUBFIELD_PATTERN.matcher(group); subFields.find();) {
                     MatchResult sub = subFields.toMatchResult();
                     String metadata = sub.group(1);
                     String authorityType = sub.group(2);

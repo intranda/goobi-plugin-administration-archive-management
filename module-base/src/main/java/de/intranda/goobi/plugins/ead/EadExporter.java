@@ -47,6 +47,7 @@ public class EadExporter {
      *
      * @param root the root node
      * @param historyRecorder called for the root node to record the export in its history, null to skip it
+     * @return the ead document
      */
     public Document createDocument(IEadEntry root, Consumer<IEadEntry> historyRecorder) {
         Document document = new Document();

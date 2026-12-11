@@ -26,7 +26,10 @@ import de.sub.goobi.helper.XmlTools;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2
-public class Converter {
+public final class Converter {
+
+    private Converter() {
+    }
 
     public static void main(String[] args) throws ConfigurationException {
         // check input

@@ -44,6 +44,9 @@ public class NodeSaveService implements Serializable {
 
     /**
      * Store a node as it is.
+     *
+     * @param containerId id of the archive the node belongs to
+     * @param node the node to store
      */
     public void save(Integer containerId, IEadEntry node) {
         repository.saveNode(containerId, node);
@@ -51,6 +54,9 @@ public class NodeSaveService implements Serializable {
 
     /**
      * Store several nodes as they are, in a single batch.
+     *
+     * @param containerId id of the archive the node belongs to
+     * @param nodes the nodes to store
      */
     public void saveAll(Integer containerId, List<IEadEntry> nodes) {
         repository.saveNodes(containerId, nodes);
@@ -61,6 +67,8 @@ public class NodeSaveService implements Serializable {
      * the history of the node first.
      *
      * @param user name of the user that edited the node
+     * @param containerId id of the archive the node belongs to
+     * @param node the edited node
      */
     public void saveEdited(Integer containerId, IEadEntry node, String user) {
         String oldFingerprint = node.getFingerprint();
@@ -77,6 +85,8 @@ public class NodeSaveService implements Serializable {
      * Record a change in the history of the node and store it, regardless of whether the content changed.
      *
      * @param user name of the user that changed the node
+     * @param containerId id of the archive the node belongs to
+     * @param node the changed node
      */
     public void recordChangeAndSave(Integer containerId, IEadEntry node, String user) {
         recordChange(node, user);
@@ -85,6 +95,8 @@ public class NodeSaveService implements Serializable {
 
     /**
      * Store the process the node is linked to.
+     *
+     * @param node the node with the process link
      */
     public void saveProcessLink(IEadEntry node) {
         repository.updateProcessLink(node);

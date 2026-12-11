@@ -86,7 +86,8 @@ public class ArchiveManagementConfiguration {
 
     /**
      * read in all parameters from the configuration file
-     * 
+     *
+     * @param databaseName name of the archive whose configuration is read
      */
     public void readConfiguration(String databaseName) {
         log.debug("reading configuration");
@@ -275,6 +276,8 @@ public class ArchiveManagementConfiguration {
 
     /**
      * Load the selectable values of a field from its vocabulary.
+     *
+     * @param field the field to fill
      */
     public void loadVocabulary(IMetadataField field) {
         vocabularyLoader.load(field);

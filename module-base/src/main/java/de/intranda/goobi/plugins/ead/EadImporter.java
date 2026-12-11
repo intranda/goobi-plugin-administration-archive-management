@@ -33,7 +33,7 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class EadImporter {
 
-    private static final XPathFactory xFactory = XPathFactory.instance();
+    private static final XPathFactory X_FACTORY = XPathFactory.instance();
 
     private final ArchiveManagementConfiguration configuration;
 
@@ -93,7 +93,7 @@ public class EadImporter {
         for (IMetadataField emf : config().getConfiguredFields()) {
             if (emf.isGroup()) {
                 // find group root element
-                XPathExpression<Element> engine = xFactory.compile(emf.getXpath(), Filters.element(), null, namespaces.getXPathNamespaces());
+                XPathExpression<Element> engine = X_FACTORY.compile(emf.getXpath(), Filters.element(), null, namespaces.getXPathNamespaces());
                 List<IValue> groups = new ArrayList<>();
                 List<Element> values = engine.evaluate(element);
                 for (Element groupElement : values) {
@@ -214,7 +214,7 @@ public class EadImporter {
     private List<IValue> getValuesFromXml(Element element, IMetadataField emf) {
         List<IValue> valueList = new ArrayList<>();
         if ("text".equalsIgnoreCase(emf.getXpathType())) {
-            XPathExpression<Text> engine = xFactory.compile(emf.getXpath(), Filters.text(), null, namespaces.getXPathNamespaces());
+            XPathExpression<Text> engine = X_FACTORY.compile(emf.getXpath(), Filters.text(), null, namespaces.getXPathNamespaces());
             List<Text> values = engine.evaluate(element);
             if (emf.isRepeatable()) {
                 for (Text value : values) {
@@ -227,7 +227,7 @@ public class EadImporter {
                 valueList.add(new ExtendendValue(emf.getName(), stringValue, null, null));
             }
         } else if ("attribute".equalsIgnoreCase(emf.getXpathType())) {
-            XPathExpression<Attribute> engine = xFactory.compile(emf.getXpath(), Filters.attribute(), null, namespaces.getXPathNamespaces());
+            XPathExpression<Attribute> engine = X_FACTORY.compile(emf.getXpath(), Filters.attribute(), null, namespaces.getXPathNamespaces());
             List<Attribute> values = engine.evaluate(element);
 
             if (emf.isRepeatable()) {
@@ -241,7 +241,7 @@ public class EadImporter {
                 valueList.add(new ExtendendValue(emf.getName(), stringValue, null, null));
             }
         } else if ("person".equals(emf.getFieldType())) {
-            XPathExpression<Element> engine = xFactory.compile(emf.getXpath(), Filters.element(), null, namespaces.getXPathNamespaces());
+            XPathExpression<Element> engine = X_FACTORY.compile(emf.getXpath(), Filters.element(), null, namespaces.getXPathNamespaces());
             List<Element> values = engine.evaluate(element);
             if (emf.isRepeatable()) {
                 for (Element value : values) {
@@ -258,7 +258,7 @@ public class EadImporter {
                 }
             }
         } else if ("corporate".equals(emf.getFieldType())) {
-            XPathExpression<Element> engine = xFactory.compile(emf.getXpath(), Filters.element(), null, namespaces.getXPathNamespaces());
+            XPathExpression<Element> engine = X_FACTORY.compile(emf.getXpath(), Filters.element(), null, namespaces.getXPathNamespaces());
             List<Element> values = engine.evaluate(element);
             if (emf.isRepeatable()) {
                 for (Element value : values) {
@@ -275,7 +275,7 @@ public class EadImporter {
                 }
             }
         } else {
-            XPathExpression<Element> engine = xFactory.compile(emf.getXpath(), Filters.element(), null, namespaces.getXPathNamespaces());
+            XPathExpression<Element> engine = X_FACTORY.compile(emf.getXpath(), Filters.element(), null, namespaces.getXPathNamespaces());
             List<Element> values = engine.evaluate(element);
             if (emf.isRepeatable()) {
                 for (Element value : values) {
@@ -376,7 +376,7 @@ public class EadImporter {
 
         if ("text".equalsIgnoreCase(xpathType)) {
             XPathExpression<Text> engine =
-                    xFactory.compile(xpath, Filters.text(), null, namespaces.getXPathNamespaces());
+                    X_FACTORY.compile(xpath, Filters.text(), null, namespaces.getXPathNamespaces());
             List<Text> values = engine.evaluate(element);
             for (Text value : values) {
                 String stringValue = value.getValue();
@@ -384,14 +384,14 @@ public class EadImporter {
             }
         } else if ("attribute".equalsIgnoreCase(xpathType)) {
             XPathExpression<Attribute> engine =
-                    xFactory.compile(xpath, Filters.attribute(), null, namespaces.getXPathNamespaces());
+                    X_FACTORY.compile(xpath, Filters.attribute(), null, namespaces.getXPathNamespaces());
             List<Attribute> values = engine.evaluate(element);
             for (Attribute val : values) {
                 String stringValue = val.getValue();
                 answer.add(stringValue);
             }
         } else {
-            XPathExpression<Element> engine = xFactory.compile(xpath, Filters.element(), null, namespaces.getXPathNamespaces());
+            XPathExpression<Element> engine = X_FACTORY.compile(xpath, Filters.element(), null, namespaces.getXPathNamespaces());
             List<Element> values = engine.evaluate(element);
             for (Element val : values) {
                 String stringValue = val.getValue();

@@ -46,6 +46,7 @@ public class NodeFactory {
     /**
      * Create a new node as last child of the given parent node. The node gets the node type of its parent and the configured default title.
      *
+     * @param parentNode the parent of the new node
      * @return the new node, null if there is no parent
      */
     public IEadEntry createChild(IEadEntry parentNode) {

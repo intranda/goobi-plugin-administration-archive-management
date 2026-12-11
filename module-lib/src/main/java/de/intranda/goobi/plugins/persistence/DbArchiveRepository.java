@@ -146,7 +146,8 @@ public class DbArchiveRepository implements ArchiveRepository {
 
     private void writeNodes(Integer archiveId, List<IEadEntry> nodes) {
         String insertSql =
-                "INSERT INTO archive_record_node (id, uuid, archive_record_group_id, hierarchy, order_number, node_type, sequence, processtitle, parent_id,label, data) VALUES ";
+                "INSERT INTO archive_record_node (id, uuid, archive_record_group_id, hierarchy, order_number, node_type, sequence, processtitle, "
+                        + "parent_id,label, data) VALUES ";
 
         // get next free id
         String nextIdSql = "SELECT max(id) +1 from archive_record_node";
@@ -262,7 +263,8 @@ public class DbArchiveRepository implements ArchiveRepository {
                 StringBuilder sql = new StringBuilder(insertSql);
                 sql.append(values.toString());
                 sql.append(
-                        "ON DUPLICATE KEY UPDATE hierarchy = VALUES(hierarchy), order_number = VALUES(order_number), sequence = VALUES(sequence), parent_id = VALUES(parent_id)");
+                        "ON DUPLICATE KEY UPDATE hierarchy = VALUES(hierarchy), order_number = VALUES(order_number), sequence = VALUES(sequence), "
+                                + "parent_id = VALUES(parent_id)");
                 try (Connection connection = MySQLHelper.getInstance().getConnection()) {
                     QueryRunner run = new QueryRunner();
                     run.update(connection, sql.toString());
@@ -295,14 +297,14 @@ public class DbArchiveRepository implements ArchiveRepository {
             QueryRunner run = new QueryRunner();
             return run.query(connection,
                     "SELECT data FROM archive_record_node WHERE id = ?",
-                    resultSetMetadataHandler, id);
+                    RESULT_SET_METADATA_HANDLER, id);
 
         } catch (SQLException e) {
             throw new ArchiveStorageException("Failed to load metadata", e);
         }
     }
 
-    private static final ResultSetHandler<Map<String, List<IValue>>> resultSetMetadataHandler = new ResultSetHandler<>() {
+    private static final ResultSetHandler<Map<String, List<IValue>>> RESULT_SET_METADATA_HANDLER = new ResultSetHandler<>() {
 
         @Override
         public Map<String, List<IValue>> handle(ResultSet rs) throws SQLException {

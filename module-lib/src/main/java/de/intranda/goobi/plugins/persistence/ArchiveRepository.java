@@ -35,17 +35,22 @@ public interface ArchiveRepository extends Serializable {
     List<IRecordGroup> findAllContainers();
 
     /**
+     * @param title title of the container
      * @return the container with the given title or null if there is none
      */
     RecordGroup findContainerByTitle(String title);
 
     /**
      * Save the container. A new container gets its id assigned.
+     *
+     * @param container the container to save
      */
     void saveContainer(RecordGroup container);
 
     /**
      * Delete the container with the given title together with all of its nodes.
+     *
+     * @param title title of the container
      */
     void deleteContainer(String title);
 
@@ -63,37 +68,53 @@ public interface ArchiveRepository extends Serializable {
     /**
      * Load the metadata of a single node.
      *
+     * @param nodeId database id of the node
      * @return the values by metadata name, empty if the node does not exist or has none
      */
     Map<String, List<IValue>> loadMetadata(int nodeId);
 
     /**
      * Save a node with its metadata. A node without database id gets one assigned.
+     *
+     * @param containerId id of the archive the node belongs to
+     * @param node the node to save
      */
     void saveNode(Integer containerId, IEadEntry node);
 
     /**
      * Save several nodes with their metadata. Nodes without database id get one assigned.
+     *
+     * @param containerId id of the archive the node belongs to
+     * @param nodes the nodes to save
      */
     void saveNodes(Integer containerId, List<IEadEntry> nodes);
 
     /**
      * Save only the position of the nodes (parent, hierarchy, order, sequence), not their metadata.
+     *
+     * @param containerId id of the archive the node belongs to
+     * @param nodes the nodes to update
      */
     void updateStructure(Integer containerId, List<IEadEntry> nodes);
 
     /**
      * Save the process a node is linked to.
+     *
+     * @param node the node with the process link
      */
     void updateProcessLink(IEadEntry node);
 
     /**
      * Delete the given nodes. Nodes that were never saved are ignored.
+     *
+     * @param nodes the nodes to delete
      */
     void deleteNodes(List<IEadEntry> nodes);
 
     /**
      * Delete all nodes of a container but keep the container.
+     *
+     * @param containerId id of the container
      */
     void deleteAllNodes(Integer containerId);
 
@@ -113,6 +134,9 @@ public interface ArchiveRepository extends Serializable {
     /**
      * Read one metadata value of a node, addressed by the id stored with the node.
      *
+     * @param field name of the metadata field
+     * @param containerId id of the archive the node belongs to
+     * @param nodeUuid id stored with the node
      * @return the value or null if not found
      */
     String findMetadataValue(String field, Integer containerId, String nodeUuid);

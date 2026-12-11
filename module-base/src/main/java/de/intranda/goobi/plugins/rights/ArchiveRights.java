@@ -67,6 +67,9 @@ public final class ArchiveRights implements Serializable {
 
     /**
      * The rights of a user. The roles of a super admin are not looked at, they are read from the database.
+     *
+     * @param user the user
+     * @return the rights of the user
      */
     public static ArchiveRights of(User user) {
         if (user.isSuperAdmin()) {
@@ -77,6 +80,10 @@ public final class ArchiveRights implements Serializable {
 
     /**
      * The rights of a user with the given roles.
+     *
+     * @param superAdmin true if the user is a super admin
+     * @param roles the roles of the user
+     * @return the rights for the given roles
      */
     public static ArchiveRights of(boolean superAdmin, Collection<String> roles) {
         return new ArchiveRights(superAdmin, roles);
@@ -84,6 +91,8 @@ public final class ArchiveRights implements Serializable {
 
     /**
      * The rights if there is no user, for example for a request through the api: read access only and no right to access an inventory by itself.
+     *
+     * @return read only rights
      */
     public static ArchiveRights none() {
         return new ArchiveRights(false, Collections.emptyList());
@@ -119,6 +128,9 @@ public final class ArchiveRights implements Serializable {
 
     /**
      * Check if the user may open the inventory with the given title.
+     *
+     * @param title title of the inventory
+     * @return true if access is allowed
      */
     public boolean mayAccessInventory(String title) {
         return allowAllInventories || inventories.contains(title);

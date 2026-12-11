@@ -36,6 +36,8 @@ public class EadNamespaces {
 
     /**
      * Take over the namespaces that are declared on the root element of an ead file that is about to be parsed.
+     *
+     * @param eadElement root element of the ead file
      */
     public void initialize(Element eadElement) {
         xPathNamespaces = collectNamespaces(eadElement);
@@ -69,6 +71,8 @@ public class EadNamespaces {
 
     /**
      * namespaces to use when compiling the configured xpaths, initialized from the ead file in {@link #initialize(Element)}
+     *
+     * @return the namespaces, the configured read namespace if no file was read yet
      */
     public Namespace[] getXPathNamespaces() {
         if (xPathNamespaces == null) {
@@ -100,6 +104,10 @@ public class EadNamespaces {
     /**
      * Set an attribute that may be given as a prefixed name like xlink:href. Jdom does not allow a colon within an attribute name, so the prefix has
      * to be turned into a namespace.
+     *
+     * @param element element to set the attribute on
+     * @param name attribute name, optionally with a namespace prefix
+     * @param value attribute value
      */
     public void setXmlAttribute(Element element, String name, String value) {
         int colon = name.indexOf(':');
@@ -120,6 +128,10 @@ public class EadNamespaces {
 
     /**
      * Read an attribute that may be given as a prefixed name like xlink:href, used to check xpath conditions.
+     *
+     * @param element element to read the attribute from
+     * @param name attribute name, optionally with a namespace prefix
+     * @return the attribute value or null if the attribute is missing
      */
     public String getXmlAttributeValue(Element element, String name) {
         int colon = name.indexOf(':');

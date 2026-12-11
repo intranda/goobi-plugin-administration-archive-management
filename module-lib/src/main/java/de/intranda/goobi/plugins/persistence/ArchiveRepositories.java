@@ -29,6 +29,8 @@ public final class ArchiveRepositories {
 
     /**
      * Replace the repository, intended for tests. Null resets to the database implementation on the next call of {@link #getDefault()}.
+     *
+     * @param repository the repository to use, null to reset
      */
     public static synchronized void setDefault(ArchiveRepository repository) {
         defaultRepository = repository;

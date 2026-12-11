@@ -45,11 +45,16 @@ public interface IArchiveManagementAdministrationPlugin extends IAdministrationP
      *
      * Intended for mass imports: storing every single node causes one database round trip per node, and selecting a node stores the previously
      * selected one and walks the whole subtree to lock it.
+     *
+     * @param parentNode the parent of the new node
+     * @return the new node
      */
     public IEadEntry addNodeWithoutSaving(IEadEntry parentNode);
 
     /**
      * store the given nodes with as few database statements as possible
+     *
+     * @param nodes the nodes to store
      */
     public void saveNodes(List<IEadEntry> nodes);
 

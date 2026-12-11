@@ -635,10 +635,8 @@ public class EadEntry implements IEadEntry {
         if (value == null) {
             return "";
         }
-        if (value.endsWith("\\")) {
-            value = value + "\\";
-        }
-        return escapeForStorage(value.replace("&", "&amp;")
+        String escaped = value.endsWith("\\") ? value + "\\" : value;
+        return escapeForStorage(escaped.replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;"));
     }

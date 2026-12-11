@@ -104,6 +104,8 @@ public class ProcessLinkService {
      * For each node id in the list, find if there is a goobi process with that id as metadatum, and if so set the goobi id in the node.
      *
      * @param lstNodesWithoutIds
+     * @param root root node of the archive
+     * @param metadataLoader loads the metadata of a node before it is checked
      * @return A list of labels for any nodes which have been given a new goobi id
      */
     public List<String> assignProcessLinks(List<String> lstNodesWithoutIds, IEadEntry root, Consumer<IEadEntry> metadataLoader) {

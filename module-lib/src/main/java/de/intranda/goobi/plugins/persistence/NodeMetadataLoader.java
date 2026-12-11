@@ -35,6 +35,8 @@ public class NodeMetadataLoader {
     /**
      * Replace the metadata of a node with the stored one. The state of the validation of a field is kept. Nodes that were never saved are left as
      * they are.
+     *
+     * @param entry the node to load
      */
     public void load(IEadEntry entry) {
         // clear old, outdated metadata
@@ -68,6 +70,8 @@ public class NodeMetadataLoader {
      * Initialize the metadata of all ancestors of the given node, as fields configured with {@code inheritValueFromParent} take their value from the
      * closest ancestor holding a value. Nodes are created without their metadata, only the root node and the selected node are initialized when an
      * archive is opened.
+     *
+     * @param entry the node whose ancestors are loaded
      */
     public void loadAncestors(IEadEntry entry) {
         IEadEntry ancestor = entry.getParentNode();
@@ -81,6 +85,8 @@ public class NodeMetadataLoader {
 
     /**
      * Load the metadata of all child nodes stored as sub elements in the process of the given node.
+     *
+     * @param entry the node linked to the process
      */
     public void loadImportedChildren(IEadEntry entry) {
         for (IEadEntry child : entry.getChildrenForProcessCreation()) {
@@ -92,6 +98,8 @@ public class NodeMetadataLoader {
 
     /**
      * Initialize the metadata of a node and of all of its descendants from the data they carry, without asking the repository.
+     *
+     * @param root the first node to initialize
      */
     public void loadFromNodeData(IEadEntry root) {
         List<IEadEntry> allNodes = root.getAllNodes();
