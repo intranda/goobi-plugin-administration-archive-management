@@ -18,11 +18,14 @@ import org.goobi.model.PersonValue;
 import de.intranda.goobi.plugins.model.EadMetadataField;
 import de.intranda.goobi.plugins.model.FieldValue;
 
-public class NodeInitializer {
+public final class NodeInitializer {
 
-    public static IEadEntry initEadNodeWithMetadata(IEadEntry entry, List<IMetadataField> configuredFields) {
+    private NodeInitializer() {
+    }
+
+    public static IEadEntry initEadNodeWithMetadata(IEadEntry entry, List<IMetadataField> configuredFields, ArchiveRepository repository) {
         if (entry != null) {
-            Map<String, List<IValue>> metadata = ArchiveManagementManager.loadMetadataForNode(entry.getDatabaseId());
+            Map<String, List<IValue>> metadata = repository.loadMetadata(entry.getDatabaseId());
             for (IMetadataField emf : configuredFields) {
                 if (emf.isGroup()) {
                     List<IValue> groups = metadata.get(emf.getName());
@@ -85,6 +88,11 @@ public class NodeInitializer {
 
     /**
      * Add the metadata to the configured level
+     *
+     * @param entry the node to add the field to
+     * @param emf the configured field
+     * @param values the values of the field
+     * @return the field added to the node
      */
 
     public static IMetadataField addFieldToEntry(IEadEntry entry, IMetadataField emf, List<IValue> values) {

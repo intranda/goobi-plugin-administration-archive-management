@@ -4,75 +4,35 @@
 <html
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:ui="http://java.sun.com/jsf/facelets"
     xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:jsf="http://xmlns.jcp.org/jsf"
+    xmlns:archive="http://goobi.io/archive-management"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
     xmlns:util="http://goobi.io/util">
 <h:body>
     <ui:composition>
-        <div class="form-row">
-            <div class="form-label d-flex justify-content-between">
-                <intranda:formLabel
-                    labelFor="#{fieldid}"
-                    label="#{fieldname}" />
-                <h:commandLink
-                    rendered="#{vocabularyname != null and AdministrationForm.administrationPlugin.allowVocabularyEdition}"
-                    styleClass="btn"
-                    onclick="$('#vocabularyModal').modal('show');"
-                    action="#{AdministrationForm.administrationPlugin.initializeRecord}"
-                    title="#{msgs.plugin_administration_archive_addEntry}">
-                    <util:icon icon="circle-plus" styleClass="icon--b4" />
-                    <f:passThroughAttribute
-                        name="data-bs-toggle"
-                        value="tooltip" />
-                    <f:setPropertyActionListener
-                        value="#{fieldtype}"
-                        target="#{AdministrationForm.administrationPlugin.vocabularyField}" />
-                    <f:setPropertyActionListener
-                        value="true"
-                        target="#{AdministrationForm.administrationPlugin.displayVocabularyModal}" />
-                    <f:ajax
-                        execute="@this"
-                        render="vocabularyModalContent" />
-                </h:commandLink>
-            </div>
-            <div class="form-input">
-                <h:selectOneMenu
-                    id="#{fieldid}"
-                    styleClass="form-select #{item.valid ? '' : 'invalid'}"
-                    value="#{fieldvalue}"
-                    required="false"
-                    readonly="false">
-                    <f:selectItem
-                        itemValue=""
-                        itemLabel="#{msgs.bitteAuswaehlen}" />
-                    <f:selectItems value="#{selectItems}" var="item" itemLabel="#{msgs[item]}" itemValue="#{item}" />
-                    <f:ajax
-                        event="change"
-                        execute="@this"
-                        render=":nodeBox:#{ajaxid} :hierarchy:hierarchy"
-                        onevent="(data) => {scrollToCurrentNode(data);}" />
-                </h:selectOneMenu>
-                <h:message
-                    for="#{fieldid}"
-                    showDetail="true"
-                    styleClass="help-inline color-F" />
-                <h:outputText
-                    styleClass="help-inline color-F"
-                    rendered="#{!item.valid}"
-                    value="#{msgs[item.validationError]}" />
-            </div>
-            <h:commandLink
-                action="#{item.deleteValue(field)}"
-                styleClass="btn btn-blank font-light fs-500"
-                rendered="#{deletable}">
-                <util:icon icon="trash" />
-                <f:ajax
-                    execute="@this"
-                    render=":nodeBox:#{ajaxid} :hierarchy:hierarchy"
-                    onevent="(data) => {scrollToCurrentNode(data);}" />
-            </h:commandLink>
-        </div>
+        <archive:fieldRow
+            inputId="#{fieldid}"
+            label="#{fieldname}"
+            showDelete="#{deletable}"
+            showMessage="true"
+            vocabulary="#{vocabularyname}"
+            vocabularyField="#{fieldtype}">
+            <h:selectOneMenu
+                id="#{fieldid}"
+                styleClass="form-select #{item.valid ? '' : 'invalid'}"
+                value="#{fieldvalue}"
+                required="false"
+                readonly="false">
+                <f:selectItem
+                    itemValue=""
+                    itemLabel="#{msgs.bitteAuswaehlen}" />
+                <f:selectItems value="#{selectItems}" var="item" itemLabel="#{msgs[item]}" itemValue="#{item}" />
+                <archive:ajaxUpdate event="change" />
+            </h:selectOneMenu>
+        </archive:fieldRow>
     </ui:composition>
 </h:body>
 </html>

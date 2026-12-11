@@ -50,7 +50,8 @@ import org.powermock.modules.junit4.PowerMockRunner;
 import de.intranda.goobi.plugins.model.EadEntry;
 import de.intranda.goobi.plugins.model.EadMetadataField;
 import de.intranda.goobi.plugins.model.RecordGroup;
-import de.intranda.goobi.plugins.persistence.ArchiveManagementManager;
+import de.intranda.goobi.plugins.persistence.ArchiveRepository;
+import de.intranda.goobi.plugins.persistence.NodeDataParser;
 import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.helper.FacesContextHelper;
 import de.sub.goobi.helper.Helper;
@@ -70,9 +71,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
 
 @RunWith(PowerMockRunner.class)
-@PrepareForTest({ ConfigurationHelper.class, ArchiveManagementManager.class, VocabularyAPIManager.class, VocabularyAPI.class, ProcessManager.class,
-        Helper.class,
-        IEadEntry.class, INodeType.class })
+@PrepareForTest({ ConfigurationHelper.class, NodeDataParser.class, VocabularyAPIManager.class, VocabularyAPI.class, ProcessManager.class,
+        Helper.class, IEadEntry.class, INodeType.class })
 @PowerMockIgnore({ "javax.management.*", "javax.net.ssl.*", "jdk.internal.reflect.*", "com.sun.org.apache.xerces.*", "javax.xml.*", "org.xml.*",
         "org.w3c.*" })
 public class ArchiveManagementAdministrationPluginTest {
@@ -82,9 +82,11 @@ public class ArchiveManagementAdministrationPluginTest {
 
     private static String resourcesFolder;
 
-    // records what was written through the manager, so that the tests can tell single saves from bulk saves
+    // records what was written through the repository, so that the tests can tell single saves from bulk saves
     private List<IEadEntry> savedNodes = new ArrayList<>();
     private List<List<IEadEntry>> savedNodeBatches = new ArrayList<>();
+
+    private ArchiveRepository repository;
 
     private IEadEntry selectedEntry;
     private IEadEntry parentNode;
@@ -104,28 +106,28 @@ public class ArchiveManagementAdministrationPluginTest {
     @Before
     public void setUp() throws Exception {
 
-        PowerMock.mockStatic(ArchiveManagementManager.class);
+        repository = EasyMock.createMock(ArchiveRepository.class);
         List<IRecordGroup> grps = new ArrayList<>();
         grps.add(new RecordGroup(1, "first database"));
         grps.add(new RecordGroup(2, "another_file"));
         grps.add(new RecordGroup(3, "something"));
 
-        EasyMock.expect(ArchiveManagementManager.getAllRecordGroups()).andReturn(grps).anyTimes();
+        EasyMock.expect(repository.findAllContainers()).andReturn(grps).anyTimes();
 
-        EasyMock.expect(ArchiveManagementManager.getRecordGroupByTitle("fixture - ead.xml"))
+        EasyMock.expect(repository.findContainerByTitle("fixture - ead.xml"))
                 .andReturn(new RecordGroup(1, "fixture - ead.xml"))
                 .anyTimes();
 
         savedNodes.clear();
         savedNodeBatches.clear();
 
-        ArchiveManagementManager.saveNode(EasyMock.anyInt(), EasyMock.anyObject());
+        repository.saveNode(EasyMock.anyInt(), EasyMock.anyObject());
         EasyMock.expectLastCall().andAnswer(() -> {
             savedNodes.add((IEadEntry) EasyMock.getCurrentArguments()[1]);
             return null;
         }).anyTimes();
 
-        ArchiveManagementManager.saveNodes(EasyMock.anyInt(), EasyMock.anyObject());
+        repository.saveNodes(EasyMock.anyInt(), EasyMock.anyObject());
         EasyMock.expectLastCall().andAnswer(() -> {
             @SuppressWarnings("unchecked")
             List<IEadEntry> batch = (List<IEadEntry>) EasyMock.getCurrentArguments()[1];
@@ -133,26 +135,25 @@ public class ArchiveManagementAdministrationPluginTest {
             return null;
         }).anyTimes();
 
-        for (int i = 0; i < 10; i++) {
-            ArchiveManagementManager.updateNodeHierarchy(EasyMock.anyInt(), EasyMock.anyObject());
-        }
-        ArchiveManagementManager.saveRecordGroup(EasyMock.anyObject());
-        for (int i = 0; i < 3; i++) {
-            ArchiveManagementManager.setConfiguredNodes(EasyMock.anyObject());
-        }
-        ArchiveManagementManager.createTables();
-        ArchiveManagementManager.deleteNodes(EasyMock.anyObject());
-        EasyMock.expect(ArchiveManagementManager.loadMetadataForNode(EasyMock.anyInt())).andReturn(new HashMap<>()).anyTimes();
-        EasyMock.expect(ArchiveManagementManager.loadRecordGroup(EasyMock.anyInt())).andReturn(getSampleData()).anyTimes();
+        repository.updateStructure(EasyMock.anyInt(), EasyMock.anyObject());
+        EasyMock.expectLastCall().anyTimes();
+        repository.saveContainer(EasyMock.anyObject());
+        EasyMock.expectLastCall().anyTimes();
+        repository.initialize();
+        EasyMock.expectLastCall().anyTimes();
+        repository.deleteNodes(EasyMock.anyObject());
+        EasyMock.expectLastCall().anyTimes();
+        EasyMock.expect(repository.loadMetadata(EasyMock.anyInt())).andReturn(new HashMap<>()).anyTimes();
+        EasyMock.expect(repository.loadTree(EasyMock.anyInt(), EasyMock.anyObject())).andReturn(getSampleData()).anyTimes();
 
-        EasyMock.expect(ArchiveManagementManager.getRecordGroupByTitle(EasyMock.anyString())).andReturn(null);
+        EasyMock.expect(repository.findContainerByTitle(EasyMock.anyString())).andReturn(null);
         RecordGroup rg = new RecordGroup(4, "sa_mple.xml");
-        EasyMock.expect(ArchiveManagementManager.getRecordGroupByTitle(EasyMock.anyString())).andReturn(rg);
+        EasyMock.expect(repository.findContainerByTitle(EasyMock.anyString())).andReturn(rg);
 
         List<Integer> searchList = new ArrayList<>();
         searchList.add(4);
         searchList.add(6);
-        EasyMock.expect(ArchiveManagementManager.simpleSearch(1, null, "Milzbrand")).andReturn(searchList);
+        EasyMock.expect(repository.search(1, null, "Milzbrand", null)).andReturn(searchList);
 
         Map<String, List<IValue>> metadataMap = new HashMap<>();
         List<IValue> meta = new ArrayList<>();
@@ -163,9 +164,11 @@ public class ArchiveManagementAdministrationPluginTest {
         metadataMap.put("unitid", meta);
         metadataMap.put("unittitle", meta);
 
-        EasyMock.expect(ArchiveManagementManager.convertStringToMap(EasyMock.anyString())).andReturn(metadataMap).anyTimes();
+        PowerMock.mockStatic(NodeDataParser.class);
+        EasyMock.expect(NodeDataParser.parse(EasyMock.anyString())).andReturn(metadataMap).anyTimes();
+        PowerMock.replay(NodeDataParser.class);
 
-        PowerMock.replay(ArchiveManagementManager.class);
+        EasyMock.replay(repository);
 
         PowerMock.mockStatic(Helper.class);
         User user = new User();
@@ -257,12 +260,15 @@ public class ArchiveManagementAdministrationPluginTest {
         EasyMock.expect(parentNode.getSubEntryList()).andReturn(Collections.singletonList(selectedEntry)).anyTimes();
         EasyMock.expect(parentNode.getParentNode()).andReturn(null).anyTimes();
         EasyMock.expect(parentNode.isMetadataLoaded()).andReturn(true).anyTimes();
+        // the positions of the siblings are compared before and after the copy was inserted
+        EasyMock.expect(parentNode.getAllNodes()).andReturn(Collections.emptyList()).anyTimes();
         parentNode.addSubEntry(copyNode);
+        EasyMock.expectLastCall().once();
+        // the copy gets its order number by renumbering the children of the parent, without leaving a gap
+        parentNode.reOrderElements();
         EasyMock.expectLastCall().once();
 
         // Setting up mocks for copyNode
-        copyNode.setOrderNumber(2);
-        EasyMock.expectLastCall().once();
         EasyMock.expect(copyNode.getDatabaseId()).andReturn(1).anyTimes();
 
         EasyMock.expect(copyNode.getIdentityStatementAreaList()).andReturn(new ArrayList<>()).anyTimes();
@@ -286,13 +292,13 @@ public class ArchiveManagementAdministrationPluginTest {
 
     @Test
     public void testConstructor() {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         assertNotNull(plugin);
     }
 
     @Test
     public void testListDatabases() {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         List<String> databases = plugin.getPossibleDatabases();
         assertEquals(3, databases.size());
         assertEquals("first database", databases.get(0));
@@ -303,7 +309,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testFlatList() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -323,7 +329,7 @@ public class ArchiveManagementAdministrationPluginTest {
 
     @Test
     public void testReadInheritValueFromParentConfiguration() {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -347,7 +353,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testInheritValueFromParentIsAvailableOnLoadedNodes() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -358,7 +364,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testSelectingANodeLoadsTheMetadataOfItsAncestors() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -379,7 +385,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testLoadDatabase() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -394,7 +400,7 @@ public class ArchiveManagementAdministrationPluginTest {
         Part part = prepareFileUpload();
 
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setDatabaseName("sample");
         plugin.setUploadFile(part);
         plugin.upload();
@@ -696,7 +702,7 @@ public class ArchiveManagementAdministrationPluginTest {
         Part part = prepareFileUpload();
 
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setDatabaseName("sample");
         plugin.setUploadFile(part);
         plugin.upload();
@@ -768,7 +774,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testSetSelectedEntry() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setRecordGroup(new RecordGroup(1, "sample"));
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.setTestMode(true);
@@ -803,7 +809,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testAddNode() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setTestMode(true);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
@@ -830,7 +836,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testAddNodeWithoutSavingDoesNotStoreTheNode() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setTestMode(true);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
@@ -855,7 +861,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testSaveNodesStoresAllNodesInOneBatch() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setTestMode(true);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
@@ -879,7 +885,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testDeleteNode() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setTestMode(true);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
@@ -906,7 +912,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testPrepareMoveNode() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setTestMode(true);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
@@ -953,7 +959,7 @@ public class ArchiveManagementAdministrationPluginTest {
     public void testMoveNode() {
         LockingBean.resetAllLocks();
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setTestMode(true);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
@@ -977,7 +983,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testMoveNodeUp() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setTestMode(true);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
@@ -1017,7 +1023,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testMoveNodeDown() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setTestMode(true);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
@@ -1059,7 +1065,7 @@ public class ArchiveManagementAdministrationPluginTest {
         Part part = prepareFileUpload();
 
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setDatabaseName("sample");
         plugin.setUploadFile(part);
         plugin.upload();
@@ -1095,7 +1101,7 @@ public class ArchiveManagementAdministrationPluginTest {
         Part part = prepareFileUpload();
 
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setDatabaseName("sample");
         plugin.setUploadFile(part);
         plugin.upload();
@@ -1131,7 +1137,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testSimpleSearch() {
 
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -1150,7 +1156,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testCreateNewDatabase() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.createNewDatabase();
         // do nothing because databaseName is not set
@@ -1169,7 +1175,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testCancelEdition() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -1178,13 +1184,13 @@ public class ArchiveManagementAdministrationPluginTest {
         plugin.setDisplayMode("something");
         plugin.setSearchValue("something");
 
-        plugin.setDisplayIdentityStatementArea(true);
-        plugin.setDisplayContextArea(true);
-        plugin.setDisplayContentArea(true);
-        plugin.setDisplayAccessArea(true);
-        plugin.setDisplayMaterialsArea(true);
-        plugin.setDisplayNotesArea(true);
-        plugin.setDisplayControlArea(true);
+        plugin.setAreaDisplayed(1, true);
+        plugin.setAreaDisplayed(2, true);
+        plugin.setAreaDisplayed(3, true);
+        plugin.setAreaDisplayed(4, true);
+        plugin.setAreaDisplayed(5, true);
+        plugin.setAreaDisplayed(6, true);
+        plugin.setAreaDisplayed(7, true);
 
         assertEquals("fixture - ead.xml", plugin.getDatabaseName());
         assertEquals(entry, plugin.getRootElement());
@@ -1192,13 +1198,13 @@ public class ArchiveManagementAdministrationPluginTest {
         assertNotNull(plugin.getFlatEntryList());
         assertEquals("something", plugin.getSearchValue());
 
-        assertTrue(plugin.isDisplayIdentityStatementArea());
-        assertTrue(plugin.isDisplayContextArea());
-        assertTrue(plugin.isDisplayContentArea());
-        assertTrue(plugin.isDisplayAccessArea());
-        assertTrue(plugin.isDisplayMaterialsArea());
-        assertTrue(plugin.isDisplayNotesArea());
-        assertTrue(plugin.isDisplayControlArea());
+        assertTrue(plugin.isAreaDisplayed(1));
+        assertTrue(plugin.isAreaDisplayed(2));
+        assertTrue(plugin.isAreaDisplayed(3));
+        assertTrue(plugin.isAreaDisplayed(4));
+        assertTrue(plugin.isAreaDisplayed(5));
+        assertTrue(plugin.isAreaDisplayed(6));
+        assertTrue(plugin.isAreaDisplayed(7));
 
         plugin.cancelEdition();
         assertNull(plugin.getDatabaseName());
@@ -1208,13 +1214,13 @@ public class ArchiveManagementAdministrationPluginTest {
         assertNull(plugin.getFlatEntryList());
 
         assertNull(plugin.getSearchValue());
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
     }
 
@@ -1223,7 +1229,7 @@ public class ArchiveManagementAdministrationPluginTest {
         Part part = prepareFileUpload();
 
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.setDatabaseName("sample");
         plugin.setUploadFile(part);
         plugin.upload();
@@ -1345,7 +1351,7 @@ public class ArchiveManagementAdministrationPluginTest {
     public void testCheckExistenceOfSelectedFile() {
         LockingBean.resetAllLocks();
         Part part = prepareFileUpload();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         assertFalse(plugin.isFileToUploadExists());
 
         // uploaded file does not exist
@@ -1359,113 +1365,113 @@ public class ArchiveManagementAdministrationPluginTest {
 
     @Test
     public void testUpdateAreaDisplay() { //NOSONAR
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
 
         // Initial checks to ensure all display flags are false
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Test level 1
         plugin.updateAreaDisplay(1);
-        assertTrue(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertTrue(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 2
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(2);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertTrue(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertTrue(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 3
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(3);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertTrue(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertTrue(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 4
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(4);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertTrue(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertTrue(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 5
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(5);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertTrue(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertTrue(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 6
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(6);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertTrue(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertTrue(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // Reset and test level 7
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(7);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertTrue(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertTrue(plugin.isAreaDisplayed(7));
 
         // Reset and test default case (invalid level)
         resetDisplayFlags(plugin);
         plugin.updateAreaDisplay(0);
-        assertFalse(plugin.isDisplayIdentityStatementArea());
-        assertFalse(plugin.isDisplayContextArea());
-        assertFalse(plugin.isDisplayContentArea());
-        assertFalse(plugin.isDisplayAccessArea());
-        assertFalse(plugin.isDisplayMaterialsArea());
-        assertFalse(plugin.isDisplayNotesArea());
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(1));
+        assertFalse(plugin.isAreaDisplayed(2));
+        assertFalse(plugin.isAreaDisplayed(3));
+        assertFalse(plugin.isAreaDisplayed(4));
+        assertFalse(plugin.isAreaDisplayed(5));
+        assertFalse(plugin.isAreaDisplayed(6));
+        assertFalse(plugin.isAreaDisplayed(7));
     }
 
     private void resetDisplayFlags(ArchiveManagementAdministrationPlugin plugin) {
-        plugin.setDisplayIdentityStatementArea(false);
-        plugin.setDisplayContextArea(false);
-        plugin.setDisplayContentArea(false);
-        plugin.setDisplayAccessArea(false);
-        plugin.setDisplayMaterialsArea(false);
-        plugin.setDisplayNotesArea(false);
-        plugin.setDisplayControlArea(false);
+        plugin.setAreaDisplayed(1, false);
+        plugin.setAreaDisplayed(2, false);
+        plugin.setAreaDisplayed(3, false);
+        plugin.setAreaDisplayed(4, false);
+        plugin.setAreaDisplayed(5, false);
+        plugin.setAreaDisplayed(6, false);
+        plugin.setAreaDisplayed(7, false);
     }
 
     private IEadEntry getSampleData() {
@@ -1565,7 +1571,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testDuplicateNode() {
 
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -1582,7 +1588,7 @@ public class ArchiveManagementAdministrationPluginTest {
 
     @Test
     public void testLinkNodeList() {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -1599,7 +1605,7 @@ public class ArchiveManagementAdministrationPluginTest {
 
     @Test
     public void testLinkNodeListResetOnReload() {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -1617,7 +1623,7 @@ public class ArchiveManagementAdministrationPluginTest {
     @Test
     public void testStateResetOnCreateNewDatabase() {
         LockingBean.resetAllLocks();
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -1639,7 +1645,7 @@ public class ArchiveManagementAdministrationPluginTest {
 
     @Test
     public void testSearchStateResetOnReload() {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -1654,7 +1660,7 @@ public class ArchiveManagementAdministrationPluginTest {
 
     @Test
     public void testDuplicationConfigurationResetOnReload() {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
@@ -1670,27 +1676,27 @@ public class ArchiveManagementAdministrationPluginTest {
 
     @Test
     public void testShowAllFields() {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getPossibleDatabases();
         plugin.setDatabaseName("fixture - ead.xml");
         plugin.loadSelectedDatabase();
 
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // no node selected
         plugin.showAllFields();
-        assertFalse(plugin.isDisplayControlArea());
+        assertFalse(plugin.isAreaDisplayed(7));
 
         // select a node
         plugin.setDisplayAllFields(false);
         plugin.setSelectedEntry(plugin.getRootElement());
         plugin.showAllFields();
-        assertTrue(plugin.isDisplayControlArea());
+        assertTrue(plugin.isAreaDisplayed(7));
     }
 
     @Test
     public void testNamespacesFromRootElement() throws Exception {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getConfig().readConfiguration("sample");
 
         List<IMetadataField> fields = new ArrayList<>();
@@ -1723,7 +1729,7 @@ public class ArchiveManagementAdministrationPluginTest {
 
     @Test
     public void testExportPrefixedAttribute() throws Exception {
-        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin();
+        ArchiveManagementAdministrationPlugin plugin = new ArchiveManagementAdministrationPlugin(repository);
         plugin.getConfig().readConfiguration("sample");
         Namespace xlink = Namespace.getNamespace("xlink", "http://www.w3.org/1999/xlink");
 

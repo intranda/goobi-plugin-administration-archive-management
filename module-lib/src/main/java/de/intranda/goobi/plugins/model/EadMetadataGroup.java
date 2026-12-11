@@ -23,5 +23,4 @@ public class EadMetadataGroup implements IMetadataGroup {
     public EadMetadataGroup(IMetadataField field) {
         this.field = field;
     }
-
 }

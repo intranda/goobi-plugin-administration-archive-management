@@ -16,8 +16,10 @@ import org.goobi.production.plugin.PluginLoader;
 import org.goobi.production.plugin.interfaces.IPlugin;
 
 import de.intranda.goobi.plugins.model.RecordGroup;
-import de.intranda.goobi.plugins.persistence.ArchiveManagementManager;
+import de.intranda.goobi.plugins.persistence.ArchiveRepositories;
+import de.intranda.goobi.plugins.persistence.ArchiveRepository;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
+import de.intranda.goobi.plugins.process.ProcessMetadataSync;
 import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.config.SafeXPathExpressionEngine;
 import lombok.extern.log4j.Log4j2;
@@ -43,15 +45,18 @@ public class UpdateProcessJob extends AbstractGoobiJob {
         IPlugin p = PluginLoader.getPluginByTitle(PluginType.Administration, "intranda_administration_archive_management");
         IArchiveManagementAdministrationPlugin archive = (IArchiveManagementAdministrationPlugin) p;
 
+        ArchiveRepository repository = ArchiveRepositories.getDefault();
+        ProcessMetadataSync processMetadataSync = new ProcessMetadataSync();
+
         // for each configured group
         for (String databaseName : databasesToUpdate) {
 
             // load db
-            RecordGroup db = ArchiveManagementManager.getRecordGroupByTitle(databaseName);
+            RecordGroup db = repository.findContainerByTitle(databaseName);
             archive.getConfig().readConfiguration(databaseName);
 
             // load all nodes
-            IEadEntry root = ArchiveManagementManager.loadRecordGroup(db.getId());
+            IEadEntry root = repository.loadTree(db.getId(), archive.getConfig().getConfiguredNodes());
 
             List<IEadEntry> nodes = root.getAllNodes();
             // for each node, check, if node has a process assigned
@@ -61,16 +66,16 @@ public class UpdateProcessJob extends AbstractGoobiJob {
 
                     // init metadata of the node and of its ancestors, values can be inherited from them
                     for (IEadEntry nodeToInit : NodeInitializer.collectNodesToInitialize(entry)) {
-                        NodeInitializer.initEadNodeWithMetadata(nodeToInit, archive.getConfig().getConfiguredFields());
+                        NodeInitializer.initEadNodeWithMetadata(nodeToInit, archive.getConfig().getConfiguredFields(), repository);
                     }
                     // init metadata of the child nodes stored as sub elements in the process
                     for (IEadEntry child : entry.getChildrenForProcessCreation()) {
                         if (child.isPartOfParentProcess()) {
-                            NodeInitializer.initEadNodeWithMetadata(child, archive.getConfig().getConfiguredFields());
+                            NodeInitializer.initEadNodeWithMetadata(child, archive.getConfig().getConfiguredFields(), repository);
                         }
                     }
                     // copy metadata to process
-                    entry.updateProcessWithNodeMetadata();
+                    processMetadataSync.updateProcessWithNodeMetadata(entry);
                 }
             }
         }

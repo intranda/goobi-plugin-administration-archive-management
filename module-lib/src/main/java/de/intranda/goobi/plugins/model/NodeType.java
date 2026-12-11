@@ -29,9 +29,6 @@ public class NodeType implements INodeType {
         if (allowedChildren == null | allowedChildren.isEmpty()) {
             return false;
         }
-
         return allowedChildren.contains(other.getNodeName());
-
     }
-
 }

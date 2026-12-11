@@ -2,30 +2,19 @@ package de.intranda.goobi.plugins.model;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import org.apache.commons.configuration.ConfigurationException;
 import org.apache.commons.configuration.HierarchicalConfiguration;
 import org.apache.commons.configuration.XMLConfiguration;
 import org.apache.commons.configuration.reloading.FileChangedReloadingStrategy;
-import org.apache.commons.lang3.StringUtils;
 import org.goobi.interfaces.IMetadataField;
 import org.goobi.interfaces.INodeType;
 import org.jdom2.Namespace;
 
-import de.intranda.goobi.plugins.persistence.ArchiveManagementManager;
-import de.sub.goobi.config.ConfigurationHelper;
 import de.sub.goobi.config.SafeXPathExpressionEngine;
-import de.sub.goobi.helper.Helper;
-import io.goobi.vocabulary.exchange.FieldDefinition;
-import io.goobi.vocabulary.exchange.VocabularySchema;
-import io.goobi.workflow.api.vocabulary.APIException;
-import io.goobi.workflow.api.vocabulary.VocabularyAPIManager;
-import io.goobi.workflow.api.vocabulary.helper.ExtendedVocabulary;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
@@ -49,7 +38,7 @@ public class ArchiveManagementConfiguration {
     private Namespace nameSpaceWrite;
     private boolean showProjectSelection;
     private boolean showNodeIdInTree;
-    private VocabularyAPIManager vocabularyAPI = null;
+    private final VocabularyFieldLoader vocabularyLoader;
     private boolean displayIdentityStatementArea;
     private boolean displayContextArea;
     private boolean displayContentArea;
@@ -72,14 +61,16 @@ public class ArchiveManagementConfiguration {
     // true if the id to be used should be taken from current node's parent node, false if it should be of the current node
     private boolean useIdFromParent;
 
-    public ArchiveManagementConfiguration() throws ConfigurationException {
-
-        xmlConfig = new XMLConfiguration(
-                ConfigurationHelper.getInstance().getConfigurationFolder() + "plugin_intranda_administration_archive_management.xml");
+    /**
+     * @param configurationFolder folder that contains the configuration file, including the trailing separator
+     * @param vocabularyLoader loads the selectable values of fields that are filled from a vocabulary
+     */
+    public ArchiveManagementConfiguration(String configurationFolder, VocabularyFieldLoader vocabularyLoader) throws ConfigurationException {
+        this.vocabularyLoader = vocabularyLoader;
+        xmlConfig = new XMLConfiguration(configurationFolder + "plugin_intranda_administration_archive_management.xml");
         xmlConfig.setListDelimiter('&');
         xmlConfig.setReloadingStrategy(new FileChangedReloadingStrategy());
         xmlConfig.setExpressionEngine(new SafeXPathExpressionEngine());
-        vocabularyAPI = VocabularyAPIManager.getInstance();
     }
 
     public void readExportConfiguration() {
@@ -95,7 +86,8 @@ public class ArchiveManagementConfiguration {
 
     /**
      * read in all parameters from the configuration file
-     * 
+     *
+     * @param databaseName name of the archive whose configuration is read
      */
     public void readConfiguration(String databaseName) {
         log.debug("reading configuration");
@@ -122,6 +114,14 @@ public class ArchiveManagementConfiguration {
 
         showNodeIdInTree = config.getBoolean("/treeView/showNodeId", false);
 
+        // the areas to open are configured per archive, so levels of a previously read archive must not stay open
+        displayIdentityStatementArea = false;
+        displayContextArea = false;
+        displayContentArea = false;
+        displayAccessArea = false;
+        displayMaterialsArea = false;
+        displayNotesArea = false;
+        displayControlArea = false;
         for (String level : config.getStringArray("/showGroup/@level")) {
             switch (level) {
                 case "1":
@@ -192,7 +192,6 @@ public class ArchiveManagementConfiguration {
             }
 
         }
-        ArchiveManagementManager.setConfiguredNodes(configuredNodes);
     }
 
     public IMetadataField createField(HierarchicalConfiguration fieldConfig) {
@@ -275,53 +274,13 @@ public class ArchiveManagementConfiguration {
         }
     }
 
+    /**
+     * Load the selectable values of a field from its vocabulary.
+     *
+     * @param field the field to fill
+     */
     public void loadVocabulary(IMetadataField field) {
-        List<String> iFieldValueList = Collections.emptyList();
-        if (vocabularyAPI != null && StringUtils.isNotBlank(field.getVocabularyName())) {
-            try {
-                ExtendedVocabulary vocabulary = vocabularyAPI.vocabularies().findByName(field.getVocabularyName());
-                if (field.getSearchParameter().isEmpty()) {
-                    iFieldValueList = vocabularyAPI.vocabularyRecords()
-                            .getRecordMainValues(vocabulary.getId());
-                } else {
-                    if (field.getSearchParameter().size() > 1) {
-                        Helper.setFehlerMeldung("vocabularyList with multiple fields is not supported right now");
-                        return;
-                    }
-
-                    String[] parts = field.getSearchParameter().get(0).trim().split("=");
-                    if (parts.length != 2) {
-                        Helper.setFehlerMeldung("Wrong field format");
-                        return;
-                    }
-
-                    String searchFieldName = parts[0];
-                    String searchFieldValue = parts[1];
-
-                    VocabularySchema schema = vocabularyAPI.vocabularySchemas().get(vocabulary.getSchemaId());
-                    Optional<FieldDefinition> searchField = schema.getDefinitions()
-                            .stream()
-                            .filter(d -> d.getName().equals(searchFieldName))
-                            .findFirst();
-
-                    if (searchField.isEmpty()) {
-                        Helper.setFehlerMeldung("Field " + searchFieldName + " not found in vocabulary " + vocabulary.getName());
-                        return;
-                    }
-
-                    iFieldValueList = vocabularyAPI.vocabularyRecords()
-                            .getRecordMainValues(vocabularyAPI.vocabularyRecords()
-                                    .list(vocabulary.getId())
-                                    .search(searchField.get().getId() + ":" + searchFieldValue));
-                }
-            } catch (APIException e) {
-                log.error(e.getMessage(), e);
-                field.setVocabularyName(null);
-            }
-        } else {
-            field.setVocabularyName(null);
-        }
-        field.setSelectItemList(iFieldValueList);
+        vocabularyLoader.load(field);
     }
 
 }

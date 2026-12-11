@@ -1,6 +1,5 @@
 package de.intranda.goobi.plugins.model;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedList;
@@ -9,7 +8,6 @@ import java.util.Objects;
 import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
-import org.goobi.beans.Process;
 import org.goobi.interfaces.IConfiguration;
 import org.goobi.interfaces.IEadEntry;
 import org.goobi.interfaces.IFieldValue;
@@ -18,10 +16,6 @@ import org.goobi.interfaces.IMetadataGroup;
 import org.goobi.interfaces.INodeType;
 import org.goobi.interfaces.IParameter;
 
-import de.sub.goobi.helper.exceptions.SwapException;
-import de.sub.goobi.metadaten.MetadatenHelper;
-import de.sub.goobi.persistence.managers.MySQLHelper;
-import de.sub.goobi.persistence.managers.ProcessManager;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
@@ -421,46 +415,18 @@ public class EadEntry implements IEadEntry {
         // create new id
         other.setId("id_" + UUID.randomUUID());
 
-        // copy all metadata
-        for (IMetadataField field : identityStatementAreaList) {
-            IMetadataField otherField = copyIdentityStatementField(configuration, other, field);
-            other.getIdentityStatementAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : contextAreaList) {
-            IMetadataField otherField = copyContextField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getContextAreaList().add(otherField);
-        }
-        for (IMetadataField field : contentAndStructureAreaAreaList) {
-            IMetadataField otherField = copyContentField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getContentAndStructureAreaAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : accessAndUseAreaList) {
-            IMetadataField otherField = copyAccessField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getAccessAndUseAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : alliedMaterialsAreaList) {
-            IMetadataField otherField = copyAlliedMaterialsField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getAlliedMaterialsAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : notesAreaList) {
-            IMetadataField otherField = copyNotesField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getNotesAreaList().add(otherField);
-        }
-
-        for (IMetadataField field : descriptionControlAreaList) {
-            IMetadataField otherField = copyDescriptionField(configuration, other, field);
-            otherField.setEadEntry(other);
-            other.getDescriptionControlAreaList().add(otherField);
-        }
+        // copy all metadata, the configuration decides which fields are copied and with which prefix and suffix
+        copyArea(identityStatementAreaList, other.getIdentityStatementAreaList(), other,
+                configuration == null ? null : configuration.getIdentityStatementArea());
+        copyArea(contextAreaList, other.getContextAreaList(), other, configuration == null ? null : configuration.getContextArea());
+        copyArea(contentAndStructureAreaAreaList, other.getContentAndStructureAreaAreaList(), other,
+                configuration == null ? null : configuration.getContentArea());
+        copyArea(accessAndUseAreaList, other.getAccessAndUseAreaList(), other, configuration == null ? null : configuration.getAccessArea());
+        copyArea(alliedMaterialsAreaList, other.getAlliedMaterialsAreaList(), other,
+                configuration == null ? null : configuration.getAlliedMaterialsArea());
+        copyArea(notesAreaList, other.getNotesAreaList(), other, configuration == null ? null : configuration.getNotesArea());
+        copyArea(descriptionControlAreaList, other.getDescriptionControlAreaList(), other,
+                configuration == null ? null : configuration.getDescriptionArea());
 
         // copy all children
         for (IEadEntry child : subEntryList) {
@@ -491,130 +457,33 @@ public class EadEntry implements IEadEntry {
         return other;
     }
 
-    private IMetadataField copyIdentityStatementField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getIdentityStatementArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
+    /**
+     * Copy the fields of one area to another node.
+     *
+     * @param source the fields to copy
+     * @param target the list of the new node the copies are added to
+     * @param owner the new node
+     * @param parameters the settings of the fields of this area, null if there is no configuration: a field without a setting is copied without
+     *            prefix and suffix and without its value
+     */
+    private void copyArea(List<IMetadataField> source, List<IMetadataField> target, IEadEntry owner, List<IParameter> parameters) {
+        for (IMetadataField field : source) {
+            String prefix = "";
+            String suffix = "";
+            boolean copyField = false;
+            if (parameters != null) {
+                for (IParameter param : parameters) {
+                    if (param.getFieldName().equals(field.getName())) {
+                        prefix = param.getPrefix();
+                        suffix = param.getSuffix();
+                        copyField = param.isSelected();
+                    }
                 }
             }
+            IMetadataField otherField = field.copy(prefix, suffix, copyField);
+            otherField.setEadEntry(owner);
+            target.add(otherField);
         }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyContextField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getContextArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyContentField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getContentArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyAccessField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getAccessArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyAlliedMaterialsField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getAlliedMaterialsArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyNotesField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getNotesArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
-    }
-
-    private IMetadataField copyDescriptionField(IConfiguration configuration, IEadEntry other, IMetadataField field) {
-        String prefix = "";
-        String suffix = "";
-        boolean copyField = false;
-        if (configuration != null) {
-            for (IParameter param : configuration.getDescriptionArea()) {
-                if (param.getFieldName().equals(field.getName())) {
-                    prefix = param.getPrefix();
-                    suffix = param.getSuffix();
-                    copyField = param.isSelected();
-                }
-            }
-        }
-        IMetadataField otherField = field.copy(prefix, suffix, copyField);
-        otherField.setEadEntry(other);
-        return otherField;
     }
 
     // overwrite compare method to sort child list by its order number
@@ -766,13 +635,18 @@ public class EadEntry implements IEadEntry {
         if (value == null) {
             return "";
         }
-        if (value.endsWith("\\")) {
-            value = value + "\\";
-        }
-        value = MySQLHelper.escapeSql(value.replace("&", "&amp;")
+        String escaped = value.endsWith("\\") ? value + "\\" : value;
+        return escapeForStorage(escaped.replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;"));
-        return value;
+    }
+
+    /**
+     * Escape backslashes and single quotes the way the stored metadata of a node expects it. Has to match what
+     * {@link de.intranda.goobi.plugins.persistence.NodeDataParser} reads back.
+     */
+    private static String escapeForStorage(String value) {
+        return value.replace("\\", "\\\\").replace("'", "''");
     }
 
     public void deleteGroup(IMetadataGroup group) {
@@ -886,35 +760,20 @@ public class EadEntry implements IEadEntry {
     }
 
     @Override
-    public void updateProcessWithNodeMetadata() {
-        Process process = loadProcess();
-        if (process == null) {
-            return;
-        }
+    public void writeMetadata(Prefs prefs, DigitalDocument digDoc) throws UGHException {
+        DocStruct logical = digDoc.getLogicalDocStruct();
 
-        // load metadata
-        try {
-            Fileformat ff = process.readMetadataFile();
-            Prefs prefs = process.getRegelsatz().getPreferences();
-            DigitalDocument digDoc = ff.getDigitalDocument();
-            DocStruct logical = digDoc.getLogicalDocStruct();
-
-            if (isPartOfParentProcess()) {
-                // the node is a sub element in the process of the parent node
-                writeSubElementMetadata(prefs, digDoc, logical, this);
-            } else {
-                for (IMetadataField emf : collectFieldsWithInheritedValues()) {
-                    updateProcessMetadata(prefs, logical, emf);
-                }
-                // the process can contain sub elements of child nodes
-                for (IEadEntry child : getChildrenInSameProcess()) {
-                    writeSubElementMetadata(prefs, digDoc, logical, child);
-                }
+        if (isPartOfParentProcess()) {
+            // the node is a sub element in the process of the parent node
+            writeSubElementMetadata(prefs, digDoc, logical, this);
+        } else {
+            for (IMetadataField emf : collectFieldsWithInheritedValues()) {
+                updateProcessMetadata(prefs, logical, emf);
             }
-
-            process.writeMetadataFile(ff);
-        } catch (IOException | SwapException | UGHException e) {
-            log.error(e);
+            // the process can contain sub elements of child nodes
+            for (IEadEntry child : getChildrenInSameProcess()) {
+                writeSubElementMetadata(prefs, digDoc, logical, child);
+            }
         }
     }
 
@@ -1064,31 +923,16 @@ public class EadEntry implements IEadEntry {
     }
 
     @Override
-    public void updateNodeWithProcessMetadata() {
-
-        Process process = loadProcess();
-        if (process == null) {
-            return;
-        }
-
-        // load metadata
-        try {
-            Fileformat ff = process.readMetadataFile();
-            Prefs prefs = process.getRegelsatz().getPreferences();
-            DocStruct logical = ff.getDigitalDocument().getLogicalDocStruct();
-
-            if (isPartOfParentProcess()) {
-                // the node is a sub element in the process of the parent node
-                importSubElementMetadata(prefs, logical, this);
-            } else {
-                importDocStructMetadata(prefs, logical, this);
-                // the process can contain sub elements of child nodes
-                for (IEadEntry child : getChildrenInSameProcess()) {
-                    importSubElementMetadata(prefs, logical, child);
-                }
+    public void readMetadata(Prefs prefs, DocStruct logical) throws UGHException {
+        if (isPartOfParentProcess()) {
+            // the node is a sub element in the process of the parent node
+            importSubElementMetadata(prefs, logical, this);
+        } else {
+            importDocStructMetadata(prefs, logical, this);
+            // the process can contain sub elements of child nodes
+            for (IEadEntry child : getChildrenInSameProcess()) {
+                importSubElementMetadata(prefs, logical, child);
             }
-        } catch (UGHException | IOException | SwapException e) {
-            log.error(e);
         }
     }
 
@@ -1112,22 +956,6 @@ public class EadEntry implements IEadEntry {
                 importMetadata(prefs, docstruct, emf);
             }
         }
-    }
-
-    private Process loadProcess() {
-        if (StringUtils.isBlank(goobiProcessTitle)) {
-            return null;
-        }
-
-        // load process
-        Process process = ProcessManager.getProcessByExactTitle(goobiProcessTitle);
-
-        if (process == null) {
-            // process doesn't exist anymore, remove link and continue
-            setGoobiProcessTitle("");
-            return null;
-        }
-        return process;
     }
 
     public void importGroupData(Prefs prefs, DocStruct logical, IMetadataField emf) {
@@ -1213,13 +1041,9 @@ public class EadEntry implements IEadEntry {
     }
 
     @Override
-    public Fileformat createFileformat(Process processTemplate) {
-        Fileformat fileformat = null;
-        DigitalDocument digDoc = null;
-        Prefs prefs = processTemplate.getRegelsatz().getPreferences();
+    public void fillFileformat(Fileformat fileformat, Prefs prefs) {
         try {
-            fileformat = MetadatenHelper.getFileformatByName(processTemplate.getProjekt().getFileFormatInternal(), processTemplate.getRegelsatz());
-            digDoc = new DigitalDocument();
+            DigitalDocument digDoc = new DigitalDocument();
             // create mets file based on selected node type
             fileformat.setDigitalDocument(digDoc);
             DocStruct logical = digDoc.createDocStruct(prefs.getDocStrctTypeByName(getNodeType().getDocumentType()));
@@ -1242,7 +1066,6 @@ public class EadEntry implements IEadEntry {
         } catch (UGHException e) {
             log.error(e);
         }
-        return fileformat;
     }
 
     /**

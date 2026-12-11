@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:util="http://goobi.io/util">
+<h:body>
+    <!--
+        Rows of the duplication dialog for the fields of one area: which fields to copy and what to put before and after the value.
+
+        Attributes:
+          title   - heading of the area
+          entries - the configured fields of the area; nothing is rendered if there are none
+    -->
+    <ui:composition>
+        <ui:fragment rendered="#{entries.size() gt 0}">
+            <tr>
+                <th
+                    scope="col"
+                    class="h6 pt-2">#{title}</th>
+                <th
+                    scope="col"
+                    class="pt-2">#{msgs.plugin_administration_archive_selection}</th>
+                <th
+                    scope="col"
+                    class="pt-2">#{msgs.plugin_administration_archive_prefix}</th>
+                <th
+                    scope="col"
+                    class="pt-2">#{msgs.plugin_administration_archive_suffix}</th>
+            </tr>
+            <ui:repeat
+                value="#{entries}"
+                var="entry">
+                <tr>
+                    <th scope="row">
+                        <h:outputText value="#{msgs['plugin_administration_archive_'.concat(entry.fieldName)]}" />
+                    </th>
+                    <td>
+                        <h:selectBooleanCheckbox
+                            styleClass="form-check-input"
+                            value="#{entry.selected}" />
+                    </td>
+                    <td>
+                        <h:inputText
+                            styleClass="form-control"
+                            value="#{entry.prefix}" />
+                    </td>
+                    <td>
+                        <h:inputText
+                            styleClass="form-control"
+                            value="#{entry.suffix}" />
+                    </td>
+                </tr>
+            </ui:repeat>
+        </ui:fragment>
+    </ui:composition>
+</h:body>
+</html>

@@ -7,134 +7,101 @@
     xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:jsf="http://xmlns.jcp.org/jsf"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:dialog="http://goobi.io/dialog"
     xmlns:util="http://goobi.io/util">
     <composite:interface>
     </composite:interface>
     <composite:implementation>
-        <h:panelGroup
-            styleClass="modal fade"
-            layout="block"
-            id="createNodesModal"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="createNodesModalTitle">
-            <div class="modal-content-wrapper">
-                <div
-                    class="modal-dialog modal-lg"
-                    role="document">
-                    <h:panelGroup
-                        styleClass="modal-content"
-                        layout="block"
-                        id="createNodesModalContent">
-                        <div class="modal-header bg-action text-white d-flex justify-content-between">
-                            <h3
-                                class="modal-title h6"
-                                id="createNodesModalTitle">
-                                #{msgs.plugin_administration_archive_addMultipleNodes}
-                            </h3>
-                            <button
-                                jsf:id="closeBtnCreateNodes"
-                                type="button"
-                                class="btn text-white"
-                                data-dismiss="modal"
-                                aria-label="Close"
-                                data-bs-dismiss="modal">
-                                <util:icon icon="x" />
-
-                                <f:setPropertyActionListener
-                                    target="#{AdministrationForm.administrationPlugin.displayCreateNodesModal}"
-                                    value="false" />
-                            </button>
+        <dialog:modal id="createNodesModal" width="wide">
+            <dialog:header title="#{msgs.plugin_administration_archive_addMultipleNodes}" />
+            <h:form>
+                <dialog:body>
+                    <h:panelGroup id="createNodesModalContent" layout="block">
+                        <p class="border-bottom m-2 p-2">
+                            <h:outputText value="#{msgs.plugin_administration_archive_createNodesModalDesciption}" />
+                        </p>
+                        <div class="form-row">
+                            <div class="form-label">
+                                <intranda:formLabel
+                                    labelFor="numberOfNodes"
+                                    label="#{msgs.plugin_administration_archive_numberOfNodes}"
+                                    labelRequired="true" />
+                            </div>
+                            <div class="form-input">
+                                <h:inputText
+                                    id="numberOfNodes"
+                                    styleClass="form-control"
+                                    value="#{AdministrationForm.administrationPlugin.numberOfNodes}"
+                                    readonly="false"
+                                    required="false">
+                                    <!-- validation: value must be be a number greater than zero -->
+                                    <f:validator validatorId="numberOfNodesValidator" />
+                                </h:inputText>
+                                <h:message
+                                    for="numberOfNodes"
+                                    showDetail="true"
+                                    styleClass="help-inline color-F" />
+                                <h:outputText
+                                    styleClass="help-block font-light"
+                                    rendered="#{NavigationForm.showHelp}"
+                                    value="#{msgs.plugin_administration_archive_helpNumberOfNodes}" />
+                            </div>
                         </div>
-                        <h:form>
-                            <div class="modal-body p-0">
-                                <p class="border-bottom m-2 p-2">
-                                    <h:outputText value="#{msgs.plugin_administration_archive_createNodesModalDesciption}" />
-                                </p>
-                                <div class="form-row">
-                                    <div class="form-label">
-                                        <intranda:formLabel
-                                            labelFor="numberOfNodes"
-                                            label="#{msgs.plugin_administration_archive_numberOfNodes}"
-                                            labelRequired="true" />
-                                    </div>
-                                    <div class="form-input">
-                                        <h:inputText
-                                            id="numberOfNodes"
-                                            styleClass="form-control"
-                                            value="#{AdministrationForm.administrationPlugin.numberOfNodes}"
-                                            readonly="false"
-                                            required="false">
-                                            <!-- validation: value must be be a number greater than zero -->
-                                            <f:validator validatorId="numberOfNodesValidator" />
-                                        </h:inputText>
-                                        <h:message
-                                            for="numberOfNodes"
-                                            showDetail="true"
-                                            styleClass="help-inline color-F" />
-                                        <h:outputText
-                                            styleClass="help-block font-light"
-                                            rendered="#{NavigationForm.showHelp}"
-                                            value="msgs.helpnumberOfNodes" />
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="form-label">
-                                        <intranda:formLabel
-                                            labelFor="selectNodeType"
-                                            label="#{msgs.plugin_administration_archive_nodeType}"
-                                            labelRequired="true" />
-                                    </div>
-                                    <div class="form-input">
-                                        <h:selectOneMenu
-                                            id="selectNodeType"
-                                            styleClass="form-select"
-                                            value="#{AdministrationForm.administrationPlugin.nodeType}">
-                                            <f:selectItem
-                                                itemValue=""
-                                                itemLabel="#{msgs.bitteAuswaehlen}" />
-                                            <f:selectItems
-                                                value="#{AdministrationForm.administrationPlugin.config.configuredNodes}"
-                                                var="var"
-                                                itemValue="#{var.nodeName}"
-                                                itemLabel="#{msgs['plugin_administration_archive_nodeType_'.concat(var.nodeName)]}" />
-                                            <f:ajax
-                                                event="change"
-                                                render="@this" />
-                                        </h:selectOneMenu>
-                                    </div>
-                                </div>
-                                <!-- metadata: for each field radio button for empty/generated/counter/text -->
-                                <ui:repeat
-                                    value="#{AdministrationForm.administrationPlugin.metadataToAdd}"
-                                    var="entry">
-                                    <ui:include src="/uii/nodeMetadata.xhtml" />
-                                </ui:repeat>
+                        <div class="form-row">
+                            <div class="form-label">
+                                <intranda:formLabel
+                                    labelFor="selectNodeType"
+                                    label="#{msgs.plugin_administration_archive_nodeType}"
+                                    labelRequired="true" />
                             </div>
-                            <div class="modal-footer">
-                                <h:commandLink
-                                    styleClass="btn btn-blank">
-                                    <f:setPropertyActionListener
-                                        target="#{AdministrationForm.administrationPlugin.displayMode}"
-                                        value="" />
-                                    <f:setPropertyActionListener
-                                        target="#{AdministrationForm.administrationPlugin.displayCreateNodesModal}"
-                                        value="false" />
-                                    <h:outputText value="#{msgs.abbrechen}" />
-                                </h:commandLink>
-                                <h:commandLink
-                                    id="addNodes"
-                                    styleClass="btn btn-action"
-                                    action="#{AdministrationForm.administrationPlugin.addNodes}"
-                                    title="#{msgs.plugin_administration_archive_addNodes}"
-                                    type="submit">
-                                    <h:outputText value="#{msgs.plugin_administration_archive_addNodes}" />
-                                </h:commandLink>
+                            <div class="form-input">
+                                <h:selectOneMenu
+                                    id="selectNodeType"
+                                    styleClass="form-select"
+                                    value="#{AdministrationForm.administrationPlugin.nodeType}">
+                                    <f:selectItem
+                                        itemValue=""
+                                        itemLabel="#{msgs.bitteAuswaehlen}" />
+                                    <f:selectItems
+                                        value="#{AdministrationForm.administrationPlugin.config.configuredNodes}"
+                                        var="var"
+                                        itemValue="#{var.nodeName}"
+                                        itemLabel="#{msgs['plugin_administration_archive_nodeType_'.concat(var.nodeName)]}" />
+                                    <f:ajax
+                                        event="change"
+                                        render="@this" />
+                                </h:selectOneMenu>
                             </div>
-                        </h:form>
+                        </div>
+                        <!-- metadata: for each field radio button for empty/generated/counter/text -->
+                        <ui:repeat
+                            value="#{AdministrationForm.administrationPlugin.metadataToAdd}"
+                            var="entry">
+                            <ui:include src="/uii/nodeMetadata.xhtml" />
+                        </ui:repeat>
                     </h:panelGroup>
-                </div>
-            </div>
-        </h:panelGroup>
+                </dialog:body>
+                <dialog:footer>
+                    <div class="d-flex justify-content-end gap-3 p-3 border-top w-100">
+                        <h:commandLink
+                            styleClass="btn btn-blank">
+                            <f:setPropertyActionListener
+                                target="#{AdministrationForm.administrationPlugin.displayMode}"
+                                value="" />
+                            <h:outputText value="#{msgs.abbrechen}" />
+                        </h:commandLink>
+                        <h:commandLink
+                            id="addNodes"
+                            styleClass="btn btn-action"
+                            action="#{AdministrationForm.administrationPlugin.addNodes}"
+                            title="#{msgs.plugin_administration_archive_addNodes}"
+                            type="submit">
+                            <h:outputText value="#{msgs.plugin_administration_archive_addNodes}" />
+                        </h:commandLink>
+                    </div>
+                </dialog:footer>
+            </h:form>
+        </dialog:modal>
     </composite:implementation>
 </ui:composition>

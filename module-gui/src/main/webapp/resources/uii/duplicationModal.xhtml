@@ -7,297 +7,56 @@
     xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:jsf="http://xmlns.jcp.org/jsf"
     xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:dialog="http://goobi.io/dialog"
     xmlns:util="http://goobi.io/util">
     <composite:interface>
     </composite:interface>
     <composite:implementation>
-        <h:panelGroup
-            styleClass="modal fade"
-            layout="block"
-            id="duplicationBox"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="duplicationBoxTitle">
-            <div class="modal-content-wrapper">
-                <div class="modal-dialog modal-dialog-scrollable modal-lg">
-                    <h:panelGroup
-                        styleClass="modal-content"
-                        layout="block"
-                        id="relationshipModalContent">
-                        <div class="modal-header bg-action text-white d-flex justify-content-between">
-                            <h3
-                                class="modal-title h4"
-                                id="duplicationBoxTitle">#{msgs.plugin_administration_archive_duplicateNode}</h3>
-                            <button
-                                type="button"
-                                class="btn text-white"
-                                data-bs-dismiss="modal"
-                                aria-label="Close">
-                                <util:icon icon="x" />
-                            </button>
-                        </div>
-                        <h:form
-                            onkeypress="submitOnEnter(event, 'duplicateNode');"
-                            prependId="false">
-                            <div class="modal-body scroll-container">
-                                <table class="table w-100">
-                                    <tbody>
-                                        <ui:fragment
-                                            rendered="#{AdministrationForm.administrationPlugin.duplicationConfiguration.identityStatementArea.size() gt 0}">
-                                            <tr>
-                                                <th
-                                                    scope="col"
-                                                    class="h6 pt-2">#{msgs.plugin_administration_archive_area_identity}</th>
-                                                <th
-                                                    scope="col"
-                                                    class="pt-2">#{msgs.plugin_administration_archive_selection}</th>
-                                                <th
-                                                    scope="col"
-                                                    class="pt-2">#{msgs.plugin_administration_archive_prefix}</th>
-                                                <th
-                                                    scope="col"
-                                                    class="pt-2">#{msgs.plugin_administration_archive_suffix}</th>
-                                            </tr>
-                                            <ui:repeat
-                                                value="#{AdministrationForm.administrationPlugin.duplicationConfiguration.identityStatementArea}"
-                                                var="entry">
-                                                <tr>
-                                                    <th scope="row">
-                                                        <h:outputText value="#{msgs['plugin_administration_archive_'.concat(entry.fieldName)]}" />
-                                                    </th>
-                                                    <td>
-                                                        <h:selectBooleanCheckbox
-                                                            styleClass="form-check-input"
-                                                            value="#{entry.selected}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.prefix}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.suffix}" />
-                                                    </td>
-                                                </tr>
-                                            </ui:repeat>
-                                        </ui:fragment>
-                                        <ui:fragment
-                                            rendered="#{AdministrationForm.administrationPlugin.duplicationConfiguration.contextArea.size() gt 0}">
-                                            <tr>
-                                                <th class="h6 pt-2">#{msgs.plugin_administration_archive_area_context}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_selection}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_prefix}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_suffix}</th>
-                                            </tr>
-                                            <ui:repeat
-                                                value="#{AdministrationForm.administrationPlugin.duplicationConfiguration.contextArea}"
-                                                var="entry">
-                                                <tr>
-                                                    <th scope="row">
-                                                        <h:outputText value="#{msgs['plugin_administration_archive_'.concat(entry.fieldName)]}" />
-                                                    </th>
-                                                    <td>
-                                                        <h:selectBooleanCheckbox
-                                                            styleClass="form-check-input"
-                                                            value="#{entry.selected}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.prefix}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.suffix}" />
-                                                    </td>
-                                                </tr>
-                                            </ui:repeat>
-                                        </ui:fragment>
-                                        <ui:fragment
-                                            rendered="#{AdministrationForm.administrationPlugin.duplicationConfiguration.contentArea.size() gt 0}">
-                                            <tr>
-                                                <th class="h6 pt-2">#{msgs.plugin_administration_archive_area_content}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_selection}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_prefix}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_suffix}</th>
-                                            </tr>
-                                            <ui:repeat
-                                                value="#{AdministrationForm.administrationPlugin.duplicationConfiguration.contentArea}"
-                                                var="entry">
-                                                <tr>
-                                                    <th scope="row">
-                                                        <h:outputText value="#{msgs['plugin_administration_archive_'.concat(entry.fieldName)]}" />
-                                                    </th>
-                                                    <td>
-                                                        <h:selectBooleanCheckbox
-                                                            styleClass="form-check-input"
-                                                            value="#{entry.selected}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.prefix}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.suffix}" />
-                                                    </td>
-                                                </tr>
-                                            </ui:repeat>
-                                        </ui:fragment>
-                                        <ui:fragment
-                                            rendered="#{AdministrationForm.administrationPlugin.duplicationConfiguration.accessArea.size() gt 0}">
-                                            <tr>
-                                                <th class="h6 pt-2">#{msgs.plugin_administration_archive_area_access}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_selection}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_prefix}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_suffix}</th>
-                                            </tr>
-                                            <ui:repeat
-                                                value="#{AdministrationForm.administrationPlugin.duplicationConfiguration.accessArea}"
-                                                var="entry">
-                                                <tr>
-                                                    <th scope="row">
-                                                        <h:outputText value="#{msgs['plugin_administration_archive_'.concat(entry.fieldName)]}" />
-                                                    </th>
-                                                    <td>
-                                                        <h:selectBooleanCheckbox
-                                                            styleClass="form-check-input"
-                                                            value="#{entry.selected}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.prefix}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.suffix}" />
-                                                    </td>
-                                                </tr>
-                                            </ui:repeat>
-                                        </ui:fragment>
-                                        <ui:fragment
-                                            rendered="#{AdministrationForm.administrationPlugin.duplicationConfiguration.alliedMaterialsArea.size() gt 0}">
-                                            <tr>
-                                                <th class="h6 pt-2">#{msgs.plugin_administration_archive_area_materials}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_selection}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_prefix}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_suffix}</th>
-                                            </tr>
-                                            <ui:repeat
-                                                value="#{AdministrationForm.administrationPlugin.duplicationConfiguration.alliedMaterialsArea}"
-                                                var="entry">
-                                                <tr>
-                                                    <th scope="row">
-                                                        <h:outputText value="#{msgs['plugin_administration_archive_'.concat(entry.fieldName)]}" />
-                                                    </th>
-                                                    <td>
-                                                        <h:selectBooleanCheckbox
-                                                            styleClass="form-check-input"
-                                                            value="#{entry.selected}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.prefix}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.suffix}" />
-                                                    </td>
-                                                </tr>
-                                            </ui:repeat>
-                                        </ui:fragment>
-                                        <ui:fragment
-                                            rendered="#{AdministrationForm.administrationPlugin.duplicationConfiguration.notesArea.size() gt 0}">
-                                            <tr>
-                                                <th class="h6 pt-2">#{msgs.plugin_administration_archive_area_notes}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_selection}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_prefix}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_suffix}</th>
-                                            </tr>
-                                            <ui:repeat
-                                                value="#{AdministrationForm.administrationPlugin.duplicationConfiguration.notesArea}"
-                                                var="entry">
-                                                <tr>
-                                                    <th scope="row">
-                                                        <h:outputText value="#{msgs['plugin_administration_archive_'.concat(entry.fieldName)]}" />
-                                                    </th>
-                                                    <td>
-                                                        <h:selectBooleanCheckbox
-                                                            styleClass="form-check-input"
-                                                            value="#{entry.selected}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.prefix}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.suffix}" />
-                                                    </td>
-                                                </tr>
-                                            </ui:repeat>
-                                        </ui:fragment>
-                                        <ui:fragment
-                                            rendered="#{AdministrationForm.administrationPlugin.duplicationConfiguration.descriptionArea.size() gt 0}">
-                                            <tr>
-                                                <th class="h6 pt-2">#{msgs.plugin_administration_archive_area_descriptionControl}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_selection}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_prefix}</th>
-                                                <th class="pt-2">#{msgs.plugin_administration_archive_suffix}</th>
-                                            </tr>
-                                            <ui:repeat
-                                                value="#{AdministrationForm.administrationPlugin.duplicationConfiguration.descriptionArea}"
-                                                var="entry">
-                                                <tr>
-                                                    <th scope="row">
-                                                        <h:outputText value="#{msgs['plugin_administration_archive_'.concat(entry.fieldName)]}" />
-                                                    </th>
-                                                    <td>
-                                                        <h:selectBooleanCheckbox
-                                                            styleClass="form-check-input"
-                                                            value="#{entry.selected}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.prefix}" />
-                                                    </td>
-                                                    <td>
-                                                        <h:inputText
-                                                            styleClass="form-control"
-                                                            value="#{entry.suffix}" />
-                                                    </td>
-                                                </tr>
-                                            </ui:repeat>
-                                        </ui:fragment>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="modal-footer">
-
-                                <h:commandLink
-                                    id="duplicateNode"
-                                    styleClass="btn btn-action"
-                                    action="#{AdministrationForm.administrationPlugin.duplicateNode}"
-                                    title="#{msgs.plugin_administration_archive_duplicateNode}">
-                                    <h:outputText value="#{msgs.plugin_administration_archive_duplicateNode}" />
-                                </h:commandLink>
-                            </div>
-                        </h:form>
-                    </h:panelGroup>
-                </div>
-            </div>
-        </h:panelGroup>
+        <dialog:modal id="duplicationBox" width="wide">
+            <dialog:header title="#{msgs.plugin_administration_archive_duplicateNode}" />
+            <h:form
+                onkeypress="submitOnEnter(event, 'duplicateNode');"
+                prependId="false">
+                <dialog:body>
+                    <table class="table w-100">
+                        <tbody>
+                            <archive:duplicationArea
+                                title="#{msgs.plugin_administration_archive_area_identity}"
+                                entries="#{AdministrationForm.administrationPlugin.duplicationConfiguration.identityStatementArea}" />
+                            <archive:duplicationArea
+                                title="#{msgs.plugin_administration_archive_area_context}"
+                                entries="#{AdministrationForm.administrationPlugin.duplicationConfiguration.contextArea}" />
+                            <archive:duplicationArea
+                                title="#{msgs.plugin_administration_archive_area_content}"
+                                entries="#{AdministrationForm.administrationPlugin.duplicationConfiguration.contentArea}" />
+                            <archive:duplicationArea
+                                title="#{msgs.plugin_administration_archive_area_access}"
+                                entries="#{AdministrationForm.administrationPlugin.duplicationConfiguration.accessArea}" />
+                            <archive:duplicationArea
+                                title="#{msgs.plugin_administration_archive_area_materials}"
+                                entries="#{AdministrationForm.administrationPlugin.duplicationConfiguration.alliedMaterialsArea}" />
+                            <archive:duplicationArea
+                                title="#{msgs.plugin_administration_archive_area_notes}"
+                                entries="#{AdministrationForm.administrationPlugin.duplicationConfiguration.notesArea}" />
+                            <archive:duplicationArea
+                                title="#{msgs.plugin_administration_archive_area_descriptionControl}"
+                                entries="#{AdministrationForm.administrationPlugin.duplicationConfiguration.descriptionArea}" />
+                        </tbody>
+                    </table>
+                </dialog:body>
+                <dialog:footer>
+                    <div class="d-flex justify-content-end gap-3 p-3 border-top w-100">
+                        <h:commandLink
+                            id="duplicateNode"
+                            styleClass="btn btn-action"
+                            action="#{AdministrationForm.administrationPlugin.duplicateNode}"
+                            title="#{msgs.plugin_administration_archive_duplicateNode}">
+                            <h:outputText value="#{msgs.plugin_administration_archive_duplicateNode}" />
+                        </h:commandLink>
+                    </div>
+                </dialog:footer>
+            </h:form>
+        </dialog:modal>
     </composite:implementation>
 </ui:composition>

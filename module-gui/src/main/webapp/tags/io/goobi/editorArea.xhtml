@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:util="http://goobi.io/util">
+<h:body>
+    <!--
+        One collapsible area of the node editor with its badges and fields.
+
+        Attributes:
+          panelId  - id of the area, also the part of the ajax request that is rendered again
+          level    - level of the area (1 to 7), the key of the open state in displayedAreas of the plugin
+          title    - heading of the area
+          itemlist - the metadata fields of the area
+          area     - name of the area, used to build the ids inside of it
+    -->
+    <ui:composition>
+        <h:panelGroup
+            layout="block"
+            id="#{panelId}"
+            styleClass="d-flex flex-wrap justify-content-between bg-neutral-200">
+            <h:commandLink
+                styleClass="p-2"
+                title="#{msgs.plugin_administration_archive_show_details}"
+                pt:data-bs-toggle="tooltip">
+                <util:icon-text
+                    icon="#{AdministrationForm.administrationPlugin.displayedAreas[level] ? 'chevron-down' : 'chevron-right'}"
+                    iconClass="icon--b4"
+                    text="#{title}"
+                    textClass="text-black" />
+                <f:setPropertyActionListener
+                    target="#{AdministrationForm.administrationPlugin.displayedAreas[level]}"
+                    value="#{not AdministrationForm.administrationPlugin.displayedAreas[level]}" />
+                <f:ajax
+                    render="#{panelId}" />
+            </h:commandLink>
+            <archive:area
+                itemlist="#{itemlist}"
+                area="#{area}"
+                ajaxid="#{panelId}"
+                showDetails="#{AdministrationForm.administrationPlugin.displayedAreas[level]}" />
+        </h:panelGroup>
+    </ui:composition>
+</h:body>
+</html>

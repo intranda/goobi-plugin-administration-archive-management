@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:jsf="http://xmlns.jcp.org/jsf"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
+    xmlns:util="http://goobi.io/util">
+<h:body>
+    <!--
+        One row of the editor: label, the input given as content, validation messages and the button that deletes the value.
+
+        Attributes:
+          inputId         - id of the input in the content, the label points to it
+          label           - text of the label
+          showDelete      - true to show the delete button
+          showMessage     - true to show the JSF message of the input (conversion and validation errors)
+          hideError       - true to not show the validation error of the metadata field
+          errorClass      - optional, css classes of the validation error
+          inputClass      - optional, additional css classes of the input area
+          vocabulary      - optional, name of the vocabulary: shows the button to add an entry
+          vocabularyField - the field that the entry is added for, needed together with vocabulary
+
+        Expects the variables "item" (the metadata field), "field" (the value) and "ajaxid" of the caller.
+    -->
+    <ui:composition>
+        <div class="form-row">
+            <div class="form-label d-flex justify-content-between">
+                <!-- h:outputLabel resolves the id relative to the label, so it also finds the input inside of ui:repeat -->
+                <h:outputLabel
+                    for="#{inputId}"
+                    value="#{label}"
+                    styleClass="form__label" />
+                <h:commandLink
+                    rendered="#{vocabulary != null and AdministrationForm.administrationPlugin.allowVocabularyEdition}"
+                    styleClass="btn"
+                    onclick="document.getElementById('vocabularyModal').showModal();"
+                    action="#{AdministrationForm.administrationPlugin.initializeRecord}"
+                    title="#{msgs.plugin_administration_archive_addEntry}"
+                    pt:data-bs-toggle="tooltip">
+                    <util:icon icon="circle-plus" styleClass="icon--b4" />
+                    <f:setPropertyActionListener
+                        value="#{vocabularyField}"
+                        target="#{AdministrationForm.administrationPlugin.vocabularyField}" />
+                    <f:setPropertyActionListener
+                        value="true"
+                        target="#{AdministrationForm.administrationPlugin.displayVocabularyModal}" />
+                    <f:ajax
+                        execute="@this"
+                        render="@root:@id(vocabularyModalContent)" />
+                </h:commandLink>
+            </div>
+            <div class="form-input #{inputClass}">
+                <ui:insert />
+                <h:message
+                    for="#{inputId}"
+                    rendered="#{showMessage}"
+                    showDetail="true"
+                    styleClass="help-inline color-F" />
+                <h:outputText
+                    styleClass="#{empty errorClass ? 'help-inline color-F' : errorClass}"
+                    rendered="#{!item.valid and !hideError}"
+                    value="#{msgs[item.validationError]}" />
+            </div>
+            <ui:fragment rendered="#{showDelete}">
+                <archive:deleteValue
+                    metadataField="#{item}"
+                    entry="#{field}" />
+            </ui:fragment>
+        </div>
+    </ui:composition>
+</h:body>
+</html>

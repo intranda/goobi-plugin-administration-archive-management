@@ -1,6 +1,7 @@
 package de.intranda.goobi.plugins.persistence;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +11,18 @@ import org.junit.Test;
 
 import de.intranda.goobi.plugins.model.EadEntry;
 
-public class ArchiveManagementManagerTest {
+public class DbArchiveRepositoryTest {
+
+    /**
+     * new ids are read as max(id)+1, so the lock around that has to be shared by all instances of the repository, not only by one instance
+     */
+    @Test
+    public void testLockForNewIdsIsSharedByAllInstances() throws Exception {
+        java.lang.reflect.Field lock = DbArchiveRepository.class.getDeclaredField("ID_ASSIGNMENT_LOCK");
+
+        assertTrue(java.lang.reflect.Modifier.isStatic(lock.getModifiers()));
+        assertTrue(java.lang.reflect.Modifier.isFinal(lock.getModifiers()));
+    }
 
     /**
      * every node contributes two placeholders to the statement, so every node has to contribute two parameters as well. Passing only the values of
@@ -21,7 +33,7 @@ public class ArchiveManagementManagerTest {
         List<IEadEntry> nodes = createNodes(3);
         List<Object> parameters = new ArrayList<>();
 
-        String values = ArchiveManagementManager.createNodeValues(1, nodes, parameters);
+        String values = DbArchiveRepository.createNodeValues(1, nodes, parameters);
 
         assertEquals(6, countPlaceholders(values));
         assertEquals(6, parameters.size());
@@ -35,7 +47,7 @@ public class ArchiveManagementManagerTest {
         List<IEadEntry> nodes = createNodes(3);
         List<Object> parameters = new ArrayList<>();
 
-        ArchiveManagementManager.createNodeValues(1, nodes, parameters);
+        DbArchiveRepository.createNodeValues(1, nodes, parameters);
 
         assertEquals("label 0", parameters.get(0));
         assertEquals("label 1", parameters.get(2));
@@ -47,7 +59,7 @@ public class ArchiveManagementManagerTest {
         List<IEadEntry> nodes = createNodes(1);
         List<Object> parameters = new ArrayList<>();
 
-        String values = ArchiveManagementManager.createNodeValues(42, nodes, parameters);
+        String values = DbArchiveRepository.createNodeValues(42, nodes, parameters);
 
         assertEquals(2, countPlaceholders(values));
         assertEquals(1, values.split("\\), \\(").length);

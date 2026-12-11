@@ -4,27 +4,26 @@
 <html
     xmlns="http://www.w3.org/1999/xhtml"
     xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
     xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://xmlns.jcp.org/jsf/core">
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:jsf="http://xmlns.jcp.org/jsf"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
+    xmlns:util="http://goobi.io/util">
 <h:body>
     <ui:composition>
-        <div class="form-row">
-            <div class="form-label">
-                <h:outputLabel
-                    for="#{fieldid}"
-                    value="#{fieldname}" />
-            </div>
-            <div class="form-input">
-                <h:inputText
-                    id="#{fieldid}"
-                    styleClass="form-control"
-                    value="#{fieldvalue}"
-                    required="false"
-                    readonly="true">
-                </h:inputText>
-                <h:outputText styleClass="help-inline color-F" rendered="#{!item.valid}" value="#{msgs[item.validationError]}"/>
-            </div>
-        </div>
+        <archive:fieldRow
+            inputId="#{fieldid}"
+            label="#{fieldname}">
+            <h:inputText
+                id="#{fieldid}"
+                styleClass="form-control"
+                value="#{fieldvalue}"
+                required="false"
+                readonly="true">
+            </h:inputText>
+        </archive:fieldRow>
     </ui:composition>
 </h:body>
 </html>

@@ -100,8 +100,8 @@ public class EadMetadataField implements IMetadataField {
 
     private Map<String, String> subfieldMap;
 
-    public EadMetadataField(String name, Integer level, String xpath, String xpathType, boolean repeatable, boolean visible, boolean showField, //NOSONAR
-            String fieldType, String metadataName, boolean importMetadataInChild, String validationType, String regularExpression,
+    public EadMetadataField(String name, Integer level, String xpath, String xpathType, boolean repeatable, boolean visible, //NOSONAR
+            boolean showField, String fieldType, String metadataName, boolean importMetadataInChild, String validationType, String regularExpression,
             boolean searchable, String viafSearchFields, String viafDisplayFields, boolean group, String vocabularyName) {
         this.name = name;
         this.level = level;

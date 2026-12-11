@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:archive="http://goobi.io/archive-management"
+    xmlns:intranda="http://xmlns.jcp.org/jsf/composite/composites"
+    xmlns:util="http://goobi.io/util">
+<h:body>
+    <!--
+        Renders one value of a metadata field with the input matching the field type.
+
+        Attributes:
+          definition - the metadata field (IMetadataField) that the value belongs to
+          inGroup    - true if the field is part of a group: the delete button of the
+                       value is then not shown and the normdata inputs use the compact layout
+
+        Expects the variables "field" (the value to edit) and "ajaxid" (the area to render again) of the caller.
+    -->
+    <ui:composition>
+        <c:set
+            var="fieldLabel"
+            value="#{msgs['plugin_administration_archive_'.concat(definition.name)]}" />
+        <ui:fragment rendered="#{definition.fieldType=='input' or definition.fieldType=='date'}">
+            <archive:input
+                fieldid="input"
+                fieldname="#{fieldLabel}"
+                fieldvalue="#{field.value}"
+                deletable="#{!inGroup}" />
+        </ui:fragment>
+        <ui:fragment rendered="#{definition.fieldType=='textarea'}">
+            <archive:textarea
+                fieldid="textarea"
+                fieldname="#{fieldLabel}"
+                fieldvalue="#{field.value}"
+                deletable="#{!inGroup}" />
+        </ui:fragment>
+        <ui:fragment rendered="#{definition.fieldType=='dropdown' or definition.fieldType=='vocabulary'}">
+            <archive:dropdown
+                fieldtype="#{definition}"
+                vocabularyname="#{definition.vocabularyName}"
+                fieldid="dropdown"
+                fieldname="#{fieldLabel}"
+                fieldvalue="#{field.value}"
+                selectItems="#{field.selectItemList}"
+                deletable="#{!inGroup}" />
+        </ui:fragment>
+        <ui:fragment rendered="#{definition.fieldType=='multiselect'}">
+            <archive:multiselect
+                fieldtype="#{definition}"
+                vocabularyname="#{definition.vocabularyName}"
+                fieldid="multiselect"
+                fieldname="#{fieldLabel}"
+                fieldvalue="#{field.multiselectValue}"
+                selectItems="#{field.possibleValues}"
+                selectedItems="#{field.multiselectSelectedValues}"
+                deletable="#{!inGroup}" />
+        </ui:fragment>
+        <ui:fragment rendered="#{definition.fieldType=='readonly'}">
+            <archive:readonly
+                fieldid="readonly"
+                fieldname="#{fieldLabel}"
+                fieldvalue="#{field.value}" />
+        </ui:fragment>
+        <ui:fragment rendered="#{definition.fieldType=='nodelink'}">
+            <archive:nodelink
+                fieldid="nodelink"
+                fieldname="#{fieldLabel}"
+                fieldvalue="#{field.value}" />
+        </ui:fragment>
+        <ui:fragment rendered="#{definition.fieldType=='checkbox'}">
+            <archive:checkbox
+                fieldid="#{definition.name}checkbox"
+                fieldname="#{fieldLabel}"
+                fieldvalue="#{field.booleanValue}"
+                deletable="#{!inGroup}" />
+        </ui:fragment>
+
+        <!-- normdata inputs of a field outside of a group: the delete button follows the input -->
+        <c:if test="#{!inGroup}">
+            <ui:fragment rendered="#{definition.fieldType=='gnd'}">
+                <div class="form-legacy-wrapper">
+                    <intranda:formInputGndAjax
+                        id="gnd"
+                        name="gnd"
+                        render="@form"
+                        field="#{field}"
+                        help=""
+                        fieldStyle=""
+                        displayAsRequired="false"
+                        required="false"
+                        label="#{fieldLabel}">
+                    </intranda:formInputGndAjax>
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}" />
+                </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{definition.fieldType=='geonames'}">
+                <div class="form-legacy-wrapper">
+                    <intranda:formInputGeonamesAjax
+                        id="geonames"
+                        name="geonames"
+                        field="#{field}"
+                        help="#{msgs.help}"
+                        render="@form"
+                        fieldStyle="form-control"
+                        displayAsRequired="false"
+                        required="false"
+                        submitDataAction="#{field.importGeonamesData()}"
+                        label="#{fieldLabel}">
+                    </intranda:formInputGeonamesAjax>
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}" />
+                </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{definition.fieldType=='viaf'}">
+                <div class="form-legacy-wrapper">
+                    <intranda:formInputViafAjax
+                        id="viaf"
+                        name="viaf"
+                        field="#{field}"
+                        help="#{msgs.help}"
+                        render="@form"
+                        fieldStyle="form-control"
+                        displayAsRequired="false"
+                        required="false"
+                        label="#{fieldLabel}">
+                    </intranda:formInputViafAjax>
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}" />
+                </div>
+            </ui:fragment>
+        </c:if>
+
+        <!-- normdata inputs of a field in a group: compact layout, the delete button is part of the input -->
+        <c:if test="#{inGroup}">
+            <ui:fragment rendered="#{definition.fieldType=='gnd'}">
+                <intranda:formInputGndAjax
+                    id="gnd"
+                    name="gnd"
+                    render="@form"
+                    field="#{field}"
+                    help=""
+                    fieldStyle=""
+                    displayAsRequired="false"
+                    required="false"
+                    label="#{fieldLabel}"
+                    displayLabel="false">
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}"
+                        styleClass="btn ms-auto" />
+                </intranda:formInputGndAjax>
+            </ui:fragment>
+            <ui:fragment rendered="#{definition.fieldType=='geonames'}">
+                <intranda:formInputGeonamesAjax
+                    id="geonames"
+                    name="geonames"
+                    field="#{field}"
+                    help="#{msgs.help}"
+                    render="@form"
+                    fieldStyle="form-control"
+                    displayAsRequired="false"
+                    required="false"
+                    submitDataAction="#{field.importGeonamesData()}"
+                    label="#{fieldLabel}"
+                    displayLabel="false">
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}"
+                        styleClass="btn ms-auto" />
+                </intranda:formInputGeonamesAjax>
+            </ui:fragment>
+            <ui:fragment rendered="#{definition.fieldType=='viaf'}">
+                <intranda:formInputViafAjax
+                    id="viaf"
+                    name="viaf"
+                    field="#{field}"
+                    help="#{msgs.help}"
+                    render="@form"
+                    fieldStyle="form-control"
+                    displayAsRequired="false"
+                    required="false"
+                    label="#{fieldLabel}"
+                    displayLabel="false">
+                    <archive:deleteValue
+                        metadataField="#{definition}"
+                        entry="#{field}"
+                        styleClass="btn ms-auto" />
+                </intranda:formInputViafAjax>
+            </ui:fragment>
+        </c:if>
+
+        <!-- persons and corporations: only available outside of groups -->
+        <ui:fragment rendered="#{definition.fieldType=='person' and !inGroup}">
+            <archive:person
+                area="#{area}"
+                fieldid="#{definition.name}person"
+                person="#{field}"
+                fieldname="#{fieldLabel}"
+                deletable="true" />
+        </ui:fragment>
+        <ui:fragment rendered="#{definition.fieldType=='corporate' and !inGroup}">
+            <archive:corporate
+                area="#{area}"
+                fieldid="#{definition.name}corporate"
+                corporate="#{field}"
+                fieldname="#{fieldLabel}"
+                deletable="true" />
+        </ui:fragment>
+    </ui:composition>
+</h:body>
+</html>

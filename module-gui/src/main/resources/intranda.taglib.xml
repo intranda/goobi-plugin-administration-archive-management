@@ -5,19 +5,47 @@
     xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-facelettaglibrary_2_0.xsd"
     version="2.0"
 >
-    <namespace>http://goobi.io/facelets</namespace>
+    <namespace>http://goobi.io/archive-management</namespace>
     <tag>
         <tag-name>area</tag-name>
         <source>tags/io/goobi/area.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>editorArea</tag-name>
+        <source>tags/io/goobi/editorArea.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>duplicationArea</tag-name>
+        <source>tags/io/goobi/duplicationArea.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>treeRow</tag-name>
+        <source>tags/io/goobi/treeRow.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>nodePicker</tag-name>
+        <source>tags/io/goobi/nodePicker.xhtml</source>
     </tag>
     <tag>
         <tag-name>group</tag-name>
         <source>tags/io/goobi/group.xhtml</source>
     </tag>    
     <tag>
-        <tag-name>fields</tag-name>
-        <source>tags/io/goobi/fields.xhtml</source>
-    </tag>    
+        <tag-name>field</tag-name>
+        <source>tags/io/goobi/field.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>fieldRow</tag-name>
+        <source>tags/io/goobi/fieldRow.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>ajaxUpdate</tag-name>
+        <source>tags/io/goobi/ajaxUpdate.xhtml</source>
+    </tag>
+    <tag>
+        <tag-name>deleteValue</tag-name>
+        <source>tags/io/goobi/deleteValue.xhtml</source>
+    </tag>
     <tag>
         <tag-name>input</tag-name>
         <source>tags/io/goobi/input.xhtml</source>

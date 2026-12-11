@@ -11,7 +11,6 @@ import jakarta.faces.validator.Validator;
 import jakarta.faces.validator.ValidatorException;
 
 @FacesValidator(value = "numberOfNodesValidator")
-
 public class NumberOfNodesValidator implements Validator<String> {
 
     @Override
