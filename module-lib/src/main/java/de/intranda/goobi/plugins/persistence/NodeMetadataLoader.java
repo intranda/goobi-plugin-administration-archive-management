@@ -90,7 +90,6 @@ public class NodeMetadataLoader {
         }
     }
 
-
     /**
      * Initialize the metadata of a node and of all of its descendants from the data they carry, without asking the repository.
      */

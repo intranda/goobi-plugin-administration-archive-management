@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.goobi.interfaces.IEadEntry;
-import org.goobi.interfaces.INodeType;
 import org.goobi.interfaces.IMetadataField;
+import org.goobi.interfaces.INodeType;
 import org.goobi.interfaces.IRecordGroup;
 import org.goobi.interfaces.IValue;
 import org.goobi.model.ExtendendValue;

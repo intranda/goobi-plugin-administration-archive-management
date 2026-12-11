@@ -463,8 +463,8 @@ public class EadEntry implements IEadEntry {
      * @param source the fields to copy
      * @param target the list of the new node the copies are added to
      * @param owner the new node
-     * @param parameters the settings of the fields of this area, null if there is no configuration: a field without a setting is copied
-     *            without prefix and suffix and without its value
+     * @param parameters the settings of the fields of this area, null if there is no configuration: a field without a setting is copied without
+     *            prefix and suffix and without its value
      */
     private void copyArea(List<IMetadataField> source, List<IMetadataField> target, IEadEntry owner, List<IParameter> parameters) {
         for (IMetadataField field : source) {

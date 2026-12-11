@@ -56,8 +56,9 @@ public class NodeMetadataLoaderTest {
     }
 
     private static IMetadataField titleField(String value) {
-        IMetadataField field = new EadMetadataField("unittitle", 1, "unittitle", "text", false, true, true, "input", "metadataName", false, null, null,
-                false, null, null, false, null);
+        IMetadataField field =
+                new EadMetadataField("unittitle", 1, "unittitle", "text", false, true, true, "input", "metadataName", false, null, null,
+                        false, null, null, false, null);
         field.addValue();
         field.getValues().get(0).setValue(value);
         return field;

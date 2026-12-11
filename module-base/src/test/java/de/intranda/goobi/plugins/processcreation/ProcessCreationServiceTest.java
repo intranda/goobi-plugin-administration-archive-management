@@ -28,7 +28,6 @@ import de.intranda.goobi.plugins.model.ArchiveManagementConfiguration;
 import de.intranda.goobi.plugins.model.EadEntry;
 import de.intranda.goobi.plugins.model.NodeType;
 import de.intranda.goobi.plugins.model.RecordGroup;
-import de.intranda.goobi.plugins.model.TitleComponent;
 import de.intranda.goobi.plugins.persistence.InMemoryArchiveRepository;
 import de.intranda.goobi.plugins.persistence.NodeSaveService;
 import de.intranda.goobi.plugins.process.ProcessMetadataSync;
@@ -90,7 +89,7 @@ public class ProcessCreationServiceTest {
         config = EasyMock.createMock(ArchiveManagementConfiguration.class);
         EasyMock.expect(config.getSeparator()).andReturn("_").anyTimes();
         EasyMock.expect(config.getLengthLimit()).andReturn(0).anyTimes();
-        EasyMock.expect(config.getTitleParts()).andReturn(new ArrayList<TitleComponent>()).anyTimes();
+        EasyMock.expect(config.getTitleParts()).andReturn(new ArrayList<>()).anyTimes();
         EasyMock.expect(config.isUseIdFromParent()).andReturn(false).anyTimes();
         EasyMock.replay(config);
 

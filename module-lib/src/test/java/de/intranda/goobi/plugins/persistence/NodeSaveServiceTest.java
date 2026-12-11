@@ -79,7 +79,8 @@ public class NodeSaveServiceTest {
     }
 
     private String historyValue(String subfield) {
-        IMetadataField sub = history.getGroups().get(history.getGroups().size() - 1)
+        IMetadataField sub = history.getGroups()
+                .get(history.getGroups().size() - 1)
                 .getFields()
                 .stream()
                 .filter(f -> subfield.equals(f.getName()))
@@ -172,10 +173,11 @@ public class NodeSaveServiceTest {
 
     @Test
     public void testStorageErrorIsReportedToTheCaller() {
-        ArchiveRepository failing = (ArchiveRepository) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { ArchiveRepository.class },
-                (proxy, method, args) -> {
-                    throw new ArchiveStorageException("database is gone", new RuntimeException());
-                });
+        ArchiveRepository failing =
+                (ArchiveRepository) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { ArchiveRepository.class },
+                        (proxy, method, args) -> {
+                            throw new ArchiveStorageException("database is gone", new RuntimeException());
+                        });
         NodeSaveService failingService = new NodeSaveService(failing);
 
         try {

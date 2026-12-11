@@ -161,8 +161,8 @@ public interface IEadEntry extends Comparable<IEadEntry> {
     public boolean isMetadataLoaded();
 
     /**
-     * Write the metadata of this node, and of the child nodes stored in the same process, into the document of its process. The process itself is
-     * not read or written here, see {@code ProcessMetadataSync}.
+     * Write the metadata of this node, and of the child nodes stored in the same process, into the document of its process. The process itself is not
+     * read or written here, see {@code ProcessMetadataSync}.
      *
      * @param prefs the ruleset of the process
      * @param digDoc the document of the process

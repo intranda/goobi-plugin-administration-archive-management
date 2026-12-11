@@ -12,8 +12,8 @@ import org.goobi.interfaces.IValue;
 import de.intranda.goobi.plugins.model.RecordGroup;
 
 /**
- * Access to the stored archive data. The plugin, the jobs and the node initialization only use this interface, so that the way the data is stored
- * can be replaced without touching them.
+ * Access to the stored archive data. The plugin, the jobs and the node initialization only use this interface, so that the way the data is stored can
+ * be replaced without touching them.
  *
  * A container is a record group (an archive), a node is one entry within it.
  *

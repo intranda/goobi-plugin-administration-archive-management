@@ -2,8 +2,8 @@ package de.intranda.goobi.plugins.persistence;
 
 /**
  * The one place to get the {@link ArchiveRepository} of the running system. Code that has no bean to get it from (jobs, step plugins, importers,
- * other plugins using the archive management) asks here instead of creating an implementation itself, so the implementation can be replaced
- * without touching them.
+ * other plugins using the archive management) asks here instead of creating an implementation itself, so the implementation can be replaced without
+ * touching them.
  *
  * The repository is created and initialized (missing tables) once per class loader.
  */

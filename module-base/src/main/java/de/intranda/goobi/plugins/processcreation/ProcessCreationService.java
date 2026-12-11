@@ -25,7 +25,6 @@ import de.sub.goobi.helper.enums.StepStatus;
 import de.sub.goobi.helper.exceptions.DAOException;
 import de.sub.goobi.persistence.managers.ProcessManager;
 import de.sub.goobi.persistence.managers.ProjectManager;
-
 import lombok.extern.log4j.Log4j2;
 import ugh.dl.DigitalDocument;
 import ugh.dl.DocStruct;
@@ -120,7 +119,6 @@ public class ProcessCreationService {
         return projects;
     }
 
-
     /**
      * Create a process for a node, based on a process template. The metadata of the node, and of the child nodes that are imported into the process,
      * is written into the new process, and the nodes are linked to it. Open automatic tasks of the new process are started.
@@ -204,8 +202,8 @@ public class ProcessCreationService {
     }
 
     /**
-     * Get the node a process is created for. This is the given node itself or its parent node, if the node type of the given node is configured
-     * with {@code createProcessForParent}.
+     * Get the node a process is created for. This is the given node itself or its parent node, if the node type of the given node is configured with
+     * {@code createProcessForParent}.
      *
      * @param entry selected node
      * @return node to create the process for
@@ -282,7 +280,8 @@ public class ProcessCreationService {
             String valueOfFirstToken = idEntry.getId();
             titleGenerator.addToken(valueOfFirstToken, ManipulationType.BEFORE_FIRST_SEPARATOR);
 
-            ManipulationType labelTokenType = config().getLengthLimit() > 0 ? ManipulationType.CAMEL_CASE_LENGTH_LIMITED : ManipulationType.CAMEL_CASE;
+            ManipulationType labelTokenType =
+                    config().getLengthLimit() > 0 ? ManipulationType.CAMEL_CASE_LENGTH_LIMITED : ManipulationType.CAMEL_CASE;
             String label = processEntry.getLabel();
             titleGenerator.addToken(label, labelTokenType);
         }

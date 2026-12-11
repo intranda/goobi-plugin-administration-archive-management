@@ -19,7 +19,6 @@ import org.easymock.EasyMock;
 import org.goobi.beans.User;
 import org.goobi.interfaces.IEadEntry;
 import org.goobi.interfaces.IMetadataField;
-import org.goobi.interfaces.INodeType;
 import org.goobi.model.ExtendendValue;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -46,8 +45,8 @@ import io.goobi.workflow.locking.LockingBean;
 import jakarta.servlet.http.Part;
 
 /**
- * Runs the plugin on top of a real (in-memory) repository instead of a mock. The tests change the tree through the plugin and check what was
- * actually stored by loading it from the repository again.
+ * Runs the plugin on top of a real (in-memory) repository instead of a mock. The tests change the tree through the plugin and check what was actually
+ * stored by loading it from the repository again.
  */
 @RunWith(PowerMockRunner.class)
 @PrepareForTest({ ConfigurationHelper.class, VocabularyAPIManager.class, VocabularyAPI.class, ProcessManager.class, Helper.class })
@@ -363,7 +362,8 @@ public class ArchiveManagementAdministrationPluginInMemoryTest {
         assertEquals("ead", root.getName());
         // every node except the root is a c element
         int components = 0;
-        for (org.jdom2.Element ignored : root.getDescendants(new org.jdom2.filter.ElementFilter("c"))) {
+        for (@SuppressWarnings("unused")
+        org.jdom2.Element ignored : root.getDescendants(new org.jdom2.filter.ElementFilter("c"))) {
             components++;
         }
         assertEquals(nodes - 1, components);

@@ -59,7 +59,8 @@ public class ApiVocabularyFieldLoader implements VocabularyFieldLoader {
                             .findFirst();
 
                     if (searchField.isEmpty()) {
-                        Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_vocabularyFieldNotFound", searchFieldName, vocabulary.getName()));
+                        Helper.setFehlerMeldung(Helper.getTranslation("plugin_administration_archive_vocabularyFieldNotFound", searchFieldName,
+                                vocabulary.getName()));
                         return;
                     }
 

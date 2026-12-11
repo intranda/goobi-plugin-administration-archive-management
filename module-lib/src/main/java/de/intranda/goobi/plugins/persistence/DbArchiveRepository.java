@@ -39,7 +39,6 @@ public class DbArchiveRepository implements ArchiveRepository {
      */
     static final Object ID_ASSIGNMENT_LOCK = new Object();
 
-
     /**
      * number of nodes that are written with a single insert statement
      */

@@ -72,8 +72,7 @@ import jakarta.servlet.http.Part;
 
 @RunWith(PowerMockRunner.class)
 @PrepareForTest({ ConfigurationHelper.class, NodeDataParser.class, VocabularyAPIManager.class, VocabularyAPI.class, ProcessManager.class,
-        Helper.class,
-        IEadEntry.class, INodeType.class })
+        Helper.class, IEadEntry.class, INodeType.class })
 @PowerMockIgnore({ "javax.management.*", "javax.net.ssl.*", "jdk.internal.reflect.*", "com.sun.org.apache.xerces.*", "javax.xml.*", "org.xml.*",
         "org.w3c.*" })
 public class ArchiveManagementAdministrationPluginTest {

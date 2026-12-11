@@ -19,8 +19,8 @@ import org.goobi.production.plugin.interfaces.IPlugin;
 import de.intranda.goobi.plugins.model.RecordGroup;
 import de.intranda.goobi.plugins.persistence.ArchiveRepositories;
 import de.intranda.goobi.plugins.persistence.ArchiveRepository;
-import de.intranda.goobi.plugins.process.ProcessMetadataSync;
 import de.intranda.goobi.plugins.persistence.NodeInitializer;
+import de.intranda.goobi.plugins.process.ProcessMetadataSync;
 import de.sub.goobi.config.ConfigurationHelper;
 import lombok.extern.log4j.Log4j2;
 

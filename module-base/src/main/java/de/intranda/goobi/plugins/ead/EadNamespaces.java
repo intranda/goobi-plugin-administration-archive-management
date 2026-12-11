@@ -8,7 +8,6 @@ import org.jdom2.Element;
 import org.jdom2.Namespace;
 
 import de.intranda.goobi.plugins.model.ArchiveManagementConfiguration;
-
 import lombok.extern.log4j.Log4j2;
 
 /**

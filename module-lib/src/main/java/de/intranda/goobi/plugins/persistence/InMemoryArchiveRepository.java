@@ -21,8 +21,8 @@ import de.intranda.goobi.plugins.model.EadEntry;
 import de.intranda.goobi.plugins.model.RecordGroup;
 
 /**
- * {@link ArchiveRepository} that keeps everything in memory. It stores copies of the persisted fields of a node, not the node objects, and builds
- * new objects when a tree is loaded, so it behaves like a real storage: what is not saved is not found after loading.
+ * {@link ArchiveRepository} that keeps everything in memory. It stores copies of the persisted fields of a node, not the node objects, and builds new
+ * objects when a tree is loaded, so it behaves like a real storage: what is not saved is not found after loading.
  *
  * Meant for tests and as the reference for what an implementation has to do. Searching is a plain, case-insensitive substring match, it is not
  * identical to the database search for every input.
@@ -61,7 +61,10 @@ public class InMemoryArchiveRepository implements ArchiveRepository {
     @Override
     public synchronized List<IRecordGroup> findAllContainers() {
         List<IRecordGroup> result = new ArrayList<>();
-        containers.values().stream().sorted(Comparator.comparing(RecordGroup::getTitle)).forEach(c -> result.add(new RecordGroup(c.getId(), c.getTitle())));
+        containers.values()
+                .stream()
+                .sorted(Comparator.comparing(RecordGroup::getTitle))
+                .forEach(c -> result.add(new RecordGroup(c.getId(), c.getTitle())));
         return result;
     }
 

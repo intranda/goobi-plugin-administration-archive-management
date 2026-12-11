@@ -57,8 +57,8 @@ public class NodeSaveService implements Serializable {
     }
 
     /**
-     * Store a node that was edited by a user. If its content changed since the last time its fingerprint was calculated, the change is recorded
-     * in the history of the node first.
+     * Store a node that was edited by a user. If its content changed since the last time its fingerprint was calculated, the change is recorded in
+     * the history of the node first.
      *
      * @param user name of the user that edited the node
      */

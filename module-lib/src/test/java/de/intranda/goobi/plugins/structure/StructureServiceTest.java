@@ -288,10 +288,11 @@ public class StructureServiceTest {
 
     @Test
     public void testStorageErrorIsReportedToTheCaller() {
-        ArchiveRepository failing = (ArchiveRepository) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { ArchiveRepository.class },
-                (proxy, method, args) -> {
-                    throw new ArchiveStorageException("database is gone", new RuntimeException());
-                });
+        ArchiveRepository failing =
+                (ArchiveRepository) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] { ArchiveRepository.class },
+                        (proxy, method, args) -> {
+                            throw new ArchiveStorageException("database is gone", new RuntimeException());
+                        });
         StructureService failingService = new StructureService(failing);
 
         try {
